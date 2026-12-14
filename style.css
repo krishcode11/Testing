@@ -2239,3 +2239,23 @@ html, body {
   color: #64748b !important;
   justify-content: center !important;
 }
+
+/* Apply User Cash Out Background & 3D Network Pill Sprites */
+.cashout-screen-shell {
+  background: url("assets/icons_clean/cashout_bg.jpg") center center / cover no-repeat !important;
+}
+.net-pill {
+  padding: 2px !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  border: 2px solid transparent !important;
+}
+.net-pill img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.net-pill.active {
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 10px rgba(13, 148, 136, 0.35) !important;
+}
