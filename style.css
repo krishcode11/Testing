@@ -2753,3 +2753,27 @@ html, body {
 #energyPillBtn { right: 3% !important; top: 20.5% !important; width: 28.5% !important; }
 #openReferBtn { right: 4% !important; top: 29.5% !important; width: 21% !important; }
 #openOfferwallBtn { right: 4% !important; top: 43.0% !important; width: 21% !important; }
+
+/* Exact User-Specified Column Alignment & Medium Cash-Out-Matched Sizes */
+#openInboxBtn,
+#openProfileBtn {
+  width: 44px !important;
+  height: 44px !important;
+  overflow: visible !important;
+}
+#openInboxBtn img {
+  transform: scale(1.22) !important;
+}
+
+/* Left Column (under Balance Pill) */
+#multiplier2xBtn { left: 2.5% !important; top: 11.0% !important; width: 26% !important; height: auto !important; }
+#megaPopBtn { left: 2.5% !important; top: 32.5% !important; width: 25% !important; height: auto !important; }
+
+/* Center Column (under CASH OUT button) */
+#dailyBonusBtn { left: 31% !important; transform: none !important; top: 11.0% !important; width: 36% !important; height: auto !important; }
+
+/* Right Column (under User icon, stacked one below another) */
+#openQuestsBtn { right: 2.5% !important; top: 11.0% !important; width: 28% !important; height: auto !important; }
+#energyPillBtn { right: 2.5% !important; top: 20.5% !important; width: 28% !important; height: auto !important; }
+#openReferBtn { right: 2.5% !important; top: 29.5% !important; width: 25% !important; height: auto !important; }
+#openOfferwallBtn { right: 2.5% !important; top: 44.5% !important; width: 25% !important; height: auto !important; }
