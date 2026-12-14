@@ -1873,3 +1873,8 @@ html, body {
   border-radius: 5px;
   pointer-events: none;
 }
+
+/* Restrict PLAY click hitbox strictly to the bottom PLAY button only */
+.home-bottom { pointer-events: none !important; height: auto !important; bottom: 1.8% !important; }
+.play-sprite-wrap { pointer-events: none !important; height: auto !important; }
+#playGameBtn { pointer-events: auto !important; display: block !important; height: auto !important; line-height: 0; }
