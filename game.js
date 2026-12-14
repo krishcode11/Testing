@@ -42,6 +42,15 @@
     musicOn: true,
     grid: [],
     history: [],
+    inbox: [
+      {
+        id: "welcome-1",
+        title: "Welcome to PopCoins!",
+        body: "You have 25/25 daily energy ready. Tap PLAY to start earning PopCoins, and cash out via USDT (BEP-20), Bitcoin Lightning, or FaucetPay!",
+        read: false,
+        date: "Today",
+      },
+    ],
   };
 
   function seededRand(seed) {
@@ -460,6 +469,7 @@
         soundOn: typeof saved.soundOn === "boolean" ? saved.soundOn : true,
         musicOn: typeof saved.musicOn === "boolean" ? saved.musicOn : true,
         history: Array.isArray(saved.history) ? saved.history : [],
+        inbox: Array.isArray(saved.inbox) && saved.inbox.length ? saved.inbox : state.inbox,
       });
       applyDailyResetIfNeeded(state.lastActiveDate);
     } catch { /* ignore */ }
@@ -473,7 +483,7 @@
         dailySpinClaimed: state.dailySpinClaimed, lastActiveDate: state.lastActiveDate || getTodayDateKey(),
         level: state.level, comboMeter: state.comboMeter,
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
-        userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history,
+        userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, inbox: state.inbox,
       }));
     } catch { /* ignore */ }
   }
@@ -494,6 +504,47 @@
     $("mult2xProgress").textContent = `${Math.min(5, state.gamesToday)}/5 GAMES`;
     $("energyText").textContent = `${state.energy}/${MAX_ENERGY}`;
     if ($("seg1x")) $("seg1x").textContent = `${mult}X`;
+    renderInboxBadge();
+  }
+
+  function renderInboxBadge() {
+    const unread = (state.inbox || []).filter((m) => !m.read).length;
+    const dot = $("inboxDot");
+    if (!dot) return;
+    dot.textContent = unread;
+    dot.classList.toggle("hidden", unread === 0);
+  }
+
+  function renderInboxModal(openMsgId = null) {
+    const list = $("inboxList");
+    if (!list) return;
+    list.innerHTML = state.inbox
+      .map((m) => {
+        const cls = `inbox-item ${m.read ? "read" : "unread"} ${openMsgId === m.id ? "open" : ""}`;
+        return `
+          <li class="${cls}" data-msg-id="${m.id}">
+            <div class="inbox-row-top">
+              <strong>${m.title}</strong>
+              ${m.read ? `<small>${m.date || ""}</small>` : `<span class="inbox-unread-tag">NEW</span>`}
+            </div>
+            <div class="inbox-body-preview">${m.body}</div>
+          </li>`;
+      })
+      .join("");
+
+    list.querySelectorAll(".inbox-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const id = el.dataset.msgId;
+        const msg = state.inbox.find((x) => x.id === id);
+        if (msg && !msg.read) {
+          msg.read = true;
+          saveState();
+          renderInboxBadge();
+        }
+        const wasOpen = el.classList.contains("open");
+        renderInboxModal(wasOpen ? null : id);
+      });
+    });
   }
 
   function renderWeaponsBar() {
@@ -1080,15 +1131,20 @@
       state.history = liveHistory;
       // Notify user in Inbox when a weekly batch payout is marked SENT
       const sentItems = liveHistory.filter((h) => h.status === "sent");
-      if (sentItems.length > 0 && $("inboxList")) {
-        $("inboxDot")?.classList.remove("hidden");
-        const sentHtml = sentItems
-          .map(
-            (s) =>
-              `<li><strong>Payout Sent! (${s.network})</strong><br/><small>$${((s.popcoins_spent || 0) / 1000 * 0.01).toFixed(2)} • Tx: ${s.tx_hash || "Confirmed"}</small></li>`
-          )
-          .join("");
-        $("inboxList").innerHTML = sentHtml + `<li><strong>Welcome to PopCoins!</strong><br/><small>Weekly payouts are processed every Sunday.</small></li>`;
+      if (sentItems.length > 0) {
+        sentItems.forEach((s, idx) => {
+          const id = `sent-${s.tx_hash || idx}`;
+          if (!state.inbox.some((m) => m.id === id)) {
+            state.inbox.unshift({
+              id,
+              title: `Payout Sent! (${s.network})`,
+              body: `$${(((s.popcoins_spent || 0) / 1000) * 0.01).toFixed(2)} sent! Tx: ${s.tx_hash || "Confirmed"}`,
+              read: false,
+              date: "Recent",
+            });
+          }
+        });
+        renderInboxBadge();
       }
       saveState();
       renderWalletModal();
@@ -1154,7 +1210,7 @@
       playWinSound();
     });
   });
-  $("openInboxBtn").addEventListener("click", () => { $("inboxDot").classList.add("hidden"); openModal("inboxModal"); });
+  $("openInboxBtn").addEventListener("click", () => { renderInboxModal(); openModal("inboxModal"); });
   $("openProfileBtn").addEventListener("click", () => { renderProfileModal(); openModal("profileModal"); });
 
   $("googleSignInBtn").addEventListener("click", async () => {
