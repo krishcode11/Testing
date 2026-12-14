@@ -24,6 +24,7 @@ jobs:
       - name: Build Android App Bundle (.aab) & Test APK
         working-directory: android
         run: |
+          chmod +x gradlew
           ./gradlew bundleRelease
           ./gradlew assembleDebug
       - name: Upload PopCoins .aab & .apk artifacts
