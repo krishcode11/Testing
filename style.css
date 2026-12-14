@@ -2328,3 +2328,48 @@ html, body {
 .inbox-item.open .inbox-body-preview {
   display: block;
 }
+
+/* Exact Horizontal Line Alignment for Row 1 & Row 2 */
+.home-top-bar {
+  top: 2.0% !important;
+  height: 44px !important;
+  align-items: center !important;
+}
+.top-balance-group,
+.top-right-icons {
+  height: 44px !important;
+  align-items: center !important;
+}
+.pop-pill-sprite,
+.cashout-sprite-btn {
+  display: flex !important;
+  align-items: center !important;
+  height: 40px !important;
+}
+.pop-pill-sprite img,
+.cashout-sprite-btn img {
+  height: 40px !important;
+  width: 100% !important;
+  object-fit: contain !important;
+}
+#openInboxBtn,
+#openProfileBtn {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+  align-self: center !important;
+}
+#openInboxBtn img,
+#openProfileBtn img {
+  transform: none !important;
+  height: 40px !important;
+  width: 40px !important;
+  object-fit: contain !important;
+}
+
+/* Row 2: Exact Same Top Y-Coordinate for 2X Multiplier, Daily Bonus, and Quests */
+#multiplier2xBtn,
+#dailyBonusBtn,
+#openQuestsBtn {
+  top: 10.8% !important;
+}
