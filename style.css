@@ -2668,3 +2668,36 @@ html, body {
   height: 40px !important;
   object-fit: fill !important;
 }
+
+/* Uniform 42px Height & Minimal Gap Across Entire Top Navbar */
+.home-top-bar {
+  gap: 4px !important;
+  left: 2% !important;
+  right: 2% !important;
+}
+.top-balance-group {
+  gap: 4px !important;
+}
+.pop-pill-sprite,
+.cashout-sprite-btn {
+  height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.pop-pill-sprite img,
+.cashout-sprite-btn img {
+  height: 42px !important;
+  width: 100% !important;
+  object-fit: contain !important;
+}
+.top-right-icons {
+  gap: 3px !important;
+}
+#openInboxBtn,
+#openProfileBtn {
+  width: 42px !important;
+  height: 42px !important;
+}
+#openInboxBtn img {
+  transform: none !important;
+}
