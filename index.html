@@ -119,10 +119,20 @@
         </div>
       </section>
 
-      <!-- Bottom Live Multiplier Badge + Play Button (Aligned over 11.png bottom bar) -->
+      <!-- Bottom Live Multiplier Bar + 3D PLAY Button -->
       <footer class="home-bottom">
-        <span class="bottom-mult-live" id="seg1x">1X</span>
-        <button class="sprite-play-btn" id="playGameBtn" aria-label="Play"></button>
+        <div class="multipliers-box">
+          <span class="mult-label">MULTIPLIERS</span>
+          <div class="mult-segments">
+            <span class="seg active" id="seg1x">1X</span>
+            <span class="seg" id="seg2x"></span>
+            <span class="seg" id="seg3x"></span>
+            <span class="seg" id="seg4x"></span>
+          </div>
+          <button class="sprite-play-btn" id="playGameBtn" aria-label="Play">
+            <img src="assets/icons_clean/play.png" alt="PLAY" />
+          </button>
+        </div>
       </footer>
     </div>
   </div>

@@ -1836,3 +1836,23 @@ html, body {
   border: none !important;
   cursor: pointer;
 }
+
+/* Tighter Button Gaps + Restored 3D PLAY Button & Multipliers Bar */
+#openQuestsBtn { right: 3% !important; top: 11.0% !important; width: 28% !important; }
+#energyPillBtn { right: 3% !important; top: 19.5% !important; width: 28% !important; }
+#openReferBtn { right: 3.5% !important; top: 27.5% !important; width: 18.5% !important; }
+#openOfferwallBtn { right: 3.5% !important; top: 39.5% !important; width: 18.5% !important; }
+
+#multiplier2xBtn { left: 3% !important; top: 11.0% !important; width: 22.8% !important; }
+#megaPopBtn { left: 3% !important; top: 29.0% !important; width: 19.5% !important; }
+
+.home-bottom {
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: 3.5% !important;
+  width: 64% !important;
+  height: auto !important;
+}
+.sprite-play-btn { width: 100% !important; height: auto !important; }
+.sprite-play-btn img { width: 100%; height: auto; display: block; }
