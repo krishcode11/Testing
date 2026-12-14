@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PopCoins</string>
+    <string name="title_activity_main">PopCoins</string>
+    <string name="package_name">com.popcoins.game</string>
+    <string name="custom_url_scheme">com.popcoins.game</string>
+</resources>

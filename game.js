@@ -1,0 +1,1166 @@
+(() => {
+  const GRID_SIZE = 7;
+  const MAX_ENERGY = 25;
+  const STORAGE_KEY = "popcoins_app_state_v1";
+
+  const TILE_TYPES = [
+    { symbol: "₿", color: 0xf59e0b, name: "Gold" },
+    { symbol: "Ξ", color: 0x06b6d4, name: "Cyan" },
+    { symbol: "₮", color: 0x22c55e, name: "Green" },
+    { symbol: "◎", color: 0x9333ea, name: "Purple" },
+    { symbol: "◈", color: 0xef4444, name: "Ruby" },
+  ];
+
+  const WEAPON_UNLOCKS = { hammer: 3, bomb: 6, rocket: 10 };
+
+  // ponytail: Client-side level generator & state; move level config & PopCoins ledger to Supabase backend in Step 2 so total level count stays hidden.
+  const state = {
+    popCoins: 0,
+    vaultCoins: 0,
+    energy: MAX_ENERGY,
+    sparks: 4,
+    streakDays: 0,
+    gamesToday: 0,
+    dailySpinClaimed: false,
+    lastActiveDate: null,
+    level: 1,
+    levelConfig: null,
+    score: 0,
+    targetProgress: 0,
+    moves: 6,
+    shuffles: 2,
+    comboMeter: 0, // Every 3 big combos (5+/7+/9+) grants +1 weapon!
+    weapons: { hammer: 0, bomb: 0, rocket: 0 },
+    armedWeapon: null, // null | 'hammer' | 'bomb' | 'rocket'
+    firstCashoutDone: false,
+    tutorialDone: false,
+    userEmail: null,
+    inviteCode: "POP-7X92K",
+    referCount: 0,
+    referEarned: 0,
+    soundOn: true,
+    musicOn: true,
+    grid: [],
+    history: [],
+  };
+
+  function seededRand(seed) {
+    let s = (seed * 1664525 + 1013904223) >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function getShapeMask(shapeIdx) {
+    const blocked = new Set();
+    if (shapeIdx === 1) {
+      ["0,0", "0,6", "6,0", "6,6"].forEach((k) => blocked.add(k));
+    } else if (shapeIdx === 2 && GRID_SIZE === 7) {
+      ["0,0", "0,1", "1,0", "0,5", "0,6", "1,6", "5,0", "6,0", "6,1", "5,6", "6,5", "6,6"].forEach((k) =>
+        blocked.add(k)
+      );
+    } else if (shapeIdx === 3) {
+      ["3,1", "3,5"].forEach((k) => blocked.add(k));
+    }
+    return blocked;
+  }
+
+  function getLevelConfig(levelNum) {
+    const lvl = Math.max(1, Math.min(1000, levelNum));
+    if (lvl === 1) {
+      return {
+        level: 1, mode: "stars", targetCount: 1, targetScore: 300, moves: 6,
+        nextReward: 118, shape: 0, vaultCount: 0, iceCount: 0, diamondCount: 0,
+        collectType: 0, desc: "Get 1 star(s)", icon: "⭐",
+      };
+    }
+
+    const rng = seededRand(lvl * 7919);
+    const modes = ["stars", "collect", "vaults", "diamonds", "ice"];
+    let mode;
+    if (lvl === 2) mode = "collect";
+    else if (lvl === 3) mode = "vaults";
+    else if (lvl === 4) mode = "diamonds";
+    else if (lvl === 5) mode = "ice";
+    else mode = modes[Math.floor(rng() * modes.length)];
+
+    // 7 Progressive Zones across 1-1000 (101-1000 split into 4 distinct high-stakes zones)
+    const zone =
+      lvl <= 10 ? 1 :
+      lvl <= 30 ? 2 :
+      lvl <= 100 ? 3 :
+      lvl <= 250 ? 4 :
+      lvl <= 500 ? 5 :
+      lvl <= 750 ? 6 : 7;
+
+    const zoneNames = {
+      1: "Sunny Meadow",
+      2: "Golden Fountain",
+      3: "Crystal Valley",
+      4: "Vault Fortress",
+      5: "Frost Peak",
+      6: "Turbo Reactor",
+      7: "Grand Legend",
+    };
+
+    const movesByZone = {
+      1: 7 + Math.floor(rng() * 3),   // 7-9 moves
+      2: 9 + Math.floor(rng() * 4),   // 9-12 moves
+      3: 11 + Math.floor(rng() * 4),  // 11-14 moves
+      4: 11 + Math.floor(rng() * 4),  // 11-14 moves (Vault Fortress)
+      5: 12 + Math.floor(rng() * 4),  // 12-15 moves (Frost Peak)
+      6: 11 + Math.floor(rng() * 4),  // 11-14 moves (Turbo Reactor - tight!)
+      7: 12 + Math.floor(rng() * 4),  // 12-15 moves (Grand Legend)
+    };
+    const moves = movesByZone[zone];
+    const shape = zone >= 2 ? Math.floor(rng() * 4) : 0;
+    const nextReward = 95 + zone * 18 + Math.floor(rng() * 55);
+    const targetScore = zone === 1 ? 350 + lvl * 25 : 650 + zone * 180 + Math.min(1200, lvl * 4);
+    const zoneName = zoneNames[zone];
+
+    if (mode === "collect") {
+      const collectType = Math.floor(rng() * TILE_TYPES.length);
+      const baseCount = [0, 10, 14, 18, 20, 22, 24, 26][zone];
+      const count = baseCount + Math.floor(rng() * 5);
+      return {
+        level: lvl, zone, zoneName, mode, targetCount: count, targetScore, moves, nextReward, shape,
+        vaultCount: zone >= 4 ? zone - 2 : 0,
+        iceCount: zone >= 5 ? zone - 1 : zone >= 3 ? 3 : 0,
+        diamondCount: 0, collectType,
+        desc: `Collect ${count} ${TILE_TYPES[collectType].name} coins`, icon: TILE_TYPES[collectType].symbol,
+      };
+    }
+    if (mode === "vaults") {
+      const baseVault = [0, 3, 4, 6, 7, 8, 9, 10][zone];
+      const vaultCount = baseVault + Math.floor(rng() * 2);
+      return {
+        level: lvl, zone, zoneName, mode, targetCount: vaultCount, targetScore, moves, nextReward, shape,
+        vaultCount, iceCount: zone >= 5 ? 3 : 0, diamondCount: 0, collectType: 0,
+        desc: `Break ${vaultCount} Vault(s)`, icon: "🔒",
+      };
+    }
+    if (mode === "diamonds") {
+      const diamondCount = zone === 1 ? 1 : zone <= 4 ? 2 : 3;
+      return {
+        level: lvl, zone, zoneName, mode, targetCount: diamondCount, targetScore, moves: moves + 1, nextReward, shape: 0,
+        vaultCount: zone >= 3 ? Math.min(5, zone - 1) : 0,
+        iceCount: zone >= 6 ? 4 : 0, diamondCount, collectType: 0,
+        desc: `Drop ${diamondCount} Diamond(s)`, icon: "💎",
+      };
+    }
+    if (mode === "ice") {
+      const baseIce = [0, 4, 6, 8, 9, 11, 12, 14][zone];
+      const iceCount = baseIce + Math.floor(rng() * 3);
+      return {
+        level: lvl, zone, zoneName, mode, targetCount: iceCount, targetScore, moves, nextReward, shape,
+        vaultCount: zone >= 6 ? 3 : 0, iceCount, diamondCount: 0, collectType: 0,
+        desc: `Clear ${iceCount} Ice tile(s)`, icon: "❄️",
+      };
+    }
+    const stars = zone >= 5 ? 3 : zone >= 3 ? 2 : 1;
+    return {
+      level: lvl, zone, zoneName, mode: "stars", targetCount: stars,
+      targetScore: stars === 3 ? Math.round(targetScore * 1.4) : stars === 2 ? Math.round(targetScore * 1.2) : targetScore,
+      moves, nextReward, shape,
+      vaultCount: zone >= 4 ? 2 : 0, iceCount: zone >= 5 ? 3 : 0, diamondCount: 0, collectType: 0,
+      desc: `Get ${stars} star(s)`, icon: "⭐",
+    };
+  }
+
+  // --- Pure Board & Power-Up Logic ---
+  function createRandomTile(typeOverride = null, power = null, extra = {}) {
+    const type = typeOverride !== null ? typeOverride : Math.floor(Math.random() * TILE_TYPES.length);
+    return {
+      type,
+      power, // null | 'bomb' | 'rocket' | 'hyper'
+      blocked: Boolean(extra.blocked),
+      vault: Boolean(extra.vault),
+      ice: extra.ice || 0,
+      diamond: Boolean(extra.diamond),
+    };
+  }
+
+  function isAdjacent(r1, c1, r2, c2) {
+    const dr = Math.abs(r1 - r2);
+    const dc = Math.abs(c1 - c2);
+    return dr <= 1 && dc <= 1 && !(dr === 0 && dc === 0);
+  }
+
+  function isPlayableCoin(cell) {
+    return cell && !cell.blocked && !cell.vault && !cell.diamond;
+  }
+
+  function hasAnyValidLink3(grid) {
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const cell = grid[r][c];
+        if (!isPlayableCoin(cell)) continue;
+        if (cell.power) return true;
+        let sameNeighbors = 0;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+              const nCell = grid[nr][nc];
+              if (isPlayableCoin(nCell) && nCell.type === cell.type) sameNeighbors++;
+            }
+          }
+        }
+        if (sameNeighbors >= 2) return true;
+      }
+    }
+    return false;
+  }
+
+  function buildGridForConfig(cfg) {
+    const blockedSet = getShapeMask(cfg.shape);
+    const rng = seededRand(cfg.level * 3571);
+    let grid = Array.from({ length: GRID_SIZE }, (_, r) =>
+      Array.from({ length: GRID_SIZE }, (_, c) =>
+        blockedSet.has(`${r},${c}`) ? createRandomTile(0, null, { blocked: true }) : createRandomTile()
+      )
+    );
+
+    let vaultsLeft = cfg.vaultCount;
+    while (vaultsLeft > 0) {
+      const r = 3 + Math.floor(rng() * (GRID_SIZE - 3));
+      const c = Math.floor(rng() * GRID_SIZE);
+      if (isPlayableCoin(grid[r][c])) { grid[r][c] = createRandomTile(0, null, { vault: true }); vaultsLeft--; }
+    }
+    let iceLeft = cfg.iceCount;
+    while (iceLeft > 0) {
+      const r = 1 + Math.floor(rng() * (GRID_SIZE - 2));
+      const c = Math.floor(rng() * GRID_SIZE);
+      if (isPlayableCoin(grid[r][c]) && grid[r][c].ice === 0) { grid[r][c].ice = 2; iceLeft--; }
+    }
+    let diaLeft = cfg.diamondCount;
+    let colOffset = 1;
+    while (diaLeft > 0 && colOffset < GRID_SIZE) {
+      if (isPlayableCoin(grid[0][colOffset])) { grid[0][colOffset] = createRandomTile(0, null, { diamond: true }); diaLeft--; }
+      colOffset += 2;
+    }
+    if (!hasAnyValidLink3(grid)) {
+      for (let r = 1; r < GRID_SIZE - 1; r++) {
+        if (isPlayableCoin(grid[r][1]) && isPlayableCoin(grid[r][2]) && isPlayableCoin(grid[r][3])) {
+          grid[r][1].type = 0; grid[r][2].type = 0; grid[r][3].type = 0; break;
+        }
+      }
+    }
+    return grid;
+  }
+
+  function shuffleGridInPlace(grid) {
+    const coords = [], coins = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (isPlayableCoin(grid[r][c]) && grid[r][c].ice === 0) { coords.push([r, c]); coins.push(grid[r][c]); }
+      }
+    }
+    for (let i = coins.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [coins[i], coins[j]] = [coins[j], coins[i]];
+    }
+    coords.forEach(([r, c], idx) => { grid[r][c] = coins[idx]; });
+    if (!hasAnyValidLink3(grid) && coords.length >= 3) {
+      coins[0].type = 0; coins[1].type = 0; coins[2].type = 0;
+    }
+  }
+
+  function applyGravityAndRefill(grid) {
+    let diamondsDropped = 0;
+    for (let c = 0; c < GRID_SIZE; c++) {
+      let writeRow = GRID_SIZE - 1;
+      for (let r = GRID_SIZE - 1; r >= 0; r--) {
+        const cell = grid[r][c];
+        if (cell && (cell.blocked || cell.vault)) { writeRow = r - 1; continue; }
+        if (cell !== null) {
+          while (writeRow >= 0 && grid[writeRow][c] && (grid[writeRow][c].blocked || grid[writeRow][c].vault)) writeRow--;
+          if (writeRow >= 0) {
+            grid[writeRow][c] = cell;
+            if (writeRow !== r) grid[r][c] = null;
+            writeRow--;
+          }
+        }
+      }
+      for (let r = writeRow; r >= 0; r--) {
+        if (grid[r][c] && (grid[r][c].blocked || grid[r][c].vault)) continue;
+        if (grid[r][c] === null) grid[r][c] = createRandomTile();
+      }
+    }
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (grid[GRID_SIZE - 1][c]?.diamond) { grid[GRID_SIZE - 1][c] = createRandomTile(); diamondsDropped++; }
+    }
+    if (diamondsDropped > 0) applyGravityAndRefill(grid);
+    if (!hasAnyValidLink3(grid)) shuffleGridInPlace(grid);
+    return diamondsDropped;
+  }
+
+  function getBombBlastCells(centerR, centerC) {
+    const cells = [];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const nr = centerR + dr, nc = centerC + dc;
+        if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) cells.push([nr, nc]);
+      }
+    }
+    return cells;
+  }
+
+  function getRocketBlastCells(centerR, centerC) {
+    const seen = new Set(), cells = [];
+    for (let i = 0; i < GRID_SIZE; i++) {
+      if (!seen.has(`${centerR},${i}`)) { seen.add(`${centerR},${i}`); cells.push([centerR, i]); }
+      if (!seen.has(`${i},${centerC}`)) { seen.add(`${i},${centerC}`); cells.push([i, centerC]); }
+    }
+    return cells;
+  }
+
+  function getHyperBlastCells(grid, targetType) {
+    const cells = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (isPlayableCoin(grid[r][c]) && grid[r][c].type === targetType) cells.push([r, c]);
+      }
+    }
+    return cells;
+  }
+
+  // Recursive Chain Reaction: Bombs, Rockets & Hyper Orbs trigger each other!
+  function expandPowerChain(grid, initialCells) {
+    const popMap = new Map();
+    const triggeredPowers = new Set();
+    const queue = [...initialCells];
+    let chainCount = 0;
+
+    while (queue.length > 0) {
+      const [r, c] = queue.shift();
+      const key = `${r},${c}`;
+      if (!popMap.has(key)) popMap.set(key, [r, c]);
+
+      const cell = grid[r]?.[c];
+      if (cell?.power && !triggeredPowers.has(key)) {
+        triggeredPowers.add(key);
+        chainCount++;
+        const blast =
+          cell.power === "rocket"
+            ? getRocketBlastCells(r, c)
+            : cell.power === "hyper"
+            ? getHyperBlastCells(grid, cell.type)
+            : getBombBlastCells(r, c);
+        blast.forEach(([br, bc]) => {
+          if (!popMap.has(`${br},${bc}`)) queue.push([br, bc]);
+        });
+      }
+    }
+    return { cells: Array.from(popMap.values()), chainCount };
+  }
+
+  function getPowerSpawnForLength(linkLength) {
+    if (linkLength >= 9) return "hyper";
+    if (linkLength >= 7) return "rocket";
+    if (linkLength >= 5) return "bomb";
+    return null;
+  }
+
+  function getUnlockedWeaponsForLevel(lvl) {
+    return {
+      hammer: lvl >= WEAPON_UNLOCKS.hammer,
+      bomb: lvl >= WEAPON_UNLOCKS.bomb,
+      rocket: lvl >= WEAPON_UNLOCKS.rocket,
+    };
+  }
+
+  function getSparkMultiplier(sparks) {
+    if (sparks >= 550) return 2.1;
+    if (sparks >= 350) return 1.6;
+    if (sparks >= 200) return 1.3;
+    if (sparks >= 80) return 1.15;
+    return 1.0;
+  }
+
+  if (typeof window === "undefined") {
+    module.exports = {
+      GRID_SIZE, MAX_ENERGY, WEAPON_UNLOCKS, getLevelConfig, buildGridForConfig,
+      isAdjacent, hasAnyValidLink3, applyGravityAndRefill, getBombBlastCells,
+      getRocketBlastCells, getHyperBlastCells, expandPowerChain,
+      getPowerSpawnForLength, getUnlockedWeaponsForLevel, getSparkMultiplier,
+    };
+    return;
+  }
+
+  // --- Web Audio Synthesizer ---
+  let audioCtx = null;
+  function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.12) {
+    if (!state.soundOn) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  }
+  function playLinkStepSound(step) { playTone(Math.min(920, 320 + step * 55), 0.06, "sine", 0.1); }
+  function playPopSound(count) { playTone(Math.min(780, 300 + count * 35), 0.1, "triangle", 0.15); }
+  function playWinSound() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, "sine", 0.14), i * 80)); }
+
+  function getTodayDateKey() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function applyDailyResetIfNeeded(savedDate) {
+    const today = getTodayDateKey();
+    if (!savedDate) {
+      state.lastActiveDate = today;
+      return;
+    }
+    if (savedDate === today) return;
+
+    const prevMs = Date.parse(savedDate);
+    const todayMs = Date.parse(today);
+    const daysDiff = Math.round((todayMs - prevMs) / 86400000);
+
+    if (daysDiff === 1 && state.gamesToday > 0) {
+      state.streakDays++;
+    } else if (daysDiff > 1) {
+      state.streakDays = 0;
+      state.sparks = Math.max(0, state.sparks - 15);
+    }
+    state.energy = MAX_ENERGY;
+    state.gamesToday = 0;
+    state.dailySpinClaimed = false;
+    state.lastActiveDate = today;
+  }
+
+  // --- Persistence ---
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      Object.assign(state, {
+        popCoins: typeof saved.popCoins === "number" ? saved.popCoins : 0,
+        vaultCoins: typeof saved.vaultCoins === "number" ? saved.vaultCoins : 0,
+        energy: typeof saved.energy === "number" ? saved.energy : MAX_ENERGY,
+        sparks: typeof saved.sparks === "number" ? saved.sparks : 4,
+        streakDays: typeof saved.streakDays === "number" ? saved.streakDays : 0,
+        gamesToday: typeof saved.gamesToday === "number" ? saved.gamesToday : 0,
+        dailySpinClaimed: Boolean(saved.dailySpinClaimed),
+        lastActiveDate: saved.lastActiveDate || null,
+        level: typeof saved.level === "number" ? saved.level : 1,
+        comboMeter: typeof saved.comboMeter === "number" ? saved.comboMeter : 0,
+        weapons: saved.weapons && typeof saved.weapons === "object" ? saved.weapons : { hammer: 0, bomb: 0, rocket: 0 },
+        firstCashoutDone: Boolean(saved.firstCashoutDone),
+        tutorialDone: Boolean(saved.tutorialDone),
+        userEmail: saved.userEmail || null,
+        soundOn: typeof saved.soundOn === "boolean" ? saved.soundOn : true,
+        musicOn: typeof saved.musicOn === "boolean" ? saved.musicOn : true,
+        history: Array.isArray(saved.history) ? saved.history : [],
+      });
+      applyDailyResetIfNeeded(state.lastActiveDate);
+    } catch { /* ignore */ }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        popCoins: state.popCoins, vaultCoins: state.vaultCoins, energy: state.energy,
+        sparks: state.sparks, streakDays: state.streakDays, gamesToday: state.gamesToday,
+        dailySpinClaimed: state.dailySpinClaimed, lastActiveDate: state.lastActiveDate || getTodayDateKey(),
+        level: state.level, comboMeter: state.comboMeter,
+        weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
+        userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history,
+      }));
+    } catch { /* ignore */ }
+  }
+
+  const $ = (id) => document.getElementById(id);
+  function openModal(id) { $(id).classList.remove("hidden"); }
+  function closeModal(id) { $(id).classList.add("hidden"); }
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+
+  function renderHomeUI() {
+    const mult = getSparkMultiplier(state.sparks);
+    $("homeBalance").textContent = state.popCoins.toLocaleString();
+    $("vaultAmountText").textContent = `${state.vaultCoins} P • 6d 23h`;
+    $("dailyBonusProgress").textContent = state.gamesToday >= 3 && !state.dailySpinClaimed ? "SPIN READY!" : `${Math.min(3, state.gamesToday)}/3`;
+    $("sparksCount").textContent = state.sparks;
+    $("mult2xProgress").textContent = `${Math.min(5, state.gamesToday)}/5 GAMES`;
+    $("streakDays").textContent = state.streakDays;
+    $("streakMultText").textContent = `${mult}X`;
+    $("energyText").textContent = `${state.energy}/${MAX_ENERGY}`;
+    $("seg1x").textContent = `${mult}X`;
+    $("seg2x").classList.toggle("lit", state.sparks >= 80);
+    $("seg3x").classList.toggle("lit", state.sparks >= 200);
+    $("seg4x").classList.toggle("lit", state.sparks >= 350);
+  }
+
+  function renderWeaponsBar() {
+    const unlocked = getUnlockedWeaponsForLevel(state.level);
+    const map = [
+      { key: "hammer", btn: "weaponHammerBtn", cnt: "wHammerCount" },
+      { key: "bomb", btn: "weaponBombBtn", cnt: "wBombCount" },
+      { key: "rocket", btn: "weaponRocketBtn", cnt: "wRocketCount" },
+    ];
+    map.forEach(({ key, btn, cnt }) => {
+      const isUnlocked = unlocked[key];
+      const count = state.weapons[key] || 0;
+      $(cnt).textContent = isUnlocked ? count : "🔒";
+      $(btn).disabled = !isUnlocked || count <= 0;
+      $(btn).classList.toggle("armed", state.armedWeapon === key);
+    });
+  }
+
+  function renderWalletModal() {
+    const minCoins = state.firstCashoutDone ? 10000 : 5000;
+    $("walletBalance").textContent = state.popCoins.toLocaleString();
+    $("walletUsd").textContent = `≈ $${((state.popCoins / 1000) * 0.01).toFixed(3)} USDT (1,000 P = $0.01)`;
+    $("cashoutMinLabel").textContent = state.firstCashoutDone ? `Min Cashout: 10,000 P ($0.10)` : `First Cashout: 5,000 P ($0.05)`;
+    const pct = Math.min(100, Math.round((state.popCoins / minCoins) * 100));
+    $("cashoutPct").textContent = `${pct}%`;
+    $("cashoutBar").style.width = `${pct}%`;
+    $("withdrawSubmitBtn").disabled = state.popCoins < minCoins;
+  }
+
+  function renderQuestsModal() {
+    $("modalSparksCount").textContent = state.sparks;
+    const quests = [
+      { title: "Play 1 Game", cur: Math.min(1, state.gamesToday), max: 1, reward: "+2 🔥" },
+      { title: "Play 3 Games", cur: Math.min(3, state.gamesToday), max: 3, reward: "+5 🔥 + Spin" },
+      { title: "Play 7 Games", cur: Math.min(7, state.gamesToday), max: 7, reward: "+24 🔥" },
+    ];
+    $("questList").innerHTML = quests
+      .map((q) => `<li><span><strong>${q.title}</strong> (${q.cur}/${q.max})</span><span>${q.reward}</span></li>`)
+      .join("");
+  }
+
+  function renderProfileModal() {
+    const signedIn = Boolean(state.userEmail);
+    $("authSignedOutView").classList.toggle("hidden", signedIn);
+    $("authSignedInView").classList.toggle("hidden", !signedIn);
+    if (signedIn) $("userEmailText").textContent = state.userEmail;
+    $("toggleSoundBtn").textContent = state.soundOn ? "ON" : "OFF";
+  }
+
+  function renderGameHUD() {
+    const cfg = state.levelConfig;
+    $("gameLevelTitle").textContent = `LVL ${cfg.level}`;
+    $("gameMoves").textContent = state.moves;
+    $("gameScore").textContent = state.score.toLocaleString();
+    $("gameShuffleCount").textContent = state.shuffles;
+    $("gameShuffleBtn").disabled = state.shuffles <= 0;
+    $("gameTargetIcon").textContent = cfg.icon;
+    if (cfg.mode === "stars") {
+      const earnedStars = state.score >= cfg.targetScore ? cfg.targetCount : 0;
+      $("gameTargetText").textContent = `${earnedStars}/${cfg.targetCount}`;
+    } else {
+      $("gameTargetText").textContent = `${Math.min(cfg.targetCount, state.targetProgress)}/${cfg.targetCount}`;
+    }
+    const starPct = Math.min(100, Math.round((state.score / cfg.targetScore) * 100));
+    $("gameProgressBar").style.width = `${starPct}%`;
+    $("star1").classList.toggle("lit", starPct >= 33);
+    $("star2").classList.toggle("lit", starPct >= 66);
+    $("star3").classList.toggle("lit", starPct >= 100);
+    renderWeaponsBar();
+  }
+
+  function grantComboWeaponIfReady(scene) {
+    const unlocked = getUnlockedWeaponsForLevel(state.level);
+    const pool = Object.keys(unlocked).filter((k) => unlocked[k]);
+    if (pool.length === 0) return;
+    state.comboMeter++;
+    if (state.comboMeter >= 3) {
+      state.comboMeter = 0;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      state.weapons[pick] = (state.weapons[pick] || 0) + 1;
+      if (scene) {
+        const banner = scene.add.text(scene.scale.width / 2, 70, `+1 ${pick.toUpperCase()} WEAPON!`, {
+          fontSize: "20px", fontStyle: "bold", color: "#fde047", stroke: "#7c2d12", strokeThickness: 5,
+        }).setOrigin(0.5).setDepth(30);
+        scene.tweens.add({ targets: banner, y: 40, alpha: 0, duration: 1100, onComplete: () => banner.destroy() });
+      }
+    }
+  }
+
+  // --- Phaser 3 Scene ---
+  let phaserGame = null;
+  let activeScene = null;
+
+  class PopPuzzleScene extends Phaser.Scene {
+    constructor() {
+      super("PopPuzzleScene");
+      this.busy = false;
+      this.dragging = false;
+      this.chain = [];
+      this.tileContainers = [];
+    }
+
+    create() {
+      activeScene = this;
+      this.boardPx = Math.min(this.scale.width - 16, 368);
+      this.cellSize = this.boardPx / GRID_SIZE;
+      this.offsetX = (this.scale.width - this.boardPx) / 2;
+      this.offsetY = (this.scale.height - this.boardPx) / 2;
+
+      this.boardBg = this.add.graphics();
+      this.lineGfx = this.add.graphics().setDepth(10);
+
+      const pGfx = this.make.graphics({ x: 0, y: 0, add: false });
+      pGfx.fillStyle(0xffffff, 1); pGfx.fillCircle(6, 6, 6);
+      pGfx.generateTexture("sparkParticle", 12, 12);
+
+      this.input.on("pointerdown", (ptr) => this.onPointerDown(ptr));
+      this.input.on("pointermove", (ptr) => this.onPointerMove(ptr));
+      this.input.on("pointerup", () => this.onPointerUp());
+      this.drawGrid(true);
+    }
+
+    getCellAtPointer(ptr) {
+      const c = Math.floor((ptr.x - this.offsetX) / this.cellSize);
+      const r = Math.floor((ptr.y - this.offsetY) / this.cellSize);
+      if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return null;
+      return [r, c];
+    }
+
+    onPointerDown(ptr) {
+      if (this.busy) return;
+      const pos = this.getCellAtPointer(ptr);
+      if (!pos) return;
+      const [r, c] = pos;
+      const cell = state.grid[r]?.[c];
+      if (!cell || cell.blocked) return;
+
+      // Armed Weapon Execution (Does NOT cost a move!)
+      if (state.armedWeapon) {
+        const w = state.armedWeapon;
+        state.armedWeapon = null;
+        state.weapons[w] = Math.max(0, (state.weapons[w] || 0) - 1);
+        renderWeaponsBar();
+        const initial = w === "rocket" ? getRocketBlastCells(r, c) : w === "bomb" ? getBombBlastCells(r, c) : [[r, c]];
+        const { cells, chainCount } = expandPowerChain(state.grid, initial);
+        this.busy = true;
+        this.cameras.main.shake(160, 0.012);
+        this.finishPop(cells, r, c, cell.type || 0, null, chainCount > 0 ? "⚡ MEGA CHAIN!" : `🔨 ${w.toUpperCase()}!`);
+        return;
+      }
+
+      if (!isPlayableCoin(cell)) return;
+      if (cell.power) {
+        this.triggerPowerTile(r, c, cell.power, cell.type);
+        return;
+      }
+
+      this.dragging = true;
+      this.chain = [[r, c]];
+      this.drawChainLine();
+      playLinkStepSound(1);
+    }
+
+    onPointerMove(ptr) {
+      if (!this.dragging || this.busy || !ptr.isDown) return;
+      const pos = this.getCellAtPointer(ptr);
+      if (!pos) return;
+      const [r, c] = pos;
+      const cell = state.grid[r]?.[c];
+      if (!isPlayableCoin(cell)) return;
+
+      const last = this.chain[this.chain.length - 1];
+      if (last[0] === r && last[1] === c) return;
+
+      if (this.chain.length >= 2) {
+        const prev = this.chain[this.chain.length - 2];
+        if (prev[0] === r && prev[1] === c) { this.chain.pop(); this.drawChainLine(); return; }
+      }
+
+      const firstCell = state.grid[this.chain[0][0]][this.chain[0][1]];
+      if (cell.type !== firstCell.type) return;
+      if (!isAdjacent(last[0], last[1], r, c)) return;
+      if (this.chain.some(([cr, cc]) => cr === r && cc === c)) return;
+
+      this.chain.push([r, c]);
+      this.drawChainLine();
+      playLinkStepSound(this.chain.length);
+    }
+
+    onPointerUp() {
+      if (!this.dragging) return;
+      this.dragging = false;
+      this.lineGfx.clear();
+
+      if (this.chain.length < 3) {
+        playTone(170, 0.06, "sawtooth", 0.06);
+        this.chain = [];
+        return;
+      }
+
+      if (!state.tutorialDone) {
+        state.tutorialDone = true;
+        $("tutorialOverlay").classList.add("hidden");
+        saveState();
+      }
+      const linked = [...this.chain];
+      this.chain = [];
+      this.resolveLinkedMatch(linked);
+    }
+
+    drawChainLine() {
+      this.lineGfx.clear();
+      if (this.chain.length === 0) return;
+      this.lineGfx.lineStyle(8, 0xffffff, 0.92);
+      this.lineGfx.beginPath();
+      this.chain.forEach(([r, c], idx) => {
+        const x = this.offsetX + (c + 0.5) * this.cellSize;
+        const y = this.offsetY + (r + 0.5) * this.cellSize;
+        if (idx === 0) this.lineGfx.moveTo(x, y);
+        else this.lineGfx.lineTo(x, y);
+      });
+      this.lineGfx.strokePath();
+    }
+
+    triggerPowerTile(r, c, power, type) {
+      this.busy = true;
+      state.moves--;
+      const { cells, chainCount } = expandPowerChain(state.grid, [[r, c]]);
+      this.cameras.main.shake(power === "rocket" || power === "hyper" ? 200 : 140, 0.014);
+      const badge = chainCount > 1 ? "🔥 MEGA CHAIN!" : power === "hyper" ? "🌈 HYPER ORB!" : power === "rocket" ? "🚀 ROW + COL!" : "💥 BOOM!";
+      this.finishPop(cells, r, c, type, null, badge);
+    }
+
+    resolveLinkedMatch(linked) {
+      this.busy = true;
+      state.moves--;
+      const [lastR, lastC] = linked[linked.length - 1];
+      const baseType = state.grid[lastR][lastC].type;
+      const spawnPower = getPowerSpawnForLength(linked.length);
+
+      const initial = [...linked];
+      linked.forEach(([r, c]) => {
+        for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (state.grid[nr]?.[nc]?.vault) initial.push([nr, nc]);
+        }
+      });
+
+      const { cells: allToPop, chainCount } = expandPowerChain(state.grid, initial);
+      if (linked.length >= 5) {
+        this.cameras.main.shake(120, 0.009);
+        window.PopAds?.vibrate("Medium");
+        grantComboWeaponIfReady(this);
+      }
+
+      const label = chainCount > 0 ? "🔥 CHAIN!" : spawnPower === "hyper" ? "🌈 HYPER!" : spawnPower === "rocket" ? "🚀 ROCKET!" : spawnPower === "bomb" ? "💥 BOMB!" : null;
+      this.finishPop(allToPop, lastR, lastC, baseType, spawnPower ? [lastR, lastC, baseType, spawnPower] : null, label);
+    }
+
+    finishPop(toPop, fxR, fxC, colorType, spawnSpec, badgeText) {
+      const cfg = state.levelConfig;
+      const mult = getSparkMultiplier(state.sparks);
+      const gainedScore = toPop.length * 25 + (toPop.length >= 5 ? toPop.length * 10 : 0);
+      const gainedCoins = Math.max(2, Math.round(toPop.length * 1.5 * mult));
+      state.score += gainedScore;
+      state.popCoins += gainedCoins;
+
+      playPopSound(toPop.length);
+
+      const tapX = this.offsetX + (fxC + 0.5) * this.cellSize;
+      const tapY = this.offsetY + (fxR + 0.5) * this.cellSize;
+      const emitter = this.add.particles(tapX, tapY, "sparkParticle", {
+        speed: { min: 70, max: 200 }, scale: { start: 1, end: 0 }, lifespan: 400,
+        tint: TILE_TYPES[colorType].color, emitting: false,
+      });
+      emitter.explode(Math.min(28, toPop.length * 4));
+
+      const floatTxt = this.add.text(tapX, tapY - 10, badgeText ? `${badgeText} +${gainedCoins} P` : `+${gainedCoins} P`, {
+        fontSize: "18px", fontStyle: "bold", color: "#ffffff", stroke: "#b45309", strokeThickness: 5,
+      }).setOrigin(0.5).setDepth(20);
+      this.tweens.add({ targets: floatTxt, y: tapY - 60, alpha: 0, duration: 700, onComplete: () => floatTxt.destroy() });
+
+      this.time.delayedCall(140, () => {
+        for (const [pr, pc] of toPop) {
+          const cell = state.grid[pr][pc];
+          if (!cell || cell.blocked || cell.diamond) continue;
+          if (cell.vault) {
+            state.grid[pr][pc] = null;
+            if (cfg.mode === "vaults") state.targetProgress++;
+          } else if (cell.ice > 0) {
+            cell.ice--;
+            if (cell.ice === 0 && cfg.mode === "ice") state.targetProgress++;
+          } else {
+            if (cfg.mode === "collect" && cell.type === cfg.collectType) state.targetProgress++;
+            state.grid[pr][pc] = null;
+          }
+        }
+        if (spawnSpec) {
+          const [sr, sc, sType, sPower] = spawnSpec;
+          state.grid[sr][sc] = createRandomTile(sType, sPower);
+        }
+        const dropped = applyGravityAndRefill(state.grid);
+        if (cfg.mode === "diamonds") state.targetProgress += dropped;
+
+        this.drawGrid(true);
+        this.busy = false;
+        saveState();
+        renderGameHUD();
+        renderHomeUI();
+        checkLevelEnd();
+      });
+    }
+
+    drawGrid(animateDrop = false) {
+      this.boardBg.clear();
+      this.boardBg.fillStyle(0xfef3c7, 0.95);
+      this.boardBg.fillRoundedRect(this.offsetX - 8, this.offsetY - 8, this.boardPx + 16, this.boardPx + 16, 16);
+      this.boardBg.lineStyle(4, 0xf59e0b, 1);
+      this.boardBg.strokeRoundedRect(this.offsetX - 8, this.offsetY - 8, this.boardPx + 16, this.boardPx + 16, 16);
+
+      this.tileContainers.forEach((c) => c && c.destroy());
+      this.tileContainers = [];
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = state.grid[r][c];
+          if (!cell || cell.blocked) continue;
+
+          this.boardBg.fillStyle((r + c) % 2 === 0 ? 0xfde68a : 0xfcd34d, 0.9);
+          this.boardBg.fillRect(this.offsetX + c * this.cellSize, this.offsetY + r * this.cellSize, this.cellSize, this.cellSize);
+
+          const x = this.offsetX + (c + 0.5) * this.cellSize;
+          const y = this.offsetY + (r + 0.5) * this.cellSize;
+          const radius = this.cellSize * 0.41;
+          const container = this.add.container(x, animateDrop ? y - 34 : y);
+          const gfx = this.add.graphics();
+
+          if (cell.vault) {
+            gfx.fillStyle(0x64748b, 1);
+            gfx.fillRoundedRect(-radius, -radius, radius * 2, radius * 2, 8);
+            container.add([gfx, this.add.text(0, 0, "🔒", { fontSize: `${Math.round(this.cellSize * 0.5)}px` }).setOrigin(0.5)]);
+          } else if (cell.diamond) {
+            gfx.fillStyle(0x38bdf8, 0.35);
+            gfx.fillCircle(0, 0, radius);
+            container.add([gfx, this.add.text(0, 0, "💎", { fontSize: `${Math.round(this.cellSize * 0.52)}px` }).setOrigin(0.5)]);
+          } else {
+            const info = TILE_TYPES[cell.type];
+            gfx.fillStyle(info.color, 1);
+            gfx.fillCircle(0, 0, radius);
+            gfx.lineStyle(2.5, cell.ice > 0 ? 0xbae6fd : cell.power ? 0xfef08a : 0xffffff, 0.9);
+            gfx.strokeCircle(0, 0, radius);
+            const icon = cell.power === "hyper" ? "🌈" : cell.power === "rocket" ? "🚀" : cell.power === "bomb" ? "💥" : info.symbol;
+            container.add([gfx, this.add.text(0, 0, icon, { fontSize: `${Math.round(this.cellSize * 0.46)}px`, fontStyle: "bold", color: "#fff" }).setOrigin(0.5)]);
+            if (cell.ice > 0) {
+              container.add(this.add.text(radius * 0.55, -radius * 0.55, cell.ice === 2 ? "❄️" : "💧", { fontSize: "12px" }).setOrigin(0.5));
+            }
+          }
+          if (animateDrop) this.tweens.add({ targets: container, y, duration: 220, ease: "Bounce.easeOut" });
+          this.tileContainers.push(container);
+        }
+      }
+    }
+  }
+
+  function showPreLevelModal(lvl) {
+    closeModal("resultModal");
+    closeModal("pauseModal");
+    const cfg = getLevelConfig(lvl);
+    state.levelConfig = cfg;
+    $("preNextReward").textContent = cfg.nextReward;
+    $("preLevelTitle").textContent = cfg.zoneName ? `LVL ${cfg.level} • ${cfg.zoneName}` : `LEVEL ${cfg.level}`;
+    $("preTargetDesc").textContent = cfg.desc;
+    $("preTargetIcon").textContent = cfg.icon;
+    $("preTargetCount").textContent = cfg.targetCount;
+    openModal("preLevelModal");
+  }
+
+  function launchCurrentLevel() {
+    closeModal("preLevelModal");
+    closeModal("resultModal");
+    closeModal("pauseModal");
+    const cfg = state.levelConfig || getLevelConfig(state.level);
+    state.levelConfig = cfg;
+    state.score = 0;
+    state.targetProgress = 0;
+    state.moves = cfg.moves;
+    state.shuffles = 2;
+    state.armedWeapon = null;
+    state.grid = buildGridForConfig(cfg);
+
+    $("homeScreen").classList.add("hidden");
+    $("gameScreen").classList.remove("hidden");
+    $("tutorialOverlay").classList.toggle("hidden", state.tutorialDone || cfg.level !== 1);
+    renderGameHUD();
+
+    if (phaserGame) {
+      if (activeScene) activeScene.drawGrid(true);
+      return;
+    }
+    if (typeof Phaser === "undefined") {
+      $("phaserContainer").innerHTML = `<p style="color:#fff;text-align:center;padding:20px;">Phaser 3 CDN offline — connect internet once to load WebGL engine.</p>`;
+      return;
+    }
+    const container = $("phaserContainer");
+    phaserGame = new Phaser.Game({
+      type: Phaser.AUTO, parent: "phaserContainer",
+      width: Math.min(container.clientWidth || 380, 400),
+      height: Math.min(container.clientHeight || 400, 420),
+      transparent: true, scene: [PopPuzzleScene],
+    });
+  }
+
+  function checkLevelEnd() {
+    const cfg = state.levelConfig;
+    const won = cfg.mode === "stars" ? state.score >= cfg.targetScore : state.targetProgress >= cfg.targetCount;
+
+    if (won) {
+      const leftoverBonus = state.moves * 15; // Leftover Moves Fireworks Bonus!
+      const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks));
+      const vaultCut = Math.max(5, Math.round(reward * 0.1));
+      state.popCoins += reward;
+      state.vaultCoins += vaultCut;
+      state.gamesToday++;
+      state.sparks += 2;
+      state.level++;
+
+      // Weapon Unlock & Milestone Gifts!
+      let weaponMsg = "";
+      if (state.level === WEAPON_UNLOCKS.hammer) { state.weapons.hammer += 2; weaponMsg = " 🔨 Hammer Unlocked (+2)!"; }
+      else if (state.level === WEAPON_UNLOCKS.bomb) { state.weapons.bomb += 2; weaponMsg = " 💣 Bomb Unlocked (+2)!"; }
+      else if (state.level === WEAPON_UNLOCKS.rocket) { state.weapons.rocket += 1; weaponMsg = " 🚀 Rocket Unlocked (+1)!"; }
+      else if (state.level % 5 === 0) { state.weapons.hammer += 1; weaponMsg = " +1 Milestone Hammer 🔨!"; }
+
+      saveState();
+      renderHomeUI();
+      playWinSound();
+      if (cfg.level >= 3 && cfg.level % 2 === 0) window.PopAds?.showInterstitialAd();
+
+      $("resultEmoji").textContent = "🎉";
+      $("resultTitle").textContent = `LEVEL ${cfg.level} COMPLETE!`;
+      $("resultDesc").textContent = `+${reward} PopCoins (incl. +${leftoverBonus} Fireworks bonus!)${weaponMsg}`;
+      $("resultExtraMovesBtn").classList.add("hidden");
+      $("resultPrimaryBtn").textContent = "Next Level";
+      $("resultPrimaryBtn").onclick = () => {
+        if (state.energy <= 0) { showHomeScreen(); return; }
+        showPreLevelModal(state.level);
+      };
+      openModal("resultModal");
+    } else if (state.moves <= 0) {
+      const consolation = 20;
+      state.popCoins += consolation;
+      state.gamesToday++;
+      saveState();
+      renderHomeUI();
+      playTone(220, 0.2, "triangle", 0.12);
+
+      $("resultEmoji").textContent = "🪙";
+      $("resultTitle").textContent = "Out of Moves!";
+      $("resultDesc").textContent = `Good try! You still earned +${consolation} PopCoins!`;
+      $("resultExtraMovesBtn").classList.remove("hidden");
+      $("resultPrimaryBtn").textContent = "Retry Level";
+      $("resultPrimaryBtn").onclick = () => showPreLevelModal(cfg.level);
+      openModal("resultModal");
+    }
+  }
+
+  function showHomeScreen() {
+    closeModal("resultModal");
+    closeModal("pauseModal");
+    closeModal("preLevelModal");
+    $("gameScreen").classList.add("hidden");
+    $("homeScreen").classList.remove("hidden");
+    renderHomeUI();
+  }
+
+  // --- Listeners ---
+  $("playGameBtn").addEventListener("click", () => {
+    if (state.energy <= 0) { openModal("offerwallModal"); return; }
+    showPreLevelModal(state.level);
+  });
+  $("preLevelPlayBtn").addEventListener("click", () => {
+    if (state.energy <= 0) { closeModal("preLevelModal"); openModal("offerwallModal"); return; }
+    state.energy--; saveState(); renderHomeUI(); launchCurrentLevel();
+  });
+  $("preLevelCloseBtn").addEventListener("click", () => closeModal("preLevelModal"));
+
+  // Weapons Dock listeners
+  ["hammer", "bomb", "rocket"].forEach((w) => {
+    const id = w === "hammer" ? "weaponHammerBtn" : w === "bomb" ? "weaponBombBtn" : "weaponRocketBtn";
+    $(id).addEventListener("click", () => {
+      if ((state.weapons[w] || 0) <= 0) return;
+      state.armedWeapon = state.armedWeapon === w ? null : w;
+      renderWeaponsBar();
+    });
+  });
+
+  // Daily Spin Wheel
+  $("dailyBonusBtn").addEventListener("click", () => {
+    if (state.gamesToday < 3 || state.dailySpinClaimed) {
+      renderQuestsModal();
+      openModal("questsModal");
+      return;
+    }
+    $("spinResultText").textContent = "";
+    $("spinNowBtn").disabled = false;
+    $("spinWheelBox").style.transform = "rotate(0deg)";
+    openModal("spinModal");
+  });
+
+  $("spinNowBtn").addEventListener("click", () => {
+    $("spinNowBtn").disabled = true;
+    $("spinWheelBox").style.transform = `rotate(${720 + Math.floor(Math.random() * 360)}deg)`;
+    setTimeout(() => {
+      const prizes = [
+        { label: "+150 PopCoins!", fn: () => { state.popCoins += 150; } },
+        { label: "+300 PopCoins!", fn: () => { state.popCoins += 300; } },
+        { label: "+1 Hammer 🔨!", fn: () => { state.weapons.hammer += 1; } },
+      ];
+      const win = prizes[Math.floor(Math.random() * prizes.length)];
+      win.fn();
+      state.dailySpinClaimed = true;
+      saveState();
+      renderHomeUI();
+      $("spinResultText").textContent = `You won ${win.label}`;
+      playWinSound();
+    }, 1000);
+  });
+
+  $("pauseBtn").addEventListener("click", () => openModal("pauseModal"));
+  $("pauseResumeBtn").addEventListener("click", () => closeModal("pauseModal"));
+  $("pauseRestartBtn").addEventListener("click", () => launchCurrentLevel());
+  $("pauseHomeBtn").addEventListener("click", showHomeScreen);
+  $("pauseMusicBtn").addEventListener("click", () => { state.musicOn = !state.musicOn; $("pauseMusicBtn").style.opacity = state.musicOn ? "1" : "0.45"; saveState(); });
+  $("pauseSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; $("pauseSoundBtn").textContent = state.soundOn ? "🔊" : "🔇"; saveState(); });
+
+  $("resultHomeBtn").addEventListener("click", showHomeScreen);
+  $("resultExtraMovesBtn").addEventListener("click", () => { state.moves += 5; closeModal("resultModal"); renderGameHUD(); playWinSound(); });
+
+  $("gameShuffleBtn").addEventListener("click", () => {
+    if (state.shuffles <= 0) return;
+    state.shuffles--;
+    shuffleGridInPlace(state.grid);
+    if (activeScene) activeScene.drawGrid(true);
+    renderGameHUD();
+  });
+
+  function grantAdReward(coins = 52) {
+    window.PopAds?.showRewardedAd(() => {
+      state.popCoins += coins; state.energy = Math.min(MAX_ENERGY, state.energy + 1);
+      saveState(); renderHomeUI(); playWinSound();
+    });
+  }
+  $("offerWatchAdBtn").addEventListener("click", () => { grantAdReward(52); closeModal("offerwallModal"); });
+  $("openWalletBtn").addEventListener("click", () => { $("withdrawMsg").textContent = ""; renderWalletModal(); openModal("walletModal"); });
+  $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
+  $("openQuestsBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
+  $("streakPillBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
+  $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
+  $("claimVaultBtn").addEventListener("click", () => {
+    if (state.vaultCoins <= 0) return;
+    state.popCoins += state.vaultCoins; state.vaultCoins = 0; saveState(); renderHomeUI(); $("modalVaultCoins").textContent = 0; playWinSound();
+  });
+
+  $("openReferBtn").addEventListener("click", () => {
+    $("myInviteCode").textContent = state.inviteCode; $("referCount").textContent = state.referCount;
+    $("referEarned").textContent = `${state.referEarned} PopCoins`; openModal("referModal");
+  });
+  $("copyInviteBtn").addEventListener("click", () => {
+    navigator.clipboard?.writeText(state.inviteCode); $("copyInviteBtn").textContent = "Copied!";
+    setTimeout(() => ($("copyInviteBtn").textContent = "Copy"), 1200);
+  });
+
+  $("openOfferwallBtn").addEventListener("click", () => openModal("offerwallModal"));
+  $("openInboxBtn").addEventListener("click", () => { $("inboxDot").classList.add("hidden"); openModal("inboxModal"); });
+  $("openProfileBtn").addEventListener("click", () => { renderProfileModal(); openModal("profileModal"); });
+
+  $("googleSignInBtn").addEventListener("click", async () => {
+    try {
+      const res = await window.PopBackend?.signInWithGoogle();
+      if (res?.demo) {
+        state.userEmail = res.email;
+        saveState();
+        renderProfileModal();
+      }
+    } catch (err) {
+      alert(err.message || "Google Sign-In failed");
+    }
+  });
+  $("emailLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("emailInput").value.trim();
+    const refCode = $("refCodeInput").value.trim();
+    try {
+      const res = await window.PopBackend?.signInWithEmail(email, refCode);
+      if (res?.otpSent) {
+        alert("Check your email for the magic login link!");
+      } else {
+        state.userEmail = email;
+        saveState();
+        renderProfileModal();
+      }
+    } catch (err) {
+      alert(err.message || "Email login failed");
+    }
+  });
+  $("toggleSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderProfileModal(); });
+  $("signOutBtn").addEventListener("click", async () => {
+    await window.PopBackend?.signOut();
+    state.userEmail = null;
+    saveState();
+    renderProfileModal();
+  });
+  $("deleteAccountBtn").addEventListener("click", async () => {
+    try {
+      await window.PopBackend?.deleteAccount();
+    } catch { /* ignore in demo */ }
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  $("withdrawForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const minCoins = state.firstCashoutDone ? 10000 : 5000;
+    const addr = $("walletAddressInput").value.trim();
+    const network = $("networkSelect").value;
+    if (state.popCoins < minCoins) { $("withdrawMsg").className = "form-msg err"; $("withdrawMsg").textContent = `Minimum ${minCoins.toLocaleString()} PopCoins required.`; return; }
+    if (addr.length < 10) { $("withdrawMsg").className = "form-msg err"; $("withdrawMsg").textContent = "Enter a valid wallet address or Lightning invoice."; return; }
+
+    try {
+      const res = await window.PopBackend?.requestCashout(network, addr);
+      state.popCoins -= minCoins;
+      state.firstCashoutDone = true;
+      state.history.unshift({ network, amount: minCoins });
+      $("walletAddressInput").value = "";
+      saveState();
+      renderHomeUI();
+      renderWalletModal();
+      $("withdrawMsg").className = "form-msg ok";
+      $("withdrawMsg").textContent = res?.cashoutId
+        ? `Cashout queued! ID: ${res.cashoutId}`
+        : "Demo cashout queued! Add Supabase keys in supabase-client.js for live payouts.";
+    } catch (err) {
+      $("withdrawMsg").className = "form-msg err";
+      $("withdrawMsg").textContent = err.message || "Cashout failed.";
+    }
+  });
+
+  loadState();
+  renderHomeUI();
+  window.PopAds?.initAds();
+  window.PopBackend?.fetchProfile().then((prof) => {
+    if (!prof) return;
+    state.userEmail = prof.email;
+    state.popCoins = Number(prof.popcoins || 0);
+    state.vaultCoins = Number(prof.vault_coins || 0);
+    state.energy = prof.energy ?? state.energy;
+    state.sparks = prof.sparks ?? state.sparks;
+    state.streakDays = prof.streak_days ?? state.streakDays;
+    state.level = prof.current_level ?? state.level;
+    state.inviteCode = prof.invite_code || state.inviteCode;
+    state.firstCashoutDone = Boolean(prof.first_cashout_done);
+    saveState();
+    renderHomeUI();
+  });
+})();
