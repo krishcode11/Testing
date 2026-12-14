@@ -50,9 +50,11 @@ alter table public.ad_events enable row level security;
 alter table public.cashouts enable row level security;
 
 -- Read-only policies for users (PopCoins balance can ONLY be modified via SECURITY DEFINER RPCs)
+drop policy if exists "Users read own profile" on public.profiles;
 create policy "Users read own profile" on public.profiles
   for select using (auth.uid() = id);
 
+drop policy if exists "Users read own cashouts" on public.cashouts;
 create policy "Users read own cashouts" on public.cashouts
   for select using (auth.uid() = user_id);
 
