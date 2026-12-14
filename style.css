@@ -2551,3 +2551,120 @@ html, body {
   margin: auto auto 0 !important;
   padding: 0 !important;
 }
+
+/* ================= 8 EXACT RESPONSIVE FIXES (NO GAME LOGIC TOUCHED) ================= */
+.home-hud {
+  gap: 0 !important;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Fix 7: Top bar fixed 56dp height, all items vertically centered */
+.home-top-bar {
+  height: 56px !important;
+  min-height: 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+/* Fix 6: Daily Bonus ~55% width, ~80dp height, 12dp below top bar, horizontally centered */
+.daily-row {
+  margin-top: 12px !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+#dailyBonusBtn {
+  width: 55% !important;
+  max-width: 220px !important;
+  height: 80px !important;
+  min-height: 80px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#dailyBonusBtn img {
+  width: 100% !important;
+  height: 80px !important;
+  object-fit: contain !important;
+}
+
+/* Fix 8: Both columns start 16dp below Daily Bonus at exact same Y */
+.mid-columns {
+  margin-top: 16px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  flex: 1 !important;
+}
+
+/* Fix 2 & 5: Vertical layout groups with equal 16dp gap and exact edge alignment */
+.left-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.right-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Fix 1: 2X Multiplier & Mega Blast exact same 72x72dp, readable >=10sp text */
+#multiplier2xBtn,
+#megaPopBtn,
+#openReferBtn,
+#openOfferwallBtn {
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  min-height: 72px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#multiplier2xBtn img {
+  width: 72px !important;
+  height: 72px !important;
+  object-fit: fill !important;
+  border-radius: 14px;
+}
+
+#megaPopBtn img,
+#openReferBtn img,
+#openOfferwallBtn img {
+  width: 72px !important;
+  height: 72px !important;
+  object-fit: contain !important;
+}
+
+.mult2x-live {
+  font-size: 10px !important;
+  bottom: 10% !important;
+}
+
+/* Fix 3 & 4: Quests & Energy exact same 120x40dp visual pill (48dp touch target), right-aligned */
+#openQuestsBtn,
+#energyPillBtn {
+  width: 120px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+
+#openQuestsBtn img,
+#energyPillBtn img {
+  width: 120px !important;
+  height: 40px !important;
+  object-fit: fill !important;
+}
