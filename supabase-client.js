@@ -14,9 +14,42 @@
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
+  function isNativeAndroid() {
+    return Boolean(typeof window !== "undefined" && window.Capacitor?.isNativePlatform?.());
+  }
+
+  // Handle OAuth deep-link callback inside Capacitor Android APK
+  if (client && isNativeAndroid() && window.Capacitor?.Plugins?.App) {
+    window.Capacitor.Plugins.App.addListener("appUrlOpen", async ({ url }) => {
+      if (!url || !url.includes("login-callback")) return;
+      const hash = url.split("#")[1];
+      if (hash) {
+        const params = new URLSearchParams(hash);
+        const access_token = params.get("access_token");
+        const refresh_token = params.get("refresh_token");
+        if (access_token && refresh_token) {
+          await client.auth.setSession({ access_token, refresh_token });
+          location.reload();
+          return;
+        }
+      }
+      const code = new URL(url).searchParams.get("code");
+      if (code) {
+        await client.auth.exchangeCodeForSession(code);
+        location.reload();
+      }
+    });
+  }
+
   async function signInWithGoogle() {
     if (!client) return { demo: true, email: "player.google@popcoins.app" };
-    const { error } = await client.auth.signInWithOAuth({ provider: "google" });
+    const redirectTo = isNativeAndroid()
+      ? "com.popcoins.game://login-callback"
+      : window.location.origin;
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
     if (error) throw error;
     return { redirected: true };
   }

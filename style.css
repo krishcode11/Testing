@@ -1263,3 +1263,140 @@ html, body {
   color: #d97706;
   min-height: 22px;
 }
+
+/* ================= 2-STAGE SPLASH SCREENS ================= */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  max-width: 460px;
+  margin: 0 auto;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  transition: opacity 0.35s ease;
+}
+
+.splash-brand {
+  background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+  color: #78350f;
+}
+
+.splash-logo-coin {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+  border: 4px solid #fef08a;
+  color: #78350f;
+  font-size: 46px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 28px rgba(217, 119, 6, 0.35);
+  animation: popBounce 0.7s ease-out;
+}
+
+.splash-brand-title {
+  margin: 16px 0 4px;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #92400e;
+}
+
+.splash-sub {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #b45309;
+}
+
+.splash-game {
+  background: linear-gradient(180deg, #0095f6 0%, #0284c7 55%, #1e3a8a 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.splash-rays {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.08) 0deg 15deg, transparent 15deg 30deg);
+  animation: spinSlow 18s linear infinite;
+  pointer-events: none;
+}
+
+.splash-game-badge {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #fde047, #f59e0b);
+  border: 4px solid #fef08a;
+  color: #78350f;
+  font-size: 54px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+  animation: popBounce 0.7s ease-out;
+}
+
+.splash-game-title {
+  position: relative;
+  margin: 18px 0 24px;
+  font-size: 40px;
+  line-height: 0.98;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 4px 0 #b45309, 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.splash-game-title span {
+  font-size: 48px;
+  color: #fff;
+  text-shadow: 0 4px 0 #ea580c, 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.splash-loader-wrap {
+  position: relative;
+  width: 72%;
+  height: 14px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 2px solid #fef08a;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.splash-loader-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #fde047, #fb923c);
+  animation: loadFill 2.4s ease-out forwards;
+}
+
+.splash-loading-txt {
+  position: relative;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #e0f2fe;
+}
+
+@keyframes popBounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loadFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}

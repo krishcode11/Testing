@@ -1072,6 +1072,34 @@
   });
 
   $("openOfferwallBtn").addEventListener("click", () => openModal("offerwallModal"));
+  $("multiplier2xBtn").addEventListener("click", () => {
+    $("modalMult2xProgress").textContent = `${Math.min(5, state.gamesToday)}/5`;
+    openModal("mult2xModal");
+  });
+  $("mult2xPlayBtn").addEventListener("click", () => {
+    closeModal("mult2xModal");
+    if (state.energy <= 0) { openModal("energyModal"); return; }
+    showPreLevelModal(state.level);
+  });
+  $("megaPopBtn").addEventListener("click", () => openModal("megaPopModal"));
+  $("megaPopPlayBtn").addEventListener("click", () => {
+    closeModal("megaPopModal");
+    if (state.energy <= 0) { openModal("energyModal"); return; }
+    showPreLevelModal(state.level);
+  });
+  $("energyPillBtn").addEventListener("click", () => {
+    $("modalEnergyCount").textContent = `${state.energy}/${MAX_ENERGY}`;
+    openModal("energyModal");
+  });
+  $("energyWatchAdBtn").addEventListener("click", () => {
+    window.PopAds?.showRewardedAd(() => {
+      state.energy = Math.min(MAX_ENERGY, state.energy + 5);
+      saveState();
+      renderHomeUI();
+      $("modalEnergyCount").textContent = `${state.energy}/${MAX_ENERGY}`;
+      playWinSound();
+    });
+  });
   $("openInboxBtn").addEventListener("click", () => { $("inboxDot").classList.add("hidden"); openModal("inboxModal"); });
   $("openProfileBtn").addEventListener("click", () => { renderProfileModal(); openModal("profileModal"); });
 
@@ -1146,8 +1174,25 @@
     }
   });
 
+  function runSplashSequence() {
+    const s1 = $("splashBrand");
+    const s2 = $("splashGame");
+    const home = $("homeScreen");
+    if (!s1 || !s2 || !home) return;
+
+    setTimeout(() => {
+      s1.classList.add("hidden");
+      s2.classList.remove("hidden");
+      setTimeout(() => {
+        s2.classList.add("hidden");
+        home.classList.remove("hidden");
+      }, 2500);
+    }, 1000);
+  }
+
   loadState();
   renderHomeUI();
+  runSplashSequence();
   window.PopAds?.initAds();
   window.PopBackend?.fetchProfile().then((prof) => {
     if (!prof) return;
