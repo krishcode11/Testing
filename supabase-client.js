@@ -22,6 +22,10 @@
   if (client && isNativeAndroid() && window.Capacitor?.Plugins?.App) {
     window.Capacitor.Plugins.App.addListener("appUrlOpen", async ({ url }) => {
       if (!url || !url.includes("login-callback")) return;
+      try {
+        await window.Capacitor.Plugins.Browser?.close();
+      } catch { /* ignore */ }
+
       const hash = url.split("#")[1];
       if (hash) {
         const params = new URLSearchParams(hash);
@@ -43,9 +47,23 @@
 
   async function signInWithGoogle() {
     if (!client) return { demo: true, email: "player.google@popcoins.app" };
-    const redirectTo = isNativeAndroid()
+    const native = isNativeAndroid();
+    const redirectTo = native
       ? "com.popcoins.game://login-callback"
       : window.location.origin;
+
+    if (native && window.Capacitor?.Plugins?.Browser) {
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo, skipBrowserRedirect: true },
+      });
+      if (error) throw error;
+      if (data?.url) {
+        await window.Capacitor.Plugins.Browser.open({ url: data.url });
+      }
+      return { inAppBrowser: true };
+    }
+
     const { error } = await client.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },

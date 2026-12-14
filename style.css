@@ -1400,3 +1400,89 @@ html, body {
   from { width: 0%; }
   to { width: 100%; }
 }
+
+/* ================= FULL-SCREEN FEATURE VIEWS (Replaces Mini Popups) ================= */
+#walletModal,
+#questsModal,
+#vaultModal,
+#referModal,
+#inboxModal,
+#profileModal,
+#mult2xModal,
+#megaPopModal,
+#energyModal,
+#spinModal {
+  padding: 0;
+  background: linear-gradient(180deg, #0095f6 0%, #38bdf8 55%, #e0f2fe 100%);
+  align-items: stretch;
+  justify-items: center;
+}
+
+#walletModal .modal-card,
+#questsModal .modal-card,
+#vaultModal .modal-card,
+#referModal .modal-card,
+#inboxModal .modal-card,
+#profileModal .modal-card,
+#mult2xModal .modal-card,
+#megaPopModal .modal-card,
+#energyModal .modal-card,
+#spinModal .modal-card {
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  background: linear-gradient(180deg, #0095f6 0%, #bae6fd 26%, #f8fafc 26.5%, #ffffff 100%);
+  padding: 18px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: none;
+}
+
+#walletModal .modal-header,
+#questsModal .modal-header,
+#vaultModal .modal-header,
+#referModal .modal-header,
+#inboxModal .modal-header,
+#profileModal .modal-header,
+#mult2xModal .modal-header,
+#megaPopModal .modal-header,
+#energyModal .modal-header,
+#spinModal .modal-header {
+  color: #fff;
+  padding-bottom: 14px;
+  margin-bottom: 8px;
+}
+
+#walletModal .modal-header h2,
+#questsModal .modal-header h2,
+#vaultModal .modal-header h2,
+#referModal .modal-header h2,
+#inboxModal .modal-header h2,
+#profileModal .modal-header h2,
+#mult2xModal .modal-header h2,
+#megaPopModal .modal-header h2,
+#energyModal .modal-header h2,
+#spinModal .modal-header h2 {
+  font-size: 22px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+#walletModal .close-btn,
+#questsModal .close-btn,
+#vaultModal .close-btn,
+#referModal .close-btn,
+#inboxModal .close-btn,
+#profileModal .close-btn,
+#mult2xModal .close-btn,
+#megaPopModal .close-btn,
+#energyModal .close-btn,
+#spinModal .close-btn {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0369a1;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
