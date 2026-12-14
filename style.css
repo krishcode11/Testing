@@ -1792,3 +1792,47 @@ html, body {
   height: 40px !important;
   flex-shrink: 0;
 }
+
+/* Clean Stacked Left/Right Alignment + Bottom Live Multiplier Over 11.png */
+#energyPillBtn { right: 3% !important; top: 21.0% !important; width: 28% !important; }
+#openReferBtn { right: 3.5% !important; top: 30.0% !important; width: 18.5% !important; }
+#openOfferwallBtn { right: 3.5% !important; top: 43.0% !important; width: 18.5% !important; }
+
+#multiplier2xBtn { left: 3% !important; top: 11.2% !important; width: 22.8% !important; }
+#megaPopBtn { left: 3% !important; top: 32.5% !important; width: 19.5% !important; }
+
+.home-bottom {
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: 4.5% !important;
+  width: 58% !important;
+  height: 14.5% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 0 !important;
+}
+
+.bottom-mult-live {
+  position: absolute;
+  top: 23%;
+  left: 54.5%;
+  transform: translateX(-50%);
+  background: #7c3aed;
+  color: #fff;
+  font-weight: 900;
+  font-size: 13px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.sprite-play-btn {
+  width: 100% !important;
+  height: 60% !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer;
+}

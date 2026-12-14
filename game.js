@@ -492,13 +492,8 @@
     $("dailyBonusProgress").textContent = state.gamesToday >= 3 && !state.dailySpinClaimed ? "SPIN READY!" : `${Math.min(3, state.gamesToday)}/3`;
     $("sparksCount").textContent = state.sparks;
     $("mult2xProgress").textContent = `${Math.min(5, state.gamesToday)}/5 GAMES`;
-    $("streakDays").textContent = state.streakDays;
-    $("streakMultText").textContent = `${mult}X`;
     $("energyText").textContent = `${state.energy}/${MAX_ENERGY}`;
     $("seg1x").textContent = `${mult}X`;
-    $("seg2x").classList.toggle("lit", state.sparks >= 80);
-    $("seg3x").classList.toggle("lit", state.sparks >= 200);
-    $("seg4x").classList.toggle("lit", state.sparks >= 350);
   }
 
   function renderWeaponsBar() {
@@ -1055,7 +1050,6 @@
   $("openWalletBtn").addEventListener("click", () => { $("withdrawMsg").textContent = ""; renderWalletModal(); openModal("walletModal"); });
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
   $("openQuestsBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
-  $("streakPillBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
   $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
   $("claimVaultBtn").addEventListener("click", () => {
     if (state.vaultCoins <= 0) return;
