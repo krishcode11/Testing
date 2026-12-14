@@ -62,10 +62,11 @@
         </div>
       </header>
 
+      <!-- Upper Row: PoP Vault | Daily Bonus | Quests (Matches 1.png) -->
       <section class="upper-row">
         <button class="card-vault" id="openVaultBtn">
           <span class="card-title-dark">PoP VAULT</span>
-          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <rect x="5" y="6" width="30" height="28" rx="6" fill="#D97706" stroke="#78350F" stroke-width="2"/>
             <rect x="9" y="10" width="22" height="20" rx="3" fill="#FDE047"/>
             <circle cx="20" cy="20" r="6" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/>
@@ -73,29 +74,47 @@
           </svg>
           <span class="vault-timer" id="vaultAmountText">0 P • 6d 23h</span>
         </button>
+
         <button class="card-daily" id="dailyBonusBtn">
-          <div class="daily-text">
-            <span class="daily-title">DAILY BONUS</span>
-            <span class="daily-sub">Play 3 Games</span>
-            <span class="daily-progress" id="dailyBonusProgress">0/3</span>
-          </div>
-          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <rect x="7" y="16" width="26" height="18" rx="4" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
-            <rect x="5" y="11" width="30" height="7" rx="3" fill="#FDBA74" stroke="#EA580C" stroke-width="2"/>
-            <rect x="17" y="11" width="6" height="23" fill="#F97316"/>
-            <circle cx="16" cy="9" r="3.5" stroke="#EA580C" stroke-width="2" fill="#FDE047"/>
-            <circle cx="24" cy="9" r="3.5" stroke="#EA580C" stroke-width="2" fill="#FDE047"/>
-          </svg>
-        </button>
-        <button class="card-quests" id="openQuestsBtn">
-          <span class="quests-header">QUESTS</span>
-          <div class="quests-val">
-            <span class="coin-badge sm">P</span>
-            <span>🔥 <span id="sparksCount">0</span></span>
+          <span class="daily-ribbon">DAILY BONUS</span>
+          <div class="daily-body">
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <rect x="7" y="16" width="26" height="18" rx="4" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+              <rect x="5" y="11" width="30" height="7" rx="3" fill="#FDBA74" stroke="#EA580C" stroke-width="2"/>
+              <rect x="17" y="11" width="6" height="23" fill="#F97316"/>
+              <circle cx="16" cy="9" r="3.5" stroke="#EA580C" stroke-width="2" fill="#FDE047"/>
+              <circle cx="24" cy="9" r="3.5" stroke="#EA580C" stroke-width="2" fill="#FDE047"/>
+            </svg>
+            <div class="daily-text">
+              <span class="daily-sub">Play 3 Games</span>
+              <span class="daily-progress" id="dailyBonusProgress">0/3</span>
+            </div>
           </div>
         </button>
+
+        <div class="right-top-stack">
+          <button class="card-quests" id="openQuestsBtn">
+            <div class="quests-left">
+              <span class="quests-header">QUESTS</span>
+              <span class="quests-fire">🔥 <span id="sparksCount">0</span></span>
+            </div>
+            <span class="coin-badge lg">P</span>
+          </button>
+
+          <button class="streak-pill" id="streakPillBtn">
+            <span class="streak-left">🔥 <strong id="streakDays">0</strong><br/><small>DAY STREAK</small></span>
+            <span class="streak-div"></span>
+            <span class="streak-right"><strong id="streakMultText">1X</strong><br/><small>MULTIPLIER</small></span>
+          </button>
+
+          <button class="energy-pill" id="energyPillBtn">
+            <span>⚡</span>
+            <strong id="energyText">25/25</strong>
+          </button>
+        </div>
       </section>
 
+      <!-- Middle Columns: Left Stack & Right Stack -->
       <section class="mid-columns">
         <div class="left-stack">
           <button class="card-2x" id="multiplier2xBtn">
@@ -104,22 +123,13 @@
             <span class="mult-title">2X Multiplier</span>
             <span class="mult-sub" id="mult2xProgress">0/5 GAMES</span>
           </button>
-          <button class="mega-pop-pill" id="megaPopBtn">MEGA POP</button>
+          <button class="mega-pop-pill" id="megaPopBtn">MEGA<br/>POP</button>
         </div>
 
         <div class="right-stack">
-          <button class="streak-pill" id="streakPillBtn">
-            <span class="streak-left">🔥 <strong id="streakDays">0</strong> DAY<br/><small>STREAK</small></span>
-            <span class="streak-div"></span>
-            <span class="streak-right"><strong id="streakMultText">1X</strong><br/><small>MULTIPLIER</small></span>
-          </button>
-          <button class="energy-pill" id="energyPillBtn">
-            <span>⚡</span>
-            <strong id="energyText">25/25</strong>
-          </button>
           <button class="circle-feature-btn" id="openReferBtn">
             <div class="circle-icon-wrap refer-icon">
-              <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                 <rect x="4" y="10" width="28" height="20" rx="4" fill="#F59E0B" stroke="#92400E" stroke-width="1.8"/>
                 <path d="M5 12L18 22L31 12" stroke="#FEF08A" stroke-width="2.2" stroke-linecap="round"/>
                 <circle cx="18" cy="12" r="5" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
@@ -128,11 +138,11 @@
                 <circle cx="19.8" cy="13.5" r="1.2" fill="#D97706"/>
               </svg>
             </div>
-            <span>Refer &amp; Earn</span>
+            <span>REFER &amp; EARN</span>
           </button>
           <button class="circle-feature-btn" id="openOfferwallBtn">
             <div class="circle-icon-wrap offer-icon">
-              <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                 <rect x="4" y="11" width="24" height="15" rx="7" fill="#FDE68A" stroke="#92400E" stroke-width="1.8"/>
                 <path d="M10 16V21M7.5 18.5H12.5" stroke="#92400E" stroke-width="2" stroke-linecap="round"/>
                 <circle cx="21" cy="17" r="1.5" fill="#EF4444"/>
@@ -141,7 +151,7 @@
                 <text x="28" y="27" text-anchor="middle" font-size="8" font-weight="900" fill="#78350F">P</text>
               </svg>
             </div>
-            <span>Offerwall</span>
+            <span>OFFERWALL</span>
           </button>
         </div>
       </section>
