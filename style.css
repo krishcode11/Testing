@@ -1698,3 +1698,105 @@ html, body {
   font-size: 28px;
   padding: 12px 20px;
 }
+
+/* ================= EXACT 1.PNG BACKGROUND + LIVE OVERLAY MODE ================= */
+.sky-backdrop.has-bg-art {
+  background: url("assets/1.png") center center / 100% 100% no-repeat;
+}
+
+.fountain-fx {
+  display: none;
+}
+
+.home-screen .balance-cashout-pill,
+.home-screen .circle-top-btn,
+.home-screen .card-vault,
+.home-screen .card-daily,
+.home-screen .card-quests,
+.home-screen .streak-pill,
+.home-screen .energy-pill,
+.home-screen .card-2x,
+.home-screen .mega-pop-pill,
+.home-screen .circle-feature-btn,
+.home-screen .multipliers-box,
+.home-screen .play-btn,
+.home-screen .mult-label,
+.home-screen .mult-segments {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Hide static SVG/text labels that are already drawn on 1.png, keep live counters visible */
+.home-screen .coin-badge,
+.home-screen .info-icon-btn,
+.home-screen .cashout-top-btn,
+.home-screen .circle-top-btn span:not(.notif-dot),
+.home-screen .card-vault svg,
+.home-screen .card-title-dark,
+.home-screen .vault-timer,
+.home-screen .daily-ribbon,
+.home-screen .daily-body svg,
+.home-screen .daily-sub,
+.home-screen .quests-header,
+.home-screen .avail-tag,
+.home-screen .orb-2x,
+.home-screen .mult-title,
+.home-screen .mega-pop-pill,
+.home-screen .circle-icon-wrap,
+.home-screen .circle-feature-btn span,
+.home-screen .mult-label,
+.home-screen .play-btn {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+.home-screen .card-vault svg,
+.home-screen .daily-body svg,
+.home-screen .circle-icon-wrap svg {
+  opacity: 0;
+}
+
+/* Live Dynamic Counter Pills matching 1.png positions */
+.home-screen .balance-num {
+  background: #1b5e91;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 8px;
+  margin-left: 6px;
+}
+
+.home-screen .daily-progress {
+  background: #23476b;
+  color: #fff;
+  margin-top: 14px;
+}
+
+.home-screen .quests-fire {
+  background: #ea580c;
+  color: #fff;
+  padding: 1px 8px;
+  border-radius: 8px;
+}
+
+.home-screen .streak-left,
+.home-screen .streak-right {
+  background: rgba(109, 40, 217, 0.92);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.home-screen .energy-pill strong {
+  background: #0284c7;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.home-screen .mult-sub {
+  background: #065f46;
+  color: #fff;
+  margin-top: 8px;
+}
