@@ -2777,3 +2777,26 @@ html, body {
 #energyPillBtn { right: 2.5% !important; top: 20.5% !important; width: 28% !important; height: auto !important; }
 #openReferBtn { right: 2.5% !important; top: 29.5% !important; width: 25% !important; height: auto !important; }
 #openOfferwallBtn { right: 2.5% !important; top: 44.5% !important; width: 25% !important; height: auto !important; }
+
+/* Bigger, Equally Aligned Left & Right Columns (PLAY untouched) */
+#openInboxBtn,
+#openProfileBtn {
+  width: 46px !important;
+  height: 46px !important;
+}
+#openInboxBtn img {
+  transform: scale(1.24) !important;
+}
+
+/* Left Column: equal width 27%, aligned at left: 3% */
+#multiplier2xBtn { left: 3% !important; top: 11.5% !important; width: 27% !important; }
+#megaPopBtn { left: 3% !important; top: 34.5% !important; width: 27% !important; }
+
+/* Center: Daily Bonus */
+#dailyBonusBtn { left: 32% !important; top: 11.5% !important; width: 36% !important; }
+
+/* Right Column: equal width 27% (25% circles centered), aligned at right: 3% */
+#openQuestsBtn { right: 3% !important; top: 11.5% !important; width: 27% !important; }
+#energyPillBtn { right: 3% !important; top: 21.5% !important; width: 27% !important; }
+#openReferBtn { right: 4% !important; top: 30.5% !important; width: 25% !important; }
+#openOfferwallBtn { right: 4% !important; top: 45.5% !important; width: 25% !important; }
