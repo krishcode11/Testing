@@ -178,3 +178,47 @@ begin
   delete from auth.users where id = v_uid;
 end;
 $$;
+
+-- Weekly Batch Payout Admin Helpers (Run in Supabase SQL Editor every Sunday)
+create or replace view public.weekly_payout_queue as
+select
+  c.id as cashout_id,
+  p.email,
+  p.device_id,
+  c.network,
+  c.wallet_address,
+  c.popcoins_spent,
+  c.usd_value,
+  c.status,
+  c.created_at,
+  (select count(*) from public.ad_events ae where ae.user_id = p.id) as verified_ads_count
+from public.cashouts c
+join public.profiles p on p.id = c.user_id
+where c.status = 'pending'
+order by c.created_at asc;
+
+create or replace function public.mark_cashout_sent(p_cashout_id uuid, p_tx_hash text)
+returns void language plpgsql security definer as $$
+begin
+  update public.cashouts
+  set status = 'sent', tx_hash = trim(p_tx_hash)
+  where id = p_cashout_id and status = 'pending';
+end;
+$$;
+
+create or replace function public.reject_cashout_and_refund(p_cashout_id uuid, p_refund boolean default false)
+returns void language plpgsql security definer as $$
+declare
+  v_uid uuid;
+  v_coins bigint;
+begin
+  update public.cashouts
+  set status = 'rejected'
+  where id = p_cashout_id and status = 'pending'
+  returning user_id, popcoins_spent into v_uid, v_coins;
+
+  if v_uid is not null and p_refund then
+    update public.profiles set popcoins = popcoins + v_coins where id = v_uid;
+  end if;
+end;
+$$;

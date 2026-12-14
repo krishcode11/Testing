@@ -1073,6 +1073,18 @@
     const liveHistory = await window.PopBackend?.fetchCashouts();
     if (Array.isArray(liveHistory)) {
       state.history = liveHistory;
+      // Notify user in Inbox when a weekly batch payout is marked SENT
+      const sentItems = liveHistory.filter((h) => h.status === "sent");
+      if (sentItems.length > 0 && $("inboxList")) {
+        $("inboxDot")?.classList.remove("hidden");
+        const sentHtml = sentItems
+          .map(
+            (s) =>
+              `<li><strong>Payout Sent! (${s.network})</strong><br/><small>$${((s.popcoins_spent || 0) / 1000 * 0.01).toFixed(2)} • Tx: ${s.tx_hash || "Confirmed"}</small></li>`
+          )
+          .join("");
+        $("inboxList").innerHTML = sentHtml + `<li><strong>Welcome to PopCoins!</strong><br/><small>Weekly payouts are processed every Sunday.</small></li>`;
+      }
       saveState();
       renderWalletModal();
     }
