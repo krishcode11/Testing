@@ -956,8 +956,9 @@
       $("resultDesc").textContent = `+${reward} PopCoins (incl. +${leftoverBonus} Fireworks bonus!)${weaponMsg}`;
       $("resultExtraMovesBtn").classList.add("hidden");
       $("resultPrimaryBtn").textContent = "Next Level";
-      $("resultPrimaryBtn").onclick = () => {
+      $("resultPrimaryBtn").onclick = async () => {
         if (state.energy <= 0) { showHomeScreen(); return; }
+        await window.PopAds?.showInterstitialAd();
         showPreLevelModal(state.level);
       };
       openModal("resultModal");
@@ -974,7 +975,10 @@
       $("resultDesc").textContent = `Good try! You still earned +${consolation} PopCoins!`;
       $("resultExtraMovesBtn").classList.remove("hidden");
       $("resultPrimaryBtn").textContent = "Retry Level";
-      $("resultPrimaryBtn").onclick = () => showPreLevelModal(cfg.level);
+      $("resultPrimaryBtn").onclick = async () => {
+        await window.PopAds?.showInterstitialAd();
+        showPreLevelModal(cfg.level);
+      };
       openModal("resultModal");
     }
   }
@@ -993,8 +997,9 @@
     if (state.energy <= 0) { openModal("offerwallModal"); return; }
     showPreLevelModal(state.level);
   });
-  $("preLevelPlayBtn").addEventListener("click", () => {
+  $("preLevelPlayBtn").addEventListener("click", async () => {
     if (state.energy <= 0) { closeModal("preLevelModal"); openModal("offerwallModal"); return; }
+    await window.PopAds?.showInterstitialAd();
     state.energy--; saveState(); renderHomeUI(); launchCurrentLevel();
   });
   $("preLevelCloseBtn").addEventListener("click", () => closeModal("preLevelModal"));
