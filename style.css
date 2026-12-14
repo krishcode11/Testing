@@ -2800,3 +2800,21 @@ html, body {
 #energyPillBtn { right: 3% !important; top: 21.5% !important; width: 27% !important; }
 #openReferBtn { right: 4% !important; top: 30.5% !important; width: 25% !important; }
 #openOfferwallBtn { right: 4% !important; top: 45.5% !important; width: 25% !important; }
+
+/* Match Cash Out height & prominence with Inbox & User icons */
+.home-top-bar { align-items: center !important; gap: 5px !important; }
+.top-balance-group { flex: 1 !important; gap: 5px !important; }
+.pop-pill-sprite { flex: 1.2 !important; }
+.cashout-sprite-btn { flex: 0.9 !important; display: flex !important; align-items: center !important; }
+.cashout-sprite-btn img { height: 42px !important; width: 100% !important; object-fit: contain !important; }
+#openInboxBtn,
+#openProfileBtn {
+  width: 44px !important;
+  height: 44px !important;
+}
+#openInboxBtn img {
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
