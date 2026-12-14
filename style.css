@@ -1962,3 +1962,280 @@ html, body {
   padding: 12px !important;
   background: #ffffff !important;
 }
+
+/* ================= CASH OUT SCREEN (Matches assets/cashout screen.png) ================= */
+.cashout-screen-shell {
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1d9bf0 0%, #38bdf8 30%, #bae6fd 100%);
+  padding: 14px 12px 16px;
+  gap: 12px;
+}
+
+.cashout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cashout-back-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+
+.cashout-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 0 #d97706, 0 4px 10px rgba(0, 0, 0, 0.25);
+  letter-spacing: 0.03em;
+}
+
+.cashout-info-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cashout-sheet {
+  flex: 1;
+  background: #fffdf8;
+  border-radius: 26px;
+  padding: 16px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+}
+
+.cashout-balance-card {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  border-radius: 20px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+}
+
+.cb-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.coin-badge.xl {
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+}
+
+.cb-amount {
+  font-size: 34px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.cb-usd-pill {
+  display: inline-block;
+  margin: 6px 0 10px;
+  background: #6ee7b7;
+  color: #064e3b;
+  font-weight: 900;
+  font-size: 13px;
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
+.cb-bar-wrap {
+  width: 100%;
+  height: 10px;
+  background: #fde68a;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #f59e0b;
+}
+
+.cb-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  transition: width 0.25s ease;
+}
+
+.cb-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #475569;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.network-section-label {
+  font-size: 14px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.network-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.net-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  color: #1e293b;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.net-pill.active {
+  border: 2px solid #0d9488;
+  background: #f0fdfa;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.2);
+}
+
+.net-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.net-ico.usdt { background: #10b981; }
+.net-ico.btc { background: #f59e0b; }
+.net-ico.fp { background: #2563eb; }
+
+.cashout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.address-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  background: #fff;
+  padding: 4px 6px 4px 12px;
+}
+
+.address-input-wrap input {
+  flex: 1;
+  border: none !important;
+  outline: none;
+  font-size: 13px;
+  padding: 8px 0 !important;
+  user-select: text;
+}
+
+.paste-btn {
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.cashout-submit-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  border: 2.5px solid #fef08a;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #b45309;
+  box-shadow: 0 5px 0 #b45309, 0 8px 16px rgba(180, 83, 9, 0.25);
+  cursor: pointer;
+}
+
+.cashout-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.recent-payouts-wrap {
+  margin-top: 4px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+
+.rp-header {
+  font-size: 14px;
+  font-weight: 900;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.rp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #1e293b;
+}
+
+.rp-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rp-right {
+  text-align: right;
+}
+
+.rp-empty {
+  color: #64748b !important;
+  justify-content: center !important;
+}

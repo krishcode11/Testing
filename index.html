@@ -239,39 +239,62 @@
     </div>
   </div>
 
-  <!-- Cash Out / Wallet Modal -->
+  <!-- Cash Out / Wallet Screen (Matches cashout screen.png) -->
   <div class="modal-backdrop hidden" id="walletModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>PopCoins Wallet</h2>
-        <button class="close-btn" data-close="walletModal">✕</button>
-      </div>
-      <div class="wallet-summary">
-        <div class="ws-label">Available Balance</div>
-        <div class="ws-amount"><span id="walletBalance">0</span> PopCoins</div>
-        <div class="ws-usd" id="walletUsd">≈ $0.000 USDT (1,000 P = $0.01)</div>
-        <div class="ws-progress-meta">
-          <span id="cashoutMinLabel">First Cashout: 5,000 P ($0.05)</span>
-          <span id="cashoutPct">0%</span>
-        </div>
-        <div class="ghud-bar-wrap"><div class="ghud-bar gold" id="cashoutBar"></div></div>
-      </div>
+    <div class="cashout-screen-shell">
+      <header class="cashout-header">
+        <button class="cashout-back-btn" data-close="walletModal" aria-label="Back">‹</button>
+        <h2 class="cashout-title">CASH OUT</h2>
+        <button class="cashout-info-btn" id="walletInfoBtn" aria-label="Reward Info">i</button>
+      </header>
 
-      <form id="withdrawForm" class="clean-form">
-        <label>Payout Network
-          <select id="networkSelect">
-            <option value="USDT-BEP20">USDT (BEP-20)</option>
-            <option value="BTC-LN">Bitcoin (Lightning)</option>
-            <option value="FAUCETPAY">FaucetPay</option>
-          </select>
-        </label>
-        <label>Wallet Address / Lightning Invoice
-          <input type="text" id="walletAddressInput" placeholder="0x... or ln..." required />
-        </label>
-        <button type="submit" class="btn-gold" id="withdrawSubmitBtn">Request Cash Out</button>
-        <p class="form-msg" id="withdrawMsg"></p>
-      </form>
-      <p class="disclaimer-note">Rewards are small ad-funded loyalty bonuses processed weekly.</p>
+      <div class="cashout-sheet">
+        <div class="cashout-balance-card">
+          <div class="cb-top-row">
+            <span class="coin-badge xl">P</span>
+            <span class="cb-amount" id="walletBalance">0</span>
+          </div>
+          <div class="cb-usd-pill" id="walletUsd">≈ $0.000 USDT</div>
+          <div class="cb-bar-wrap"><div class="cb-bar-fill" id="cashoutBar"></div></div>
+          <div class="cb-meta-row">
+            <span id="cashoutMinLabel">First Cashout: 5,000 P ($0.05)</span>
+            <strong id="cashoutPct">0%</strong>
+          </div>
+        </div>
+
+        <div class="network-section-label">Select Network</div>
+        <div class="network-pills" id="networkPills">
+          <button type="button" class="net-pill active" data-net="USDT-BEP20">
+            <span class="net-ico usdt">₮</span>
+            <span>USDT (BEP-20)</span>
+          </button>
+          <button type="button" class="net-pill" data-net="BTC-LN">
+            <span class="net-ico btc">⚡</span>
+            <span>Bitcoin Lightning</span>
+          </button>
+          <button type="button" class="net-pill" data-net="FAUCETPAY">
+            <span class="net-ico fp">◈</span>
+            <span>FaucetPay</span>
+          </button>
+        </div>
+
+        <form id="withdrawForm" class="cashout-form">
+          <input type="hidden" id="networkSelect" value="USDT-BEP20" />
+          <div class="address-input-wrap">
+            <input type="text" id="walletAddressInput" placeholder="Enter Wallet Address / Invoice" required />
+            <button type="button" class="paste-btn" id="pasteAddressBtn">Paste</button>
+          </div>
+          <button type="submit" class="cashout-submit-btn" id="withdrawSubmitBtn">REQUEST CASH OUT</button>
+          <p class="form-msg" id="withdrawMsg"></p>
+        </form>
+
+        <div class="recent-payouts-wrap">
+          <div class="rp-header">🕒 Recent Payouts</div>
+          <ul class="rp-list" id="walletHistoryList">
+            <li class="rp-empty">No cashout requests yet.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 

@@ -515,12 +515,26 @@
   function renderWalletModal() {
     const minCoins = state.firstCashoutDone ? 10000 : 5000;
     $("walletBalance").textContent = state.popCoins.toLocaleString();
-    $("walletUsd").textContent = `≈ $${((state.popCoins / 1000) * 0.01).toFixed(3)} USDT (1,000 P = $0.01)`;
+    $("walletUsd").textContent = `≈ $${((state.popCoins / 1000) * 0.01).toFixed(2)} USDT`;
     $("cashoutMinLabel").textContent = state.firstCashoutDone ? `Min Cashout: 10,000 P ($0.10)` : `First Cashout: 5,000 P ($0.05)`;
     const pct = Math.min(100, Math.round((state.popCoins / minCoins) * 100));
-    $("cashoutPct").textContent = `${pct}%`;
+    $("cashoutPct").textContent = pct >= 100 ? "READY" : `${pct}%`;
     $("cashoutBar").style.width = `${pct}%`;
     $("withdrawSubmitBtn").disabled = state.popCoins < minCoins;
+
+    const listEl = $("walletHistoryList");
+    if (listEl) {
+      listEl.innerHTML = state.history.length
+        ? state.history.slice(0, 4).map((h) => `
+            <li>
+              <div class="rp-left">
+                <span class="net-ico ${h.network === "USDT-BEP20" ? "usdt" : h.network === "BTC-LN" ? "btc" : "fp"}">${h.network === "USDT-BEP20" ? "₮" : h.network === "BTC-LN" ? "⚡" : "◈"}</span>
+                <div><strong>${h.network}</strong><br/><small>Queued</small></div>
+              </div>
+              <div class="rp-right"><strong>$${((h.amount / 1000) * 0.01).toFixed(2)} / ${h.amount.toLocaleString()} P</strong><br/><small>Pending</small></div>
+            </li>`).join("")
+        : `<li class="rp-empty">No cashout requests yet.</li>`;
+    }
   }
 
   function renderQuestsModal() {
@@ -1048,6 +1062,20 @@
   }
   $("offerWatchAdBtn").addEventListener("click", () => { grantAdReward(52); closeModal("offerwallModal"); });
   $("openWalletBtn").addEventListener("click", () => { $("withdrawMsg").textContent = ""; renderWalletModal(); openModal("walletModal"); });
+  $("walletInfoBtn").addEventListener("click", () => openModal("infoModal"));
+  document.querySelectorAll("#networkPills .net-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#networkPills .net-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      $("networkSelect").value = pill.dataset.net;
+    });
+  });
+  $("pasteAddressBtn").addEventListener("click", async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) $("walletAddressInput").value = txt.trim();
+    } catch { /* ignore clipboard permission */ }
+  });
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
   $("openQuestsBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
   $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
