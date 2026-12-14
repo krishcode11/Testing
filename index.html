@@ -45,11 +45,11 @@
     <div class="home-hud">
       <!-- Top Bar -->
       <header class="home-top-bar">
-        <div class="sprite-btn-wrap top-balance-wrap">
-          <img src="assets/icons_clean/pop_coin_collect_count.png" alt="PopCoins" class="sprite-img" />
-          <span class="live-overlay balance-live" id="homeBalance">0</span>
-          <button class="hitbox-btn info-hit" id="openInfoBtn" aria-label="Reward Info"></button>
-          <button class="hitbox-btn cashout-hit" id="openWalletBtn" aria-label="Cash Out"></button>
+        <div class="balance-cashout-pill">
+          <span class="coin-badge">P</span>
+          <span class="balance-num" id="homeBalance">0</span>
+          <button class="info-icon-btn" id="openInfoBtn" aria-label="Reward Info">i</button>
+          <button class="cashout-top-btn" id="openWalletBtn">CASH OUT</button>
         </div>
         <div class="top-right-icons">
           <button class="sprite-icon-btn" id="openInboxBtn" aria-label="Inbox">
@@ -64,9 +64,10 @@
 
       <!-- Upper Row: PoP Vault | Daily Bonus | Quests + Streak + Energy -->
       <section class="upper-row">
-        <button class="sprite-card-btn vault-sprite" id="openVaultBtn">
-          <img src="assets/icons_clean/popvault.png" alt="PoP Vault" />
-          <span class="live-pill vault-live" id="vaultAmountText">0 P • 6d 23h</span>
+        <button class="card-vault" id="openVaultBtn">
+          <span class="card-title-dark">PoP VAULT</span>
+          <img src="assets/icons_clean/chest.png" alt="PoP Vault" class="vault-chest-img" />
+          <span class="vault-timer" id="vaultAmountText">0 P • 6d 23h</span>
         </button>
 
         <button class="sprite-card-btn daily-sprite" id="dailyBonusBtn">
