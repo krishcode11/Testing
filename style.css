@@ -2848,3 +2848,34 @@ html, body {
 #energyPillBtn { right: 3% !important; top: 20.5% !important; width: 28% !important; }
 #openReferBtn { right: 4% !important; top: 29.5% !important; width: 19.5% !important; }
 #openOfferwallBtn { right: 4% !important; top: 43.0% !important; width: 19.5% !important; }
+
+/* BULLETPROOF ABSOLUTE POSITIONING & VISIBLE LIVE COUNTERS */
+#multiplier2xBtn,
+#megaPopBtn,
+#dailyBonusBtn,
+#openQuestsBtn,
+#energyPillBtn,
+#openReferBtn,
+#openOfferwallBtn {
+  position: absolute !important;
+  margin: 0 !important;
+}
+
+#multiplier2xBtn { left: 3% !important; right: auto !important; top: 11.2% !important; width: 24% !important; }
+#megaPopBtn { left: 3% !important; right: auto !important; top: 33.5% !important; width: 22% !important; }
+
+#dailyBonusBtn { left: 32.5% !important; right: auto !important; transform: none !important; top: 11.2% !important; width: 35% !important; }
+
+#openQuestsBtn { right: 3% !important; left: auto !important; top: 11.2% !important; width: 28% !important; }
+#energyPillBtn { right: 3% !important; left: auto !important; top: 20.8% !important; width: 28% !important; }
+#openReferBtn { right: 4% !important; left: auto !important; top: 30.0% !important; width: 21% !important; }
+#openOfferwallBtn { right: 4% !important; left: auto !important; top: 43.5% !important; width: 21% !important; }
+
+/* Ensure live counter text inside 3D cards is always crisp white & visible */
+.live-pill,
+.pop-pill-num {
+  color: #ffffff !important;
+  display: block !important;
+  z-index: 5 !important;
+}
+#mult2xProgress { display: none !important; }
