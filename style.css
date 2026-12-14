@@ -1856,3 +1856,20 @@ html, body {
 }
 .sprite-play-btn { width: 100% !important; height: auto !important; }
 .sprite-play-btn img { width: 100%; height: auto; display: block; }
+
+/* Remove duplicate HTML multipliers bar & position PLAY at fountain bottom boundary */
+.home-bottom { bottom: 1.8% !important; width: 62% !important; }
+.play-sprite-wrap { position: relative; width: 100%; }
+.play-mult-live {
+  position: absolute;
+  top: 23%;
+  left: 55.5%;
+  transform: translateX(-50%);
+  background: #7c3aed;
+  color: #fff;
+  font-weight: 900;
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 5px;
+  pointer-events: none;
+}
