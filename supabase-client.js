@@ -100,6 +100,20 @@
     return data || null;
   }
 
+  async function fetchCashouts() {
+    if (!client) return null;
+    const { data: authData } = await client.auth.getUser();
+    const user = authData?.user;
+    if (!user) return null;
+    const { data } = await client
+      .from("cashouts")
+      .select("network, popcoins_spent, usd_value, status, tx_hash, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    return data || [];
+  }
+
   async function requestCashout(network, walletAddress) {
     if (!client) return { demo: true };
     const { data, error } = await client.rpc("request_cashout", {
@@ -128,6 +142,7 @@
       signInWithGoogle,
       signInWithEmail,
       fetchProfile,
+      fetchCashouts,
       requestCashout,
       signOut,
       deleteAccount,

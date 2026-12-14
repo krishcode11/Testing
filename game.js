@@ -525,14 +525,19 @@
     const listEl = $("walletHistoryList");
     if (listEl) {
       listEl.innerHTML = state.history.length
-        ? state.history.slice(0, 4).map((h) => `
+        ? state.history.slice(0, 5).map((h) => {
+            const net = h.network;
+            const amt = h.popcoins_spent || h.amount || 0;
+            const status = (h.status || "pending").toUpperCase();
+            return `
             <li>
               <div class="rp-left">
-                <span class="net-ico ${h.network === "USDT-BEP20" ? "usdt" : h.network === "BTC-LN" ? "btc" : "fp"}">${h.network === "USDT-BEP20" ? "₮" : h.network === "BTC-LN" ? "⚡" : "◈"}</span>
-                <div><strong>${h.network}</strong><br/><small>Queued</small></div>
+                <span class="net-ico ${net === "USDT-BEP20" ? "usdt" : net === "BTC-LN" ? "btc" : "fp"}">${net === "USDT-BEP20" ? "₮" : net === "BTC-LN" ? "⚡" : "◈"}</span>
+                <div><strong>${net}</strong><br/><small>${h.tx_hash ? h.tx_hash.slice(0, 10) + "..." : "Weekly Batch"}</small></div>
               </div>
-              <div class="rp-right"><strong>$${((h.amount / 1000) * 0.01).toFixed(2)} / ${h.amount.toLocaleString()} P</strong><br/><small>Pending</small></div>
-            </li>`).join("")
+              <div class="rp-right"><strong>$${((amt / 1000) * 0.01).toFixed(2)} / ${amt.toLocaleString()} P</strong><br/><small>${status}</small></div>
+            </li>`;
+          }).join("")
         : `<li class="rp-empty">No cashout requests yet.</li>`;
     }
   }
@@ -1061,7 +1066,17 @@
     });
   }
   $("offerWatchAdBtn").addEventListener("click", () => { grantAdReward(52); closeModal("offerwallModal"); });
-  $("openWalletBtn").addEventListener("click", () => { $("withdrawMsg").textContent = ""; renderWalletModal(); openModal("walletModal"); });
+  $("openWalletBtn").addEventListener("click", async () => {
+    $("withdrawMsg").textContent = "";
+    renderWalletModal();
+    openModal("walletModal");
+    const liveHistory = await window.PopBackend?.fetchCashouts();
+    if (Array.isArray(liveHistory)) {
+      state.history = liveHistory;
+      saveState();
+      renderWalletModal();
+    }
+  });
   $("walletInfoBtn").addEventListener("click", () => openModal("infoModal"));
   document.querySelectorAll("#networkPills .net-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
@@ -1171,6 +1186,11 @@
 
   $("withdrawForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (window.PopBackend?.isConfigured() && !state.userEmail) {
+      $("withdrawMsg").className = "form-msg err";
+      $("withdrawMsg").textContent = "Please sign in with Google or Email first (Profile ⚙️).";
+      return;
+    }
     const minCoins = state.firstCashoutDone ? 10000 : 5000;
     const addr = $("walletAddressInput").value.trim();
     const network = $("networkSelect").value;
