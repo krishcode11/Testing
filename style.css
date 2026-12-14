@@ -2259,3 +2259,16 @@ html, body {
   border-color: #0d9488 !important;
   box-shadow: 0 0 10px rgba(13, 148, 136, 0.35) !important;
 }
+
+/* 3D PopCoin Image on Starting Splash Screens */
+.splash-3d-coin {
+  position: relative;
+  width: 120px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(180, 83, 9, 0.35));
+  animation: popBounce 0.7s ease-out;
+}
+.splash-3d-coin.lg {
+  width: 138px;
+}
