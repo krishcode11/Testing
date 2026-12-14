@@ -493,7 +493,7 @@
     $("sparksCount").textContent = state.sparks;
     $("mult2xProgress").textContent = `${Math.min(5, state.gamesToday)}/5 GAMES`;
     $("energyText").textContent = `${state.energy}/${MAX_ENERGY}`;
-    $("seg1x").textContent = `${mult}X`;
+    if ($("seg1x")) $("seg1x").textContent = `${mult}X`;
   }
 
   function renderWeaponsBar() {
