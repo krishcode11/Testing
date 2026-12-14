@@ -2736,3 +2736,20 @@ html, body {
 #energyPillBtn { right: 3% !important; top: 21.0% !important; width: 29% !important; }
 #openReferBtn { right: 6% !important; top: 29.5% !important; width: 20% !important; }
 #openOfferwallBtn { right: 6% !important; top: 42.5% !important; width: 20% !important; }
+
+/* Exact Reference Sizes: Larger 44px Inbox/User + Larger 21% Refer/Offerwall */
+#openInboxBtn,
+#openProfileBtn {
+  width: 44px !important;
+  height: 44px !important;
+}
+#openInboxBtn img {
+  transform: scale(1.06) !important;
+}
+#multiplier2xBtn { left: 3% !important; top: 11.2% !important; width: 23% !important; }
+#megaPopBtn { left: 3.5% !important; top: 31.5% !important; width: 19.5% !important; }
+#dailyBonusBtn { left: 50% !important; transform: translateX(-50%) !important; top: 11.2% !important; width: 34% !important; }
+#openQuestsBtn { right: 3% !important; top: 11.2% !important; width: 28.5% !important; }
+#energyPillBtn { right: 3% !important; top: 20.5% !important; width: 28.5% !important; }
+#openReferBtn { right: 4% !important; top: 29.5% !important; width: 21% !important; }
+#openOfferwallBtn { right: 4% !important; top: 43.0% !important; width: 21% !important; }
