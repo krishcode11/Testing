@@ -2818,3 +2818,33 @@ html, body {
   height: 100% !important;
   object-fit: contain !important;
 }
+
+/* Exact Reference Proportions & Positions (PLAY untouched) */
+.home-top-bar {
+  top: 2.0% !important;
+  left: 2.5% !important;
+  right: 2.5% !important;
+  gap: 6px !important;
+}
+.top-balance-group {
+  flex: 1 !important;
+  max-width: 72% !important;
+  gap: 4px !important;
+}
+.pop-pill-sprite { flex: 1.35 !important; }
+.cashout-sprite-btn { flex: 0.95 !important; }
+.cashout-sprite-btn img { height: auto !important; width: 100% !important; }
+.top-right-icons { gap: 5px !important; }
+#openInboxBtn,
+#openProfileBtn {
+  width: 40px !important;
+  height: 40px !important;
+}
+
+#multiplier2xBtn { left: 3% !important; top: 11.2% !important; width: 23.5% !important; }
+#megaPopBtn { left: 3.5% !important; top: 32.5% !important; width: 20% !important; }
+#dailyBonusBtn { left: 33% !important; top: 11.2% !important; width: 34% !important; }
+#openQuestsBtn { right: 3% !important; top: 11.2% !important; width: 28% !important; }
+#energyPillBtn { right: 3% !important; top: 20.5% !important; width: 28% !important; }
+#openReferBtn { right: 4% !important; top: 29.5% !important; width: 19.5% !important; }
+#openOfferwallBtn { right: 4% !important; top: 43.0% !important; width: 19.5% !important; }
