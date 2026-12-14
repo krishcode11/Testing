@@ -5,3 +5,5 @@ android/build/
 android/app/build/
 android/captures/
 .DS_Store
+assets/icons/
+
