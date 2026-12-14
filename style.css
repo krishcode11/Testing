@@ -1486,3 +1486,38 @@ html, body {
   height: 36px;
   font-size: 16px;
 }
+
+/* Illustrated Background + Animated Golden Waterfall Streams */
+.sky-backdrop.has-bg-art {
+  background: url("assets/bg_fountain.jpg") center center / cover no-repeat;
+}
+
+.fountain-fx {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 240px;
+}
+
+.gold-stream {
+  position: absolute;
+  width: 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0), rgba(254, 240, 138, 0.85), rgba(250, 204, 21, 0));
+  background-size: 100% 200%;
+  filter: blur(1px);
+  animation: waterFall 1.1s linear infinite;
+}
+
+.gold-stream.s-top-l { left: 96px; top: 82px; height: 32px; }
+.gold-stream.s-top-r { left: 134px; top: 82px; height: 32px; animation-delay: 0.35s; }
+.gold-stream.s-mid-l { left: 74px; top: 120px; height: 48px; animation-delay: 0.15s; }
+.gold-stream.s-mid-r { left: 156px; top: 120px; height: 48px; animation-delay: 0.55s; }
+
+@keyframes waterFall {
+  0% { background-position: 0% -100%; opacity: 0.45; }
+  50% { opacity: 0.95; }
+  100% { background-position: 0% 100%; opacity: 0.45; }
+}

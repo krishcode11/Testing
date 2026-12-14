@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "PopCoins - Match & Earn Android Mobile Game",
   "scripts": {
-    "prepare:web": "node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync('www',{recursive:true});for(const f of ['index.html','style.css','game.js','supabase-client.js','admob-bridge.js']){if(fs.existsSync(f))fs.copyFileSync(f,p.join('www',f));}\"",
+    "prepare:web": "node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync('www/assets',{recursive:true});for(const f of ['index.html','style.css','game.js','supabase-client.js','admob-bridge.js']){if(fs.existsSync(f))fs.copyFileSync(f,p.join('www',f));}if(fs.existsSync('assets/bg_fountain.jpg'))fs.copyFileSync('assets/bg_fountain.jpg','www/assets/bg_fountain.jpg');\"",
     "sync:android": "npm run prepare:web && npx cap sync android"
   },
   "dependencies": {

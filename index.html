@@ -29,47 +29,20 @@
 
   <!-- ================= HOME SCREEN ================= -->
   <div id="homeScreen" class="home-screen hidden">
-    <div class="sky-backdrop">
-      <div class="sunbeams"></div>
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="hill-back"></div>
-      <div class="hill-front"></div>
-
-      <div class="fountain-stage" aria-hidden="true">
-        <div class="fountain-coins">
-          <span class="bubble-coin c1">P</span>
-          <span class="bubble-coin c2">P</span>
-          <span class="bubble-coin c3">P</span>
-          <span class="bubble-coin c4">P</span>
-          <span class="sparkle s1">✦</span>
-          <span class="sparkle s2">✦</span>
-          <span class="sparkle s3">✦</span>
-        </div>
-        <svg class="fountain-svg" viewBox="0 0 260 210" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="130" cy="192" rx="95" ry="14" fill="rgba(64,108,18,0.32)"/>
-          <ellipse cx="130" cy="176" rx="90" ry="18" fill="#D99B26"/>
-          <ellipse cx="130" cy="172" rx="88" ry="16" fill="#F8F1E3"/>
-          <ellipse cx="130" cy="172" rx="76" ry="12" fill="#F7C948"/>
-          <rect x="115" y="106" width="30" height="66" rx="6" fill="url(#marbleGrad)"/>
-          <ellipse cx="130" cy="112" rx="56" ry="12" fill="#D99B26"/>
-          <ellipse cx="130" cy="109" rx="54" ry="10" fill="#FAF4E8"/>
-          <ellipse cx="130" cy="109" rx="44" ry="7" fill="#F7C948"/>
-          <rect x="121" y="66" width="18" height="42" rx="4" fill="url(#marbleGrad)"/>
-          <ellipse cx="130" cy="68" rx="34" ry="9" fill="#D99B26"/>
-          <ellipse cx="130" cy="65" rx="32" ry="7.5" fill="#FAF4E8"/>
-          <ellipse cx="130" cy="65" rx="25" ry="5" fill="#FCD34D"/>
-          <path d="M104 68 Q90 88 94 108" stroke="#FDE047" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
-          <path d="M156 68 Q170 88 166 108" stroke="#FDE047" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
-          <path d="M84 112 Q66 142 74 172" stroke="#FDE047" stroke-width="5.5" stroke-linecap="round" opacity="0.85"/>
-          <path d="M176 112 Q194 142 186 172" stroke="#FDE047" stroke-width="5.5" stroke-linecap="round" opacity="0.85"/>
-          <defs>
-            <linearGradient id="marbleGrad" x1="115" y1="66" x2="145" y2="172" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#FFFDF8"/>
-              <stop offset="1" stop-color="#E6D7BA"/>
-            </linearGradient>
-          </defs>
-        </svg>
+    <div class="sky-backdrop has-bg-art">
+      <!-- Animated Golden Waterfall Streams + Hovering PopCoins over bg_fountain.jpg -->
+      <div class="fountain-fx" aria-hidden="true">
+        <span class="gold-stream s-top-l"></span>
+        <span class="gold-stream s-top-r"></span>
+        <span class="gold-stream s-mid-l"></span>
+        <span class="gold-stream s-mid-r"></span>
+        <span class="bubble-coin c1">P</span>
+        <span class="bubble-coin c2">P</span>
+        <span class="bubble-coin c3">P</span>
+        <span class="bubble-coin c4">P</span>
+        <span class="sparkle s1">✦</span>
+        <span class="sparkle s2">✦</span>
+        <span class="sparkle s3">✦</span>
       </div>
     </div>
 
