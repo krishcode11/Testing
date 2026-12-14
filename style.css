@@ -2879,3 +2879,21 @@ html, body {
   z-index: 5 !important;
 }
 #mult2xProgress { display: none !important; }
+
+/* Bigger Icons, Zero Squishing, Tighter Vertical Gaps */
+.sprite-card-btn,
+.sprite-card-btn img {
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+
+#multiplier2xBtn { left: 2.5% !important; top: 10.5% !important; width: 27% !important; }
+#megaPopBtn { left: 3.5% !important; top: 29.5% !important; width: 24% !important; }
+
+#dailyBonusBtn { left: 31% !important; top: 10.5% !important; width: 36% !important; }
+
+#openQuestsBtn { right: 2.5% !important; top: 10.5% !important; width: 30% !important; }
+#energyPillBtn { right: 2.5% !important; top: 19.5% !important; width: 30% !important; }
+#openReferBtn { right: 4% !important; top: 27.5% !important; width: 23% !important; }
+#openOfferwallBtn { right: 4% !important; top: 39.5% !important; width: 23% !important; }
