@@ -1571,3 +1571,19 @@ html, body {
 .multipliers-box { width: 68%; background: transparent; border: none; padding: 0; box-shadow: none; backdrop-filter: none; }
 .sprite-play-btn { width: 100%; padding: 0; background: transparent; border: none; cursor: pointer; }
 .sprite-play-btn img { width: 100%; height: auto; display: block; }
+
+/* Clean Card Styles for Numbered Cards (No Duplicate Floating Badges) */
+.card-daily { position: relative; background: #fff; border: 2px solid #bae6fd; border-radius: 16px; color: #1e293b; flex-direction: column; padding: 0 8px 8px; margin-top: 6px; }
+.daily-ribbon { display: block; margin: -8px auto 6px; background: linear-gradient(180deg, #38bdf8, #0284c7); border: 1.5px solid #bae6fd; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 12px; border-radius: 8px; }
+.daily-body { display: flex; align-items: center; gap: 6px; width: 100%; }
+.daily-sub { color: #334155; font-size: 10px; font-weight: 800; }
+.daily-progress { background: #1e3a8a; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 11px; text-align: center; margin-top: 2px; }
+.card-quests { flex-direction: row; justify-content: space-between; padding: 6px 8px; border-radius: 14px; border: 2px solid #fed7aa; background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; }
+.quests-left { display: flex; flex-direction: column; align-items: flex-start; }
+.quests-header { color: #fff; font-size: 10px; }
+.quests-fire { font-size: 13px; font-weight: 900; }
+.coin-badge.lg { width: 28px; height: 28px; font-size: 15px; }
+.streak-pill { padding: 5px 8px; justify-content: space-between; border-radius: 12px; }
+.energy-pill { justify-content: center; background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; border: 2px solid #bae6fd; padding: 5px 10px; font-size: 13px; }
+.card-2x { width: 104px; border-radius: 16px; border: 2px solid #a7f3d0; padding: 8px 6px; }
+.mult-sub { background: rgba(6, 78, 59, 0.85); padding: 2px 8px; border-radius: 999px; }
