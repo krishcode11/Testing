@@ -1746,3 +1746,49 @@ html, body {
 #mult2xProgress { display: none !important; }
 #multiplier2xBtn { top: 11.2% !important; }
 #megaPopBtn { top: 32.5% !important; }
+
+/* Single-Line Top Bar: Balance + 3D Cash Out + Equal-Size Inbox & User */
+.home-top-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: absolute;
+  top: 2.0%;
+  left: 2.5%;
+  right: 2.5%;
+  width: auto !important;
+  gap: 6px;
+}
+.top-balance-group {
+  position: static !important;
+  width: auto !important;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.pop-pill-sprite { flex: 1.25; min-width: 0; }
+.cashout-sprite-btn {
+  flex: 0.95;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: block;
+}
+.cashout-sprite-btn img { width: 100%; height: auto; display: block; }
+.top-right-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#openInboxBtn, #openProfileBtn {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  flex-shrink: 0;
+}
