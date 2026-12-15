@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=332" />
+  <link rel="stylesheet" href="style.css?v=333" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -359,6 +359,10 @@
         <div>Active Friends: <strong id="referCount">0</strong></div>
         <div>Earned: <strong id="referEarned">0 PopCoins</strong></div>
       </div>
+      <div class="refer-list-head">Invited Friends &amp; Rewards</div>
+      <ul class="refer-friends-list" id="referFriendsList">
+        <li class="rp-empty">No friends have redeemed your code yet.</li>
+      </ul>
     </div>
   </div>
 
@@ -781,8 +785,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=332"></script>
-  <script src="admob-bridge.js?v=332"></script>
-  <script src="game.js?v=332"></script>
+  <script src="supabase-client.js?v=333"></script>
+  <script src="admob-bridge.js?v=333"></script>
+  <script src="game.js?v=333"></script>
 </body>
 </html>

@@ -103,15 +103,25 @@
       .single();
 
     let referCount = 0;
+    let referrals = [];
     try {
-      const { count } = await client
+      const { data: refRows, count } = await client
         .from("profiles")
-        .select("id", { count: "exact", head: true })
-        .eq("referred_by", user.id);
-      referCount = Number(count || 0);
+        .select("email, created_at", { count: "exact" })
+        .eq("referred_by", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      referCount = Number(count || (refRows ? refRows.length : 0));
+      referrals = (refRows || []).map((r) => ({
+        name: (r.email || "Friend").split("@")[0],
+        email: r.email || "Friend",
+        points: 100,
+        claimed: true,
+        at: r.created_at,
+      }));
     } catch { /* ignore */ }
 
-    return { email: user.email, ...(data || {}), refer_count: referCount };
+    return { email: user.email, ...(data || {}), refer_count: referCount, referrals };
   }
 
   async function applyReferralCode(code) {
