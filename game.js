@@ -581,6 +581,56 @@
     return true;
   }
 
+  function resetStateToFreshAccount(email) {
+    Object.assign(state, {
+      popCoins: 0, vaultCoins: 0, energy: MAX_ENERGY, sparks: 4, streakDays: 0,
+      gamesToday: 0, dailySpinClaimed: false, mult2xLeft: 0, mult2xGrantedToday: false,
+      lastActiveDate: getTodayDateKey(), level: 1, comboMeter: 0,
+      weapons: { hammer: 0, bomb: 0, rocket: 0 }, firstCashoutDone: false,
+      userEmail: email || null, inviteCode: generateInviteCode(email),
+      referCount: 0, referEarned: 0, redeemedRefCode: null, referrals: [],
+      history: [], pointsLog: [],
+    });
+  }
+
+  function switchToAccount(newEmail) {
+    saveState();
+    const snap = loadAccountSnapshot(newEmail);
+    if (snap) {
+      resetStateToFreshAccount(newEmail);
+      Object.assign(state, {
+        popCoins: typeof snap.popCoins === "number" ? snap.popCoins : 0,
+        vaultCoins: typeof snap.vaultCoins === "number" ? snap.vaultCoins : 0,
+        energy: typeof snap.energy === "number" ? snap.energy : MAX_ENERGY,
+        sparks: typeof snap.sparks === "number" ? snap.sparks : 4,
+        streakDays: typeof snap.streakDays === "number" ? snap.streakDays : 0,
+        gamesToday: typeof snap.gamesToday === "number" ? snap.gamesToday : 0,
+        dailySpinClaimed: Boolean(snap.dailySpinClaimed),
+        mult2xLeft: typeof snap.mult2xLeft === "number" ? snap.mult2xLeft : 0,
+        mult2xGrantedToday: Boolean(snap.mult2xGrantedToday),
+        lastActiveDate: snap.lastActiveDate || getTodayDateKey(),
+        level: typeof snap.level === "number" ? snap.level : 1,
+        weapons: snap.weapons && typeof snap.weapons === "object" ? snap.weapons : { hammer: 0, bomb: 0, rocket: 0 },
+        firstCashoutDone: Boolean(snap.firstCashoutDone),
+        userEmail: newEmail || null,
+        inviteCode: snap.inviteCode || generateInviteCode(newEmail),
+        referCount: typeof snap.referCount === "number" ? snap.referCount : 0,
+        referEarned: typeof snap.referEarned === "number" ? snap.referEarned : 0,
+        redeemedRefCode: snap.redeemedRefCode || null,
+        referrals: Array.isArray(snap.referrals) ? snap.referrals : [],
+        history: Array.isArray(snap.history) ? snap.history : [],
+        pointsLog: Array.isArray(snap.pointsLog) ? snap.pointsLog : [],
+      });
+      applyDailyResetIfNeeded(state.lastActiveDate);
+    } else {
+      resetStateToFreshAccount(newEmail);
+    }
+    saveState();
+    renderHomeUI();
+    renderAccountModal();
+    renderProfileModal();
+  }
+
   function getAccountStorageKey(email) {
     return `${STORAGE_KEY}__${(email || "guest").toLowerCase()}`;
   }
@@ -1767,9 +1817,7 @@
     try {
       const res = await window.PopBackend?.signInWithGoogle();
       if (res?.demo) {
-        state.userEmail = res.email;
-        saveState();
-        renderProfileModal();
+        switchToAccount(res.email);
       }
     } catch (err) {
       alert(err.message || "Google Sign-In failed");
@@ -1784,9 +1832,7 @@
       if (res?.otpSent) {
         alert("Check your email for the magic login link!");
       } else {
-        state.userEmail = email;
-        saveState();
-        renderProfileModal();
+        switchToAccount(email);
       }
     } catch (err) {
       alert(err.message || "Email login failed");
@@ -1805,25 +1851,14 @@
     try {
       const res = await window.PopBackend?.signInWithEmail(email, refCode);
       if (res?.otpSent) alert("Check your email for the magic login link!");
-      else { state.userEmail = email; saveState(); renderAccountModal(); renderProfileModal(); }
+      else { switchToAccount(email); }
     } catch (err) { alert(err.message || "Email login failed"); }
   });
   $("accDeleteBtn").addEventListener("click", () => openModal("deleteAccountModal"));
   $("accSwitchBtn").addEventListener("click", async () => {
-    saveState(); // Save current account's earned PopCoins before switching!
+    saveState();
     await window.PopBackend?.signOut();
-    state.userEmail = null;
-    const guestSnap = loadAccountSnapshot(null);
-    if (guestSnap && typeof guestSnap.popCoins === "number") {
-      state.popCoins = guestSnap.popCoins;
-      state.vaultCoins = guestSnap.vaultCoins || 0;
-      state.level = guestSnap.level || 1;
-      state.pointsLog = Array.isArray(guestSnap.pointsLog) ? guestSnap.pointsLog : [];
-    }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, userEmail: null }));
-    renderHomeUI();
-    renderAccountModal();
-    renderProfileModal();
+    switchToAccount(null);
     $("accEmailForm").classList.remove("hidden");
   });
   $("profilePointsRow").addEventListener("click", () => { phPage = 1; renderPointsHistoryModal(); openModal("pointsHistoryModal"); });
@@ -1886,9 +1921,7 @@
   });
   $("signOutBtn").addEventListener("click", async () => {
     await window.PopBackend?.signOut();
-    state.userEmail = null;
-    saveState();
-    renderProfileModal();
+    switchToAccount(null);
   });
   $("deleteAccountBtn").addEventListener("click", () => openModal("deleteAccountModal"));
   $("confirmDeleteAccountBtn").addEventListener("click", async () => {
@@ -1963,25 +1996,23 @@
   window.PopBackend?.fetchProfile().then((prof) => {
     if (!prof) return;
     const acctSnap = loadAccountSnapshot(prof.email);
-    state.userEmail = prof.email;
-    state.popCoins = Math.max(state.popCoins || 0, acctSnap?.popCoins || 0, Number(prof.popcoins || 0));
-    state.vaultCoins = Math.max(state.vaultCoins || 0, acctSnap?.vaultCoins || 0, Number(prof.vault_coins || 0));
-    state.energy = prof.energy ?? acctSnap?.energy ?? state.energy;
-    state.sparks = Math.max(state.sparks || 4, acctSnap?.sparks || 4, Number(prof.sparks || 4));
-    state.streakDays = Math.max(state.streakDays || 0, acctSnap?.streakDays || 0, Number(prof.streak_days || 0));
-    state.level = Math.max(state.level || 1, acctSnap?.level || 1, Number(prof.current_level || 1));
-    state.inviteCode = prof.invite_code || acctSnap?.inviteCode || generateInviteCode(prof.email);
-    state.referCount = Math.max(state.referCount || 0, acctSnap?.referCount || 0, Number(prof.refer_count || 0));
-    state.referEarned = Math.max(state.referEarned || 0, acctSnap?.referEarned || 0);
-    state.redeemedRefCode = acctSnap?.redeemedRefCode || state.redeemedRefCode || null;
-    if (Array.isArray(acctSnap?.referrals) && acctSnap.referrals.length > state.referrals.length) {
-      state.referrals = acctSnap.referrals;
-    } else if (Array.isArray(prof.referrals) && prof.referrals.length > state.referrals.length) {
-      state.referrals = prof.referrals;
+    if (acctSnap) {
+      switchToAccount(prof.email);
+    } else {
+      resetStateToFreshAccount(prof.email);
     }
-    state.firstCashoutDone = Boolean(prof.first_cashout_done || acctSnap?.firstCashoutDone || state.firstCashoutDone);
-    if (Array.isArray(acctSnap?.pointsLog) && acctSnap.pointsLog.length > state.pointsLog.length) {
-      state.pointsLog = acctSnap.pointsLog;
+    state.userEmail = prof.email;
+    state.popCoins = Math.max(state.popCoins || 0, Number(prof.popcoins || 0));
+    state.vaultCoins = Math.max(state.vaultCoins || 0, Number(prof.vault_coins || 0));
+    state.energy = prof.energy ?? state.energy;
+    state.sparks = Math.max(state.sparks || 4, Number(prof.sparks || 4));
+    state.streakDays = Math.max(state.streakDays || 0, Number(prof.streak_days || 0));
+    state.level = Math.max(state.level || 1, Number(prof.current_level || 1));
+    state.inviteCode = prof.invite_code || state.inviteCode;
+    state.firstCashoutDone = Boolean(prof.first_cashout_done || state.firstCashoutDone);
+    state.referCount = Math.max(state.referCount || 0, Number(prof.refer_count || 0));
+    if (Array.isArray(prof.referrals) && prof.referrals.length > state.referrals.length) {
+      state.referrals = prof.referrals;
     }
     saveState();
     renderHomeUI();
