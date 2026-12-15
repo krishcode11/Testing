@@ -2880,20 +2880,44 @@ html, body {
 }
 #mult2xProgress { display: none !important; }
 
-/* Bigger Icons, Zero Squishing, Tighter Vertical Gaps */
-.sprite-card-btn,
-.sprite-card-btn img {
+/* Bigger Icons, Zero Squishing, Gamer-Addictive Ergonomic Layout */
+#multiplier2xBtn,
+#megaPopBtn,
+#dailyBonusBtn,
+#openQuestsBtn,
+#energyPillBtn,
+#openReferBtn,
+#openOfferwallBtn {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+
+#multiplier2xBtn img,
+#megaPopBtn img,
+#dailyBonusBtn img,
+#openQuestsBtn img,
+#energyPillBtn img,
+#openReferBtn img,
+#openOfferwallBtn img {
+  width: 100% !important;
   height: auto !important;
   max-height: none !important;
   object-fit: contain !important;
 }
 
-#multiplier2xBtn { left: 2.5% !important; top: 10.5% !important; width: 27% !important; }
-#megaPopBtn { left: 3.5% !important; top: 29.5% !important; width: 24% !important; }
+/* Upper-Center Daily Retention Hook */
+#dailyBonusBtn { left: 50% !important; transform: translateX(-50%) !important; top: 10.5% !important; width: 35% !important; }
 
-#dailyBonusBtn { left: 31% !important; top: 10.5% !important; width: 36% !important; }
+/* Left Column: Power & Boost Zone (2X Multiplier -> Mega Blast) */
+#multiplier2xBtn { left: 2.5% !important; top: 10.5% !important; width: 25% !important; }
+#megaPopBtn { left: 3.5% !important; top: 32.5% !important; width: 23% !important; }
 
-#openQuestsBtn { right: 2.5% !important; top: 10.5% !important; width: 30% !important; }
-#energyPillBtn { right: 2.5% !important; top: 19.5% !important; width: 30% !important; }
-#openReferBtn { right: 4% !important; top: 27.5% !important; width: 23% !important; }
-#openOfferwallBtn { right: 4% !important; top: 39.5% !important; width: 23% !important; }
+/* Right Column: Goals, Stamina & Earning Zone (Quests -> Energy -> Refer -> Offerwall) */
+#openQuestsBtn { right: 2.5% !important; top: 10.5% !important; width: 29% !important; }
+#energyPillBtn { right: 2.5% !important; top: 18.8% !important; width: 29% !important; }
+#openReferBtn { right: 4% !important; top: 26.5% !important; width: 22% !important; }
+#openOfferwallBtn { right: 4% !important; top: 39.5% !important; width: 22% !important; }
