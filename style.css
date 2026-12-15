@@ -4189,28 +4189,30 @@ html, body {
   white-space: nowrap;
 }
 
-/* Live Dynamic 2X Multiplier Pill on Home Screen */
+/* Live Dynamic 2X Multiplier 3D Text inside 3D Card (zero 2D box) */
 #mult2xProgress {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   position: absolute !important;
-  bottom: 24.5% !important;
+  bottom: 7.5% !important;
   left: 11% !important;
   right: 11% !important;
-  height: 11.5% !important;
-  border-radius: 999px !important;
-  background: #0d6844 !important;
+  height: 13.5% !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: #ffffff !important;
-  font-size: clamp(9px, 2.7vw, 11.5px) !important;
+  font-size: clamp(10px, 2.9vw, 12.5px) !important;
   font-weight: 900 !important;
   letter-spacing: 0.3px !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+  -webkit-text-stroke: 0.7px #064e3b !important;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7) !important;
   z-index: 6 !important;
 }
 #multiplier2xBtn.active-2x #mult2xProgress {
-  background: linear-gradient(180deg, #f59e0b, #d97706) !important;
-  box-shadow: 0 0 10px rgba(253, 224, 71, 0.85) !important;
+  color: #fde047 !important;
+  -webkit-text-stroke: 0.7px #78350f !important;
+  text-shadow: 0 0 8px rgba(253, 224, 71, 0.85), 0 2px 3px rgba(0, 0, 0, 0.75) !important;
 }
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
