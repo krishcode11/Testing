@@ -3415,6 +3415,88 @@ html, body {
 .win-menu-hit { bottom: 1.5%; right: 16%; width: 15%; height: 12%; }
 .loss-retry-hit { bottom: 1.5%; left: 19%; width: 46%; height: 11%; }
 .loss-menu-hit { bottom: 1.5%; right: 18%; width: 17%; height: 11%; }
+
+/* ================= TIMER PILL & NEAR-MISS CLUTCH UI ================= */
+.game-timer-pill {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1e293b, #0f172a);
+  border: 2px solid #38bdf8;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+.game-timer-pill.rush {
+  border-color: #ef4444;
+  background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+  animation: pulseRush 0.8s infinite alternate;
+}
+@keyframes pulseRush {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.06); }
+}
+
+.near-miss-pulse {
+  box-shadow: inset 0 0 42px rgba(239, 68, 68, 0.72) !important;
+  animation: nmBorderPulse 0.85s infinite alternate;
+}
+@keyframes nmBorderPulse {
+  from { box-shadow: inset 0 0 22px rgba(239, 68, 68, 0.45); }
+  to { box-shadow: inset 0 0 54px rgba(239, 68, 68, 0.85); }
+}
+
+.near-miss-banner {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: 92%;
+  max-width: 350px;
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.96), rgba(69, 10, 10, 0.96));
+  border: 2px solid #fca5a5;
+  border-radius: 14px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.nm-title {
+  color: #fef2f2;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.nm-actions {
+  display: flex;
+  gap: 6px;
+}
+.nm-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  color: #fff;
+}
+.nm-btn.ad {
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  border: 1.5px solid #fef08a;
+}
+.nm-btn.coin {
+  background: linear-gradient(180deg, #0ea5e9, #0284c7);
+  border: 1.5px solid #bae6fd;
+}
+.nm-btn:active { transform: scale(0.95); }
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
 }

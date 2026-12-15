@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=316" />
+  <link rel="stylesheet" href="style.css?v=317" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -167,12 +167,22 @@
     </header>
 
     <div class="phaser-stage-wrap">
+      <div id="gameTimerPill" class="game-timer-pill hidden">⏱️ 60s</div>
       <div id="phaserContainer" class="phaser-container"></div>
 
       <!-- Level 1 Swipe Tutorial Overlay -->
       <div id="tutorialOverlay" class="tutorial-overlay hidden">
         <div class="tutorial-hand">👆</div>
         <div class="tutorial-caption">Drag across 3 matching coins to pop them!</div>
+      </div>
+
+      <!-- Near-Miss Clutch Rescue Banner (1 Move Left) -->
+      <div id="nearMissBanner" class="near-miss-banner hidden">
+        <span class="nm-title">💓 1 Move Left!</span>
+        <div class="nm-actions">
+          <button class="nm-btn ad" id="nearMissAdBtn">🎬 +3 Moves</button>
+          <button class="nm-btn coin" id="nearMissCoinBtn">🪙 50 P (+3)</button>
+        </div>
       </div>
     </div>
 
@@ -487,8 +497,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=316"></script>
-  <script src="admob-bridge.js?v=316"></script>
-  <script src="game.js?v=316"></script>
+  <script src="supabase-client.js?v=317"></script>
+  <script src="admob-bridge.js?v=317"></script>
+  <script src="game.js?v=317"></script>
 </body>
 </html>

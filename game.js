@@ -74,6 +74,21 @@
       );
     } else if (shapeIdx === 3) {
       ["3,1", "3,5"].forEach((k) => blocked.add(k));
+    } else if (shapeIdx === 4) {
+      // Zone 3: Donut Ring (center 3x3 rock)
+      ["2,2", "2,3", "2,4", "3,2", "3,3", "3,4", "4,2", "4,3", "4,4"].forEach((k) => blocked.add(k));
+    } else if (shapeIdx === 5) {
+      // Zone 4: Pyramid Staircase
+      ["0,0", "0,1", "0,5", "0,6", "1,0", "1,6"].forEach((k) => blocked.add(k));
+    } else if (shapeIdx === 6) {
+      // Zone 5: Split-Island Bridge (col 3 blocked except bridge rows 2 & 4)
+      ["0,3", "1,3", "3,3", "5,3", "6,3"].forEach((k) => blocked.add(k));
+    } else if (shapeIdx === 7) {
+      // Zone 6: 4-Chamber Laser Grid
+      ["0,3", "2,3", "4,3", "6,3", "3,0", "3,2", "3,4", "3,6"].forEach((k) => blocked.add(k));
+    } else if (shapeIdx === 8) {
+      // Zone 7: Celestial Portal Cut-Corner
+      ["0,0", "0,6", "6,0", "6,6", "3,3"].forEach((k) => blocked.add(k));
     }
     return blocked;
   }
@@ -82,8 +97,9 @@
     const lvl = Math.max(1, Math.min(1000, levelNum));
     if (lvl === 1) {
       return {
-        level: 1, zone: 1, zoneName: "Sunny Meadow", mode: "stars", targetCount: 1, targetScore: 300, moves: 6,
-        nextReward: 118, shape: 0, vaultCount: 0, iceCount: 0, diamondCount: 0,
+        level: 1, zone: 1, zoneName: "Sunny Meadow", mode: "stars", targetCount: 1, targetScore: 300, moves: 15,
+        nextReward: 118, shape: 0, vaultCount: 0, iceCount: 0, diamondCount: 0, iceLayer: 1,
+        chainCount: 0, clamCount: 0, timerMode: null, timerSec: 0, isSuperReward: false,
         collectType: 0, desc: "Get 1 star(s)", icon: "⭐",
       };
     }
@@ -108,28 +124,39 @@
 
     const zoneNames = {
       1: "Sunny Meadow",
-      2: "Golden Fountain",
-      3: "Crystal Valley",
-      4: "Vault Fortress",
-      5: "Frost Peak",
-      6: "Turbo Reactor",
-      7: "Grand Legend",
+      2: "Crystal Ice Caves",
+      3: "Underwater Coral Reef",
+      4: "Golden Desert Oasis",
+      5: "Sky Cloud Kingdom",
+      6: "Cyber Neon City",
+      7: "Celestial Crypto Nebula",
     };
 
+    const isSuperReward = lvl > 8 && lvl % 4 === 0;
     const movesByZone = {
-      1: 7 + Math.floor(rng() * 3),   // 7-9 moves
-      2: 9 + Math.floor(rng() * 4),   // 9-12 moves
+      1: 15 + Math.floor(rng() * 4),  // 15-18 moves (no timer, friendly onboarding)
+      2: 11 + Math.floor(rng() * 4),  // 11-14 moves
       3: 11 + Math.floor(rng() * 4),  // 11-14 moves
-      4: 11 + Math.floor(rng() * 4),  // 11-14 moves (Vault Fortress)
-      5: 12 + Math.floor(rng() * 4),  // 12-15 moves (Frost Peak)
-      6: 11 + Math.floor(rng() * 4),  // 11-14 moves (Turbo Reactor - tight!)
-      7: 12 + Math.floor(rng() * 4),  // 12-15 moves (Grand Legend)
+      4: 11 + Math.floor(rng() * 4),  // 11-14 moves
+      5: 10 + Math.floor(rng() * 4),  // 10-13 tight moves
+      6: 11 + Math.floor(rng() * 4),  // 11-14 moves
+      7: 12 + Math.floor(rng() * 4),  // 12-15 moves
     };
-    const moves = movesByZone[zone];
-    const shape = zone >= 2 ? Math.floor(rng() * 4) : 0;
+    const moves = movesByZone[zone] + (isSuperReward ? 4 : 0);
+    const shapeByZone = { 1: 0, 2: rng() < 0.5 ? 1 : 2, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 };
+    const shape = shapeByZone[zone] ?? 0;
+    const timerMode = zone >= 4 && lvl % 5 === 0 ? "rush" : zone === 2 && lvl % 3 === 0 ? "bonus" : null;
+    const timerSec = timerMode === "rush" ? 60 : timerMode === "bonus" ? 45 : 0;
+    const iceLayer = zone === 1 ? 1 : 2;
+    const chainCount = zone >= 2 ? Math.min(5, 1 + Math.floor(zone * 0.6)) : 0;
+    const clamCount = zone >= 3 && lvl % 2 === 1 ? 2 : 0;
     const nextReward = 95 + zone * 18 + Math.floor(rng() * 55);
     const targetScore = zone === 1 ? 350 + lvl * 25 : 650 + zone * 180 + Math.min(1200, lvl * 4);
     const zoneName = zoneNames[zone];
+    const extraMeta = {
+      iceLayer, chainCount, clamCount, timerMode, timerSec, isSuperReward,
+      quicksand: zone === 4, windGust: zone === 5, tickBomb: zone >= 6, chameleon: zone === 7,
+    };
 
     if (mode === "collect") {
       const collectType = Math.floor(rng() * TILE_TYPES.length);
@@ -139,8 +166,9 @@
         level: lvl, zone, zoneName, mode, targetCount: count, targetScore, moves, nextReward, shape,
         vaultCount: zone >= 4 ? zone - 2 : 0,
         iceCount: zone >= 5 ? zone - 1 : zone >= 3 ? 3 : 0,
-        diamondCount: 0, collectType,
-        desc: `Collect ${count} ${TILE_TYPES[collectType].name} coins`, icon: TILE_TYPES[collectType].symbol,
+        diamondCount: 0, collectType, ...extraMeta,
+        desc: isSuperReward ? `SUPER! Collect ${count} ${TILE_TYPES[collectType].name} coins` : `Collect ${count} ${TILE_TYPES[collectType].name} coins`,
+        icon: TILE_TYPES[collectType].symbol,
       };
     }
     if (mode === "vaults") {
@@ -148,16 +176,16 @@
       const vaultCount = baseVault + Math.floor(rng() * 2);
       return {
         level: lvl, zone, zoneName, mode, targetCount: vaultCount, targetScore, moves, nextReward, shape,
-        vaultCount, iceCount: zone >= 5 ? 3 : 0, diamondCount: 0, collectType: 0,
+        vaultCount, iceCount: zone >= 5 ? 3 : 0, diamondCount: 0, collectType: 0, ...extraMeta,
         desc: `Break ${vaultCount} Vault(s)`, icon: "🔒",
       };
     }
     if (mode === "diamonds") {
       const diamondCount = zone === 1 ? 1 : zone <= 4 ? 2 : 3;
       return {
-        level: lvl, zone, zoneName, mode, targetCount: diamondCount, targetScore, moves: moves + 1, nextReward, shape: 0,
+        level: lvl, zone, zoneName, mode, targetCount: diamondCount, targetScore, moves: moves + 1, nextReward, shape: zone >= 2 ? 1 : 0,
         vaultCount: zone >= 3 ? Math.min(5, zone - 1) : 0,
-        iceCount: zone >= 6 ? 4 : 0, diamondCount, collectType: 0,
+        iceCount: zone >= 6 ? 4 : 0, diamondCount, collectType: 0, ...extraMeta,
         desc: `Drop ${diamondCount} Diamond(s)`, icon: "💎",
       };
     }
@@ -166,7 +194,7 @@
       const iceCount = baseIce + Math.floor(rng() * 3);
       return {
         level: lvl, zone, zoneName, mode, targetCount: iceCount, targetScore, moves, nextReward, shape,
-        vaultCount: zone >= 6 ? 3 : 0, iceCount, diamondCount: 0, collectType: 0,
+        vaultCount: zone >= 6 ? 3 : 0, iceCount, diamondCount: 0, collectType: 0, ...extraMeta,
         desc: `Clear ${iceCount} Ice tile(s)`, icon: "❄️",
       };
     }
@@ -175,8 +203,8 @@
       level: lvl, zone, zoneName, mode: "stars", targetCount: stars,
       targetScore: stars === 3 ? Math.round(targetScore * 1.4) : stars === 2 ? Math.round(targetScore * 1.2) : targetScore,
       moves, nextReward, shape,
-      vaultCount: zone >= 4 ? 2 : 0, iceCount: zone >= 5 ? 3 : 0, diamondCount: 0, collectType: 0,
-      desc: `Get ${stars} star(s)`, icon: "⭐",
+      vaultCount: zone >= 4 ? 2 : 0, iceCount: zone >= 5 ? 3 : 0, diamondCount: 0, collectType: 0, ...extraMeta,
+      desc: isSuperReward ? `SUPER! Get ${stars} star(s)` : `Get ${stars} star(s)`, icon: "⭐",
     };
   }
 
@@ -188,7 +216,12 @@
       power, // null | 'bomb' | 'rocket' | 'hyper'
       blocked: Boolean(extra.blocked),
       vault: Boolean(extra.vault),
+      shield: extra.shield || 0,
       ice: extra.ice || 0,
+      chain: Boolean(extra.chain),
+      clam: Boolean(extra.clam),
+      tickBomb: extra.tickBomb || 0,
+      chameleon: Boolean(extra.chameleon),
       diamond: Boolean(extra.diamond),
     };
   }
@@ -200,7 +233,7 @@
   }
 
   function isPlayableCoin(cell) {
-    return cell && !cell.blocked && !cell.vault && !cell.diamond;
+    return cell && !cell.blocked && !cell.vault && !cell.diamond && !cell.chain && !cell.clam;
   }
 
   function hasAnyValidLink3(grid) {
@@ -239,13 +272,48 @@
     while (vaultsLeft > 0) {
       const r = 3 + Math.floor(rng() * (GRID_SIZE - 3));
       const c = Math.floor(rng() * GRID_SIZE);
-      if (isPlayableCoin(grid[r][c])) { grid[r][c] = createRandomTile(0, null, { vault: true }); vaultsLeft--; }
+      if (isPlayableCoin(grid[r][c])) {
+        grid[r][c] = createRandomTile(0, null, { vault: true, shield: cfg.zone === 7 ? 2 : 0 });
+        vaultsLeft--;
+      }
     }
     let iceLeft = cfg.iceCount;
     while (iceLeft > 0) {
       const r = 1 + Math.floor(rng() * (GRID_SIZE - 2));
       const c = Math.floor(rng() * GRID_SIZE);
-      if (isPlayableCoin(grid[r][c]) && grid[r][c].ice === 0) { grid[r][c].ice = 2; iceLeft--; }
+      if (isPlayableCoin(grid[r][c]) && grid[r][c].ice === 0) { grid[r][c].ice = cfg.iceLayer || 2; iceLeft--; }
+    }
+    let chainsLeft = cfg.chainCount || 0;
+    while (chainsLeft > 0) {
+      const r = 1 + Math.floor(rng() * (GRID_SIZE - 2));
+      const c = Math.floor(rng() * GRID_SIZE);
+      if (isPlayableCoin(grid[r][c]) && grid[r][c].ice === 0) { grid[r][c].chain = true; chainsLeft--; }
+    }
+    let clamsLeft = cfg.clamCount || 0;
+    while (clamsLeft > 0) {
+      const r = 2 + Math.floor(rng() * (GRID_SIZE - 3));
+      const c = Math.floor(rng() * GRID_SIZE);
+      if (isPlayableCoin(grid[r][c]) && grid[r][c].ice === 0) { grid[r][c].clam = true; clamsLeft--; }
+    }
+    if (cfg.tickBomb) {
+      for (let tries = 0; tries < 20; tries++) {
+        const r = 1 + Math.floor(rng() * 4), c = 1 + Math.floor(rng() * 5);
+        if (isPlayableCoin(grid[r][c])) { grid[r][c].tickBomb = 4; break; }
+      }
+    }
+    if (cfg.chameleon) {
+      for (let n = 0; n < 2; n++) {
+        const r = 1 + Math.floor(rng() * 5), c = Math.floor(rng() * GRID_SIZE);
+        if (isPlayableCoin(grid[r][c])) grid[r][c].chameleon = true;
+      }
+    }
+    if (cfg.isSuperReward) {
+      let placed = 0;
+      for (let r = 2; r < 5 && placed < 2; r++) {
+        for (let c = 1; c < 6 && placed < 2; c += 3) {
+          if (isPlayableCoin(grid[r][c])) { grid[r][c].power = placed === 0 ? "bomb" : "rocket"; placed++; }
+        }
+      }
     }
     let diaLeft = cfg.diamondCount;
     let colOffset = 1;
@@ -827,7 +895,7 @@
         for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
           const nr = r + dr, nc = c + dc;
           const adj = state.grid[nr]?.[nc];
-          if (adj && (adj.vault || adj.ice > 0)) initial.push([nr, nc]);
+          if (adj && (adj.vault || adj.ice > 0 || adj.chain)) initial.push([nr, nc]);
         }
       });
 
@@ -865,11 +933,21 @@
       }).setOrigin(0.5).setDepth(20);
       this.tweens.add({ targets: floatTxt, y: tapY - 60, alpha: 0, duration: 700, onComplete: () => floatTxt.destroy() });
 
+      const hadPowerBlast = Boolean(badgeText && (badgeText.includes("BOOM") || badgeText.includes("ROW") || badgeText.includes("HYPER") || badgeText.includes("CHAIN")));
       this.time.delayedCall(140, () => {
         for (const [pr, pc] of toPop) {
           const cell = state.grid[pr][pc];
           if (!cell || cell.blocked || cell.diamond) continue;
+          if (cell.clam) {
+            if (hadPowerBlast) { cell.clam = false; }
+            continue;
+          }
+          if (cell.chain) {
+            cell.chain = false;
+            continue;
+          }
           if (cell.vault) {
+            if (cell.shield > 1) { cell.shield--; continue; }
             state.grid[pr][pc] = null;
             if (cfg.mode === "vaults") state.targetProgress++;
           } else if (cell.ice > 0) {
@@ -886,6 +964,9 @@
         }
         const dropped = applyGravityAndRefill(state.grid);
         if (cfg.mode === "diamonds") state.targetProgress += dropped;
+
+        // Zone 4-7 Dynamic After-Move Mechanics
+        applyZonePostMoveEffects(cfg);
 
         this.drawGrid(true);
         this.busy = false;
@@ -921,9 +1002,13 @@
           const gfx = this.add.graphics();
 
           if (cell.vault) {
-            gfx.fillStyle(0x64748b, 1);
+            gfx.fillStyle(cell.shield > 1 ? 0x475569 : 0x64748b, 1);
             gfx.fillRoundedRect(-radius, -radius, radius * 2, radius * 2, 8);
-            container.add([gfx, this.add.text(0, 0, "🔒", { fontSize: `${Math.round(this.cellSize * 0.5)}px` }).setOrigin(0.5)]);
+            container.add([gfx, this.add.text(0, 0, cell.shield > 1 ? "🛡️" : "🔒", { fontSize: `${Math.round(this.cellSize * 0.5)}px` }).setOrigin(0.5)]);
+          } else if (cell.clam) {
+            gfx.fillStyle(0x0284c7, 0.85);
+            gfx.fillRoundedRect(-radius, -radius, radius * 2, radius * 2, 10);
+            container.add([gfx, this.add.text(0, 0, "🐚", { fontSize: `${Math.round(this.cellSize * 0.5)}px` }).setOrigin(0.5)]);
           } else if (cell.diamond) {
             gfx.fillStyle(0x38bdf8, 0.35);
             gfx.fillCircle(0, 0, radius);
@@ -932,12 +1017,21 @@
             const info = TILE_TYPES[cell.type];
             gfx.fillStyle(info.color, 1);
             gfx.fillCircle(0, 0, radius);
-            gfx.lineStyle(2.5, cell.ice > 0 ? 0xbae6fd : cell.power ? 0xfef08a : 0xffffff, 0.9);
+            gfx.lineStyle(2.5, cell.chain ? 0xcbd5e1 : cell.ice > 0 ? 0xbae6fd : cell.power ? 0xfef08a : 0xffffff, 0.9);
             gfx.strokeCircle(0, 0, radius);
             const icon = cell.power === "hyper" ? "🌈" : cell.power === "rocket" ? "🚀" : cell.power === "bomb" ? "💥" : info.symbol;
             container.add([gfx, this.add.text(0, 0, icon, { fontSize: `${Math.round(this.cellSize * 0.46)}px`, fontStyle: "bold", color: "#fff" }).setOrigin(0.5)]);
             if (cell.ice > 0) {
               container.add(this.add.text(radius * 0.55, -radius * 0.55, cell.ice === 2 ? "❄️" : "💧", { fontSize: "12px" }).setOrigin(0.5));
+            }
+            if (cell.chain) {
+              container.add(this.add.text(-radius * 0.55, -radius * 0.55, "⛓️", { fontSize: "12px" }).setOrigin(0.5));
+            }
+            if (cell.tickBomb > 0) {
+              container.add(this.add.text(0, radius * 0.52, `💣${cell.tickBomb}`, { fontSize: "11px", fontStyle: "bold", color: "#fef08a", stroke: "#7f1d1d", strokeThickness: 3 }).setOrigin(0.5));
+            }
+            if (cell.chameleon) {
+              container.add(this.add.text(radius * 0.55, radius * 0.52, "🦎", { fontSize: "11px" }).setOrigin(0.5));
             }
           }
           if (animateDrop) this.tweens.add({ targets: container, y, duration: 220, ease: "Bounce.easeOut" });
@@ -979,6 +1073,77 @@
     openModal("preLevelModal");
   }
 
+  let levelTimerInterval = null;
+  function stopLevelTimer() {
+    if (levelTimerInterval) { clearInterval(levelTimerInterval); levelTimerInterval = null; }
+  }
+  function startLevelTimer(cfg) {
+    stopLevelTimer();
+    const pill = $("gameTimerPill");
+    if (!cfg.timerMode || !cfg.timerSec) { pill.classList.add("hidden"); return; }
+    state.timeLeft = cfg.timerSec;
+    pill.classList.remove("hidden");
+    pill.classList.toggle("rush", cfg.timerMode === "rush");
+    pill.textContent = cfg.timerMode === "rush" ? `⏱️ ${state.timeLeft}s` : `⚡ Bonus ${state.timeLeft}s`;
+    levelTimerInterval = setInterval(() => {
+      if ($("gameScreen").classList.contains("hidden")) { stopLevelTimer(); return; }
+      state.timeLeft = Math.max(0, state.timeLeft - 1);
+      pill.textContent = cfg.timerMode === "rush" ? `⏱️ ${state.timeLeft}s` : `⚡ Bonus ${state.timeLeft}s`;
+      if (state.timeLeft === 0) {
+        stopLevelTimer();
+        if (cfg.timerMode === "rush") {
+          state.moves = 0;
+          checkLevelEnd();
+        } else {
+          pill.textContent = "Bonus Ended";
+        }
+      }
+    }, 1000);
+  }
+
+  function playHeartbeatSound() {
+    playTone(85, 0.12, "sine", 0.16);
+    setTimeout(() => playTone(75, 0.16, "sine", 0.14), 160);
+  }
+
+  function applyZonePostMoveEffects(cfg) {
+    if (cfg.quicksand) {
+      const pool = [];
+      for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) if (isPlayableCoin(state.grid[r][c]) && !state.grid[r][c].ice) pool.push([r, c]);
+      if (pool.length >= 2) {
+        const i = Math.floor(Math.random() * pool.length);
+        let j = Math.floor(Math.random() * pool.length);
+        if (j === i) j = (i + 1) % pool.length;
+        const [r1, c1] = pool[i], [r2, c2] = pool[j];
+        [state.grid[r1][c1], state.grid[r2][c2]] = [state.grid[r2][c2], state.grid[r1][c1]];
+      }
+    }
+    if (cfg.windGust && state.moves % 4 === 0) {
+      const r = 1 + Math.floor(Math.random() * (GRID_SIZE - 2));
+      const cols = [];
+      for (let c = 0; c < GRID_SIZE; c++) if (isPlayableCoin(state.grid[r][c])) cols.push(c);
+      if (cols.length >= 2) {
+        const first = state.grid[r][cols[0]];
+        for (let k = 0; k < cols.length - 1; k++) state.grid[r][cols[k]] = state.grid[r][cols[k + 1]];
+        state.grid[r][cols[cols.length - 1]] = first;
+      }
+    }
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const cell = state.grid[r][c];
+        if (!cell) continue;
+        if (cell.chameleon) cell.type = (cell.type + 1) % TILE_TYPES.length;
+        if (cell.tickBomb > 0) {
+          cell.tickBomb--;
+          if (cell.tickBomb === 0) {
+            state.moves = Math.max(0, state.moves - 2);
+            cell.tickBomb = 0;
+          }
+        }
+      }
+    }
+  }
+
   function launchCurrentLevel() {
     closeModal("preLevelModal");
     closeModal("resultModal");
@@ -988,6 +1153,7 @@
     state.score = 0;
     state.targetProgress = 0;
     state.litStarsCount = 0;
+    state.nearMissShown = false;
     state.moves = cfg.moves;
     state.shuffles = 2;
     state.armedWeapon = null;
@@ -995,12 +1161,15 @@
 
     $("homeScreen").classList.add("hidden");
     const gameScreenEl = $("gameScreen");
+    gameScreenEl.classList.remove("near-miss-pulse");
+    $("nearMissBanner").classList.add("hidden");
     gameScreenEl.style.backgroundImage = `url("assets/zones/zone${cfg.zone || 1}.png")`;
     gameScreenEl.style.backgroundSize = "cover";
     gameScreenEl.style.backgroundPosition = "center center";
     gameScreenEl.classList.remove("hidden");
     $("tutorialOverlay").classList.toggle("hidden", state.tutorialDone || cfg.level !== 1);
     renderGameHUD();
+    startLevelTimer(cfg);
 
     if (phaserGame) {
       if (activeScene) activeScene.drawGrid(true);
@@ -1024,8 +1193,13 @@
     const won = cfg.mode === "stars" ? state.score >= cfg.targetScore : state.targetProgress >= cfg.targetCount;
 
     if (won) {
+      stopLevelTimer();
+      $("gameScreen").classList.remove("near-miss-pulse");
+      $("nearMissBanner").classList.add("hidden");
       const leftoverBonus = state.moves * 15; // Leftover Moves Fireworks Bonus!
-      const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks));
+      const timeBonus = cfg.timerMode === "bonus" && state.timeLeft > 0 ? 1.25 : 1;
+      const superMult = cfg.isSuperReward ? 1.4 : 1;
+      const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks) * timeBonus * superMult);
       const vaultCut = Math.max(5, Math.round(reward * 0.1));
       state.popCoins += reward;
       state.vaultCoins += vaultCut;
@@ -1065,7 +1239,15 @@
       };
       $("winMenuBtn").onclick = showHomeScreen;
       openModal("resultModal");
+    } else if (state.moves === 1 && !state.nearMissShown) {
+      state.nearMissShown = true;
+      $("gameScreen").classList.add("near-miss-pulse");
+      $("nearMissBanner").classList.remove("hidden");
+      playHeartbeatSound();
     } else if (state.moves <= 0) {
+      stopLevelTimer();
+      $("gameScreen").classList.remove("near-miss-pulse");
+      $("nearMissBanner").classList.add("hidden");
       // Strict LOSS: keep SAME level (do NOT increment state.level)
       const curProg = cfg.mode === "stars"
         ? Math.min(cfg.targetCount, state.score >= cfg.targetScore ? cfg.targetCount : 0)
@@ -1121,6 +1303,27 @@
     state.energy--; saveState(); renderHomeUI(); launchCurrentLevel();
   });
   $("preLevelCloseBtn").addEventListener("click", () => closeModal("preLevelModal"));
+
+  function grantNearMissMoves() {
+    state.moves += 3;
+    $("gameScreen").classList.remove("near-miss-pulse");
+    $("nearMissBanner").classList.add("hidden");
+    saveState();
+    renderGameHUD();
+    playWinSound();
+  }
+  $("nearMissAdBtn").addEventListener("click", () => {
+    window.PopAds?.showRewardedAd(() => {
+      state.lastAdFullWatched = true;
+      grantNearMissMoves();
+    });
+  });
+  $("nearMissCoinBtn").addEventListener("click", () => {
+    if (state.popCoins < 50) return;
+    state.popCoins -= 50;
+    renderHomeUI();
+    grantNearMissMoves();
+  });
 
   // Weapons Dock listeners
   ["hammer", "bomb", "rocket"].forEach((w) => {
