@@ -4203,18 +4203,19 @@ html, body {
   align-items: center !important;
   justify-content: center !important;
   position: absolute !important;
-  bottom: 7.5% !important;
-  left: 11% !important;
-  right: 11% !important;
-  height: 13.5% !important;
+  bottom: 8.5% !important;
+  left: 12% !important;
+  right: 12% !important;
+  height: 11% !important;
   background: transparent !important;
   box-shadow: none !important;
   color: #ffffff !important;
-  font-size: clamp(10px, 2.9vw, 12.5px) !important;
-  font-weight: 900 !important;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
   letter-spacing: 0.3px !important;
-  -webkit-text-stroke: 0.7px #064e3b !important;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7) !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1.5px 0 #052e16 !important;
   z-index: 6 !important;
 }
 #multiplier2xBtn.active-2x #mult2xProgress {
