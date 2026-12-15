@@ -1421,7 +1421,6 @@ html, body {
 #referModal,
 #inboxModal,
 #profileModal,
-#mult2xModal,
 #energyModal,
 #spinModal {
   padding: 0;
@@ -4976,6 +4975,134 @@ html, body {
     -1.5px  1.5px 0 #7f1d1d,
      1.5px  1.5px 0 #7f1d1d,
      0 0 12px rgba(249, 115, 22, 0.95);
+}
+
+/* 3D Multiplier Boost Modal */
+.mult-3d-card {
+  position: relative;
+  width: min(350px, 92vw);
+  padding: 28px 18px 20px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #047857 0%, #065f46 52%, #022c22 100%);
+  border: 3.5px solid #fbbf24;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.65),
+    inset 0 2px 0 rgba(254, 240, 138, 0.55),
+    0 6px 0 #92400e;
+  text-align: center;
+  color: #ffffff;
+}
+
+.mult-3d-close {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid #fef08a;
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #92400e, 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.mult-3d-ribbon {
+  margin: -46px auto 12px;
+  display: inline-block;
+  padding: 8px 22px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #10b981, #047857);
+  border: 2.5px solid #fde047;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: #fde047;
+  text-shadow: 0 2px 0 #022c22, 0 3px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 0 #064e3b, 0 8px 16px rgba(0, 0, 0, 0.45);
+}
+
+.mult-3d-hero {
+  margin: 4px auto 12px;
+}
+
+.mult-3d-chest {
+  width: 118px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 18px rgba(250, 204, 21, 0.4));
+}
+
+.mult-3d-panel {
+  background: rgba(2, 44, 34, 0.72);
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.mult-3d-tiers {
+  font-size: 12px;
+  font-weight: 700;
+  color: #a7f3d0;
+  margin-bottom: 6px;
+}
+
+.mult-3d-tiers strong {
+  color: #fde047;
+}
+
+.mult-3d-status {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #022c22;
+  margin-bottom: 8px;
+}
+
+.mult-3d-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  overflow: hidden;
+}
+
+.mult-3d-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #fbbf24 65%, #f97316 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+  transition: width 0.35s ease;
+}
+
+.mult-3d-play-btn {
+  width: 78%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 2.5px solid #fef08a;
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+  color: #ffffff;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 0 #92400e;
+  box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.mult-3d-play-btn:active {
+  transform: scale(0.95);
 }
 
 .pv-daily-timer {

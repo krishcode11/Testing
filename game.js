@@ -2198,7 +2198,11 @@
       ? "🔥 3X MAX ACTIVE"
       : consMult === 2
       ? "🔥 2X ACTIVE (5/5)"
-      : `${Math.min(5, state.gamesToday)}/5`;
+      : `${Math.min(5, state.gamesToday)}/5 Games`;
+    if ($("mult2xBarFill")) {
+      const pct = consMult === 3 ? 100 : Math.min(100, Math.round((state.gamesToday / 10) * 100));
+      $("mult2xBarFill").style.width = `${pct}%`;
+    }
     openModal("mult2xModal");
   });
   $("mult2xPlayBtn")?.addEventListener("click", () => {

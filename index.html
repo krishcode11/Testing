@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=364" />
+  <link rel="stylesheet" href="style.css?v=365" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -819,17 +819,22 @@
     </div>
   </div>
 
-  <!-- 2X Multiplier Modal -->
+  <!-- 3D Multiplier Boost Modal -->
   <div class="modal-backdrop hidden" id="mult2xModal">
-    <div class="modal-card center">
-      <div class="modal-header">
-        <h2>Multiplier Boost ⚡</h2>
-        <button class="close-btn" data-close="mult2xModal">✕</button>
+    <div class="mult-3d-card">
+      <button type="button" class="mult-3d-close" data-close="mult2xModal" aria-label="Close">✕</button>
+      <div class="mult-3d-ribbon">MULTIPLIER BOOST</div>
+      <div class="mult-3d-hero">
+        <img src="assets/icons_clean/available_2x_multiplier.png?v=365" alt="Multiplier Chest" class="mult-3d-chest" />
       </div>
-      <div class="modal-emoji">🔮</div>
-      <p>Play <strong>5 Games</strong> today to unlock <strong>2X PopCoins</strong>, and <strong>10 Games</strong> (or 2+ Day Streak) for <strong>3X Max</strong>!</p>
-      <div class="vault-big-amount"><span id="modalMult2xProgress">0/5</span> Games</div>
-      <button class="btn-gold" id="mult2xPlayBtn">Play Now</button>
+      <div class="mult-3d-panel">
+        <div class="mult-3d-tiers">5 Games = <strong>2X</strong> &nbsp;•&nbsp; 10 Games / Streak = <strong>3X MAX</strong></div>
+        <div class="mult-3d-status" id="modalMult2xProgress">0/5 Games</div>
+        <div class="mult-3d-track">
+          <div class="mult-3d-fill" id="mult2xBarFill"></div>
+        </div>
+      </div>
+      <button type="button" class="mult-3d-play-btn" id="mult2xPlayBtn">PLAY NOW</button>
     </div>
   </div>
 
@@ -895,8 +900,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=364"></script>
-  <script src="admob-bridge.js?v=364"></script>
-  <script src="game.js?v=364"></script>
+  <script src="supabase-client.js?v=365"></script>
+  <script src="admob-bridge.js?v=365"></script>
+  <script src="game.js?v=365"></script>
 </body>
 </html>
