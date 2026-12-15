@@ -421,6 +421,10 @@
   function playLinkStepSound(step) { playTone(Math.min(920, 320 + step * 55), 0.06, "sine", 0.1); }
   function playPopSound(count) { playTone(Math.min(780, 300 + count * 35), 0.1, "triangle", 0.15); }
   function playWinSound() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, "sine", 0.14), i * 80)); }
+  function playStarSound(starIdx) {
+    const base = starIdx === 1 ? 659 : starIdx === 2 ? 784 : 988;
+    [base, base * 1.25, base * 1.5].forEach((f, i) => setTimeout(() => playTone(f, 0.12, "triangle", 0.13), i * 55));
+  }
 
   function getTodayDateKey() {
     return new Date().toISOString().slice(0, 10);
@@ -565,7 +569,7 @@
       const isUnlocked = unlocked[key];
       const count = state.weapons[key] || 0;
       $(cnt).textContent = isUnlocked ? count : "";
-      $(cnt).style.display = isUnlocked ? "flex" : "none";
+      $(cnt).classList.toggle("is-locked", !isUnlocked);
       $(btn).disabled = !isUnlocked || count <= 0;
       $(btn).classList.toggle("armed", state.armedWeapon === key);
     });
@@ -637,6 +641,12 @@
     }
     const starPct = Math.min(100, Math.round((state.score / cfg.targetScore) * 100));
     $("gameProgressBar").style.width = `${starPct}%`;
+    const newLit = starPct >= 100 ? 3 : starPct >= 66 ? 2 : starPct >= 33 ? 1 : 0;
+    if (newLit > (state.litStarsCount || 0)) {
+      playStarSound(newLit);
+      window.PopAds?.vibrate("Light");
+    }
+    state.litStarsCount = newLit;
     $("star1").classList.toggle("lit", starPct >= 33);
     $("star2").classList.toggle("lit", starPct >= 66);
     $("star3").classList.toggle("lit", starPct >= 100);
@@ -976,6 +986,7 @@
     state.levelConfig = cfg;
     state.score = 0;
     state.targetProgress = 0;
+    state.litStarsCount = 0;
     state.moves = cfg.moves;
     state.shuffles = 2;
     state.armedWeapon = null;
