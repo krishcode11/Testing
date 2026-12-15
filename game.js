@@ -671,10 +671,19 @@
     "FAUCETPAY": { placeholder: "Enter FaucetPay Email or BTC Address", minLen: 5 },
   };
 
+  function updateCashoutBtnState() {
+    const net = $("networkSelect")?.value || "USDT-BEP20";
+    const minLen = (NETWORK_INPUT_META[net] || NETWORK_INPUT_META["USDT-BEP20"]).minLen;
+    const val = ($("walletAddressInput")?.value || "").trim();
+    const btn = $("withdrawSubmitBtn");
+    if (btn) btn.disabled = val.length < minLen;
+  }
+
   function updateNetworkInputUI(net) {
     const meta = NETWORK_INPUT_META[net] || NETWORK_INPUT_META["USDT-BEP20"];
     const inp = $("walletAddressInput");
     if (inp) inp.placeholder = meta.placeholder;
+    updateCashoutBtnState();
   }
 
   function renderWalletModal() {
@@ -692,7 +701,6 @@
     const pct = Math.min(100, Math.round((state.popCoins / minCoins) * 100));
     $("cashoutPct").textContent = pct >= 100 ? "READY" : `${pct}%`;
     $("cashoutBar").style.width = `${pct}%`;
-    $("withdrawSubmitBtn").disabled = state.popCoins < minCoins;
     updateNetworkInputUI(net);
 
     const listEl = $("walletHistoryList");
@@ -1483,10 +1491,11 @@
       $("walletAddressInput")?.focus();
     });
   });
+  $("walletAddressInput").addEventListener("input", updateCashoutBtnState);
   $("pasteAddressBtn").addEventListener("click", async () => {
     try {
       const txt = await navigator.clipboard.readText();
-      if (txt) $("walletAddressInput").value = txt.trim();
+      if (txt) { $("walletAddressInput").value = txt.trim(); updateCashoutBtnState(); }
     } catch { /* ignore clipboard permission */ }
   });
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
