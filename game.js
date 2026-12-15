@@ -42,6 +42,7 @@
     referCount: 0,
     referEarned: 0,
     redeemedRefCode: null,
+    referrals: [],
     soundOn: true,
     musicOn: true,
     grid: [],
@@ -561,11 +562,18 @@
     if (!ownerEmail) return false;
     const snap = loadAccountSnapshot(ownerEmail === "guest" ? null : ownerEmail);
     if (!snap) return false;
+    const friendEmail = state.userEmail || "Guest Player";
+    const friendName = localStorage.getItem("popcoins_display_name") || (state.userEmail ? state.userEmail.split("@")[0] : "Guest Player");
+    if (!Array.isArray(snap.referrals)) snap.referrals = [];
+    snap.referrals.unshift({
+      name: friendName,
+      email: friendEmail,
+      code: clean,
+      points: 100,
+      claimed: false,
+      at: new Date().toISOString(),
+    });
     snap.referCount = (Number(snap.referCount) || 0) + 1;
-    snap.referEarned = (Number(snap.referEarned) || 0) + 100;
-    snap.popCoins = (Number(snap.popCoins) || 0) + 100;
-    if (!Array.isArray(snap.pointsLog)) snap.pointsLog = [];
-    snap.pointsLog.unshift({ title: `Referral Bonus (${clean})`, delta: 100, at: new Date().toISOString() });
     localStorage.setItem(getAccountStorageKey(ownerEmail === "guest" ? null : ownerEmail), JSON.stringify(snap));
     return true;
   }
@@ -609,6 +617,7 @@
         referCount: typeof src.referCount === "number" ? src.referCount : 0,
         referEarned: typeof src.referEarned === "number" ? src.referEarned : 0,
         redeemedRefCode: src.redeemedRefCode || null,
+        referrals: Array.isArray(src.referrals) ? src.referrals : [],
         soundOn: typeof src.soundOn === "boolean" ? src.soundOn : true,
         musicOn: typeof src.musicOn === "boolean" ? src.musicOn : true,
         history: Array.isArray(src.history) ? src.history : [],
@@ -630,7 +639,7 @@
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
         lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
         userEmail: state.userEmail, inviteCode: state.inviteCode, referCount: state.referCount,
-        referEarned: state.referEarned, redeemedRefCode: state.redeemedRefCode,
+        referEarned: state.referEarned, redeemedRefCode: state.redeemedRefCode, referrals: state.referrals,
         soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, pointsLog: state.pointsLog, inbox: state.inbox,
       });
       localStorage.setItem(STORAGE_KEY, payload);
@@ -1644,16 +1653,58 @@
     state.popCoins += state.vaultCoins; recordPointsEvent("Vault Claim", state.vaultCoins); state.vaultCoins = 0; saveState(); renderHomeUI(); $("modalVaultCoins").textContent = 0; playWinSound();
   });
 
-  $("openReferBtn").addEventListener("click", () => {
+  function renderReferModal() {
     if (!state.inviteCode) state.inviteCode = generateInviteCode(state.userEmail);
-    const dir = loadRefDirectory();
     const freshSnap = loadAccountSnapshot(state.userEmail);
     if (freshSnap) {
       state.referCount = Math.max(state.referCount || 0, freshSnap.referCount || 0);
       state.referEarned = Math.max(state.referEarned || 0, freshSnap.referEarned || 0);
+      if (Array.isArray(freshSnap.referrals) && freshSnap.referrals.length > state.referrals.length) {
+        state.referrals = freshSnap.referrals;
+      }
     }
-    $("myInviteCode").textContent = state.inviteCode; $("referCount").textContent = state.referCount;
-    $("referEarned").textContent = `${state.referEarned} PopCoins`; openModal("referModal");
+    $("myInviteCode").textContent = state.inviteCode;
+    $("referCount").textContent = Math.max(state.referCount, state.referrals.length);
+    $("referEarned").textContent = `${state.referEarned} PopCoins`;
+    const list = $("referFriendsList");
+    if (list) {
+      list.innerHTML = state.referrals.length
+        ? state.referrals.map((r, idx) => {
+            const dt = r.at ? new Date(r.at).toLocaleDateString([], { month: "short", day: "numeric" }) : "Today";
+            return `
+            <li>
+              <div class="rf-left">
+                <div class="rf-name">${r.name || r.email || "Friend"}</div>
+                <div class="rf-meta">${r.email && r.email !== r.name ? r.email + " • " : ""}${dt}</div>
+              </div>
+              ${r.claimed
+                ? `<span class="rf-claimed-tag">✅ +${r.points || 100} P</span>`
+                : `<button type="button" class="rf-claim-btn" data-ref-idx="${idx}">Claim +${r.points || 100} P</button>`}
+            </li>`;
+          }).join("")
+        : `<li class="rp-empty">No friends have redeemed your code yet.</li>`;
+      list.querySelectorAll("[data-ref-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.refIdx);
+          const item = state.referrals[idx];
+          if (!item || item.claimed) return;
+          const pts = Number(item.points || 100);
+          item.claimed = true;
+          state.popCoins += pts;
+          state.referEarned += pts;
+          recordPointsEvent(`Referral Claim (${item.name || "Friend"})`, pts);
+          saveState();
+          renderHomeUI();
+          renderReferModal();
+          playWinSound();
+        });
+      });
+    }
+  }
+
+  $("openReferBtn").addEventListener("click", () => {
+    renderReferModal();
+    openModal("referModal");
   });
   $("copyInviteBtn").addEventListener("click", () => {
     navigator.clipboard?.writeText(state.inviteCode); $("copyInviteBtn").textContent = "Copied!";
@@ -1767,15 +1818,8 @@
   $("profileCashoutBtn").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
   $("profileReferRow").addEventListener("click", () => {
     closeModal("profileModal");
-    if (!state.inviteCode) state.inviteCode = generateInviteCode(state.userEmail);
-    const dir = loadRefDirectory();
-    const freshSnap = loadAccountSnapshot(state.userEmail);
-    if (freshSnap) {
-      state.referCount = Math.max(state.referCount || 0, freshSnap.referCount || 0);
-      state.referEarned = Math.max(state.referEarned || 0, freshSnap.referEarned || 0);
-    }
-    $("myInviteCode").textContent = state.inviteCode; $("referCount").textContent = state.referCount;
-    $("referEarned").textContent = `${state.referEarned} PopCoins`; openModal("referModal");
+    renderReferModal();
+    openModal("referModal");
   });
   $("profileHelpRow").addEventListener("click", () => openModal("helpCenterModal"));
   $("profileTermsRow").addEventListener("click", () => openModal("termsModal"));
@@ -1910,6 +1954,11 @@
     state.referCount = Math.max(state.referCount || 0, acctSnap?.referCount || 0, Number(prof.refer_count || 0));
     state.referEarned = Math.max(state.referEarned || 0, acctSnap?.referEarned || 0);
     state.redeemedRefCode = acctSnap?.redeemedRefCode || state.redeemedRefCode || null;
+    if (Array.isArray(acctSnap?.referrals) && acctSnap.referrals.length > state.referrals.length) {
+      state.referrals = acctSnap.referrals;
+    } else if (Array.isArray(prof.referrals) && prof.referrals.length > state.referrals.length) {
+      state.referrals = prof.referrals;
+    }
     state.firstCashoutDone = Boolean(prof.first_cashout_done || acctSnap?.firstCashoutDone || state.firstCashoutDone);
     if (Array.isArray(acctSnap?.pointsLog) && acctSnap.pointsLog.length > state.pointsLog.length) {
       state.pointsLog = acctSnap.pointsLog;
