@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --sky-top: #0095f6;
   --sky-mid: #38bdf8;
   --sky-low: #bae6fd;
@@ -2919,5 +2919,19 @@ html, body {
 /* Right Column: Goals, Stamina & Earning Zone (Quests -> Energy -> Refer -> Offerwall) */
 #openQuestsBtn { right: 2.5% !important; top: 10.5% !important; width: 29% !important; }
 #energyPillBtn { right: 2.5% !important; top: 18.8% !important; width: 29% !important; }
+#openInboxBtn,
+#openProfileBtn {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+}
+#openInboxBtn img,
+#openProfileBtn img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  transform: none !important;
+}
+
 #openReferBtn { right: 4% !important; top: 26.5% !important; width: 22% !important; }
 #openOfferwallBtn { right: 4% !important; top: 39.5% !important; width: 22% !important; }
