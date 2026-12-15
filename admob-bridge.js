@@ -27,10 +27,43 @@
 
   let lastAdWatchedFull = false;
 
+  const WEB_AD_COOLDOWN_MS = 30000;
+  const WEB_AD_DAILY_CAP = 5;
+
+  function canWatchWebDemoAd() {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const savedDay = localStorage.getItem("pop_web_ad_day");
+      let count = Number(localStorage.getItem("pop_web_ad_count") || 0);
+      if (savedDay !== today) {
+        count = 0;
+        localStorage.setItem("pop_web_ad_day", today);
+        localStorage.setItem("pop_web_ad_count", "0");
+      }
+      if (count >= WEB_AD_DAILY_CAP) {
+        return { ok: false, reason: `Daily web test ad limit (${WEB_AD_DAILY_CAP}/day) reached. Use the Android app for unlimited ads!` };
+      }
+      const lastTs = Number(localStorage.getItem("pop_web_ad_last") || 0);
+      const waitSec = Math.ceil((WEB_AD_COOLDOWN_MS - (Date.now() - lastTs)) / 1000);
+      if (waitSec > 0) {
+        return { ok: false, reason: `Please wait ${waitSec}s before watching another ad.` };
+      }
+      localStorage.setItem("pop_web_ad_last", String(Date.now()));
+      localStorage.setItem("pop_web_ad_count", String(count + 1));
+      return { ok: true };
+    } catch {
+      return { ok: true };
+    }
+  }
+
   async function showRewardedAd(onReward) {
     const plugins = getCapacitorPlugins();
     if (!plugins?.AdMob) {
-      // Browser demo fallback
+      const check = canWatchWebDemoAd();
+      if (!check.ok) {
+        if (typeof window !== "undefined" && window.alert) window.alert(check.reason);
+        return false;
+      }
       lastAdWatchedFull = true;
       if (window.PopAds) window.PopAds.lastAdWatchedFull = true;
       if (typeof onReward === "function") onReward({ demo: true });

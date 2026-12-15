@@ -1009,6 +1009,12 @@
     $("sbCountdown").textContent = isWeekly ? `Sunday 7 PM in: ${d}d ${h}h ${m}m` : `Month End in: ${d}d ${h}h ${m}m`;
     $("sbPrizesLine").textContent = isWeekly ? "🥇 1,000 P • 🥈 500 P • 🥉 250 P" : "👑 1st Place Grand Prize: 50,000 PopCoins";
 
+    const maskEmail = (em) => {
+      if (!em || !em.includes("@")) return em || "player";
+      const [l, d] = em.split("@");
+      return `${l.slice(0, Math.min(2, l.length))}***@${d}`;
+    };
+
     const byEmail = new Map();
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -1019,28 +1025,43 @@
         const s = JSON.parse(localStorage.getItem(k) || "{}");
         const score = isWeekly ? (s.weekKey === state.weekKey ? Number(s.weeklyPopScore || 0) : 0) : (s.monthKey === state.monthKey ? Number(s.monthlyPopScore || 0) : 0);
         byEmail.set(emailKey, {
-          email: s.userEmail || emailKey,
+          key: emailKey,
+          sub: maskEmail(s.userEmail || emailKey),
           name: s.displayName || (s.userEmail || emailKey).split("@")[0],
           level: s.level || 1,
           score,
+          isMe: false,
         });
       } catch { /* ignore */ }
     }
     if (state.userEmail) {
-      byEmail.set(state.userEmail.toLowerCase(), {
-        email: state.userEmail,
+      const myKey = state.userEmail.toLowerCase();
+      byEmail.set(myKey, {
+        key: myKey,
+        sub: maskEmail(state.userEmail),
         name: state.displayName || state.userEmail.split("@")[0],
         level: state.level || 1,
         score: isWeekly ? (state.weeklyPopScore || 0) : (state.monthlyPopScore || 0),
+        isMe: true,
       });
     }
     const remote = await window.PopBackend?.fetchLeaderboard();
     if (Array.isArray(remote)) {
-      remote.forEach((r) => {
-        if (!r.email) return;
-        const ek = r.email.toLowerCase();
-        if (!byEmail.has(ek)) {
-          byEmail.set(ek, { email: r.email, name: r.email.split("@")[0], level: r.current_level || 1, score: Number(r.popcoins || 0) });
+      remote.forEach((r, idx) => {
+        const key = (r.masked_email || r.display_name || `remote-${idx}`).toLowerCase();
+        const rScore = isWeekly
+          ? (r.week_key === state.weekKey ? Number(r.weekly_pop_score || 0) : Number(r.weekly_pop_score ?? r.popcoins ?? 0))
+          : (r.month_key === state.monthKey ? Number(r.monthly_pop_score || 0) : Number(r.monthly_pop_score ?? r.popcoins ?? 0));
+        if (r.is_me && state.userEmail) return;
+        if (!byEmail.has(key)) {
+          byEmail.set(key, {
+            key,
+            sub: r.masked_email || maskEmail(r.email || "player"),
+            name: r.display_name || (r.email ? r.email.split("@")[0] : "Player"),
+            level: r.current_level || 1,
+            score: rScore,
+            isMe: Boolean(r.is_me),
+          });
         }
       });
     }
@@ -1050,7 +1071,7 @@
     listEl.innerHTML = rows.length
       ? rows.map((r, idx) => {
           const rank = idx + 1;
-          const isMe = state.userEmail && r.email.toLowerCase() === state.userEmail.toLowerCase();
+          const isMe = Boolean(r.isMe);
           const badge = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
           const prize = isWeekly
             ? (rank === 1 ? "Prize: 1,000 P" : rank === 2 ? "Prize: 500 P" : rank === 3 ? "Prize: 250 P" : "")
@@ -1061,7 +1082,7 @@
               <span class="sb-rank">${badge}</span>
               <div>
                 <div class="sb-name">${r.name}${isMe ? " (YOU)" : ""}</div>
-                <div class="sb-sub">${r.email} • Lvl ${r.level}</div>
+                <div class="sb-sub">${r.sub} • Lvl ${r.level}</div>
               </div>
             </div>
             <div class="sb-right">
@@ -1616,9 +1637,6 @@
       state.popCoins += reward;
       state.vaultCoins += vaultCut;
       recordPointsEvent(`Level ${cfg.level} Reward`, reward);
-      ensureScoreboardPeriod();
-      state.weeklyPopScore = (state.weeklyPopScore || 0) + state.score;
-      state.monthlyPopScore = (state.monthlyPopScore || 0) + state.score;
       state.gamesToday++;
       if (state.mult2xLeft > 0) state.mult2xLeft--;
       if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
@@ -1640,6 +1658,23 @@
       saveState();
       renderHomeUI();
       playWinSound();
+      window.PopBackend?.syncProgress({
+        popcoinsDelta: reward,
+        vaultDelta: vaultCut,
+        scoreDelta: state.score,
+        energy: state.energy,
+        sparksDelta: 2,
+        level: state.level,
+        weekKey: state.weekKey,
+        monthKey: state.monthKey,
+      }).then((srv) => {
+        if (srv && typeof srv.popcoins === "number") {
+          state.popCoins = srv.popcoins;
+          state.vaultCoins = srv.vault_coins ?? state.vaultCoins;
+          saveState();
+          renderHomeUI();
+        }
+      });
 
       const starPct = Math.round((state.score / Math.max(1, cfg.targetScore)) * 100);
       const earnedStars = starPct >= 100 ? 3 : starPct >= 66 ? 2 : 1;
@@ -1812,12 +1847,13 @@
   });
 
   function grantAdReward(coins = 52) {
-    window.PopAds?.showRewardedAd(() => {
+    window.PopAds?.showRewardedAd((res) => {
       state.popCoins += coins; state.energy = Math.min(MAX_ENERGY, state.energy + 1);
       recordPointsEvent("Ad Reward", coins);
       state.lastAdFullWatched = true;
       state.rewardNonce++;
       saveState(); renderHomeUI(); playWinSound();
+      window.PopBackend?.syncProgress({ popcoinsDelta: coins, energy: state.energy });
     });
   }
   $("offerWatchAdBtn").addEventListener("click", () => { grantAdReward(52); closeModal("offerwallModal"); });
@@ -1871,7 +1907,9 @@
   $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
   $("claimVaultBtn").addEventListener("click", () => {
     if (state.vaultCoins <= 0) return;
-    state.popCoins += state.vaultCoins; recordPointsEvent("Vault Claim", state.vaultCoins); state.vaultCoins = 0; saveState(); renderHomeUI(); $("modalVaultCoins").textContent = 0; playWinSound();
+    const claimed = state.vaultCoins;
+    state.popCoins += claimed; recordPointsEvent("Vault Claim", claimed); state.vaultCoins = 0; saveState(); renderHomeUI(); $("modalVaultCoins").textContent = 0; playWinSound();
+    window.PopBackend?.syncProgress({ popcoinsDelta: claimed, vaultDelta: -claimed });
   });
 
   function renderReferModal() {
@@ -2072,25 +2110,56 @@
     saveState();
     renderProfileModal();
     closeModal("editProfileModal");
+    window.PopBackend?.syncProgress({ displayName: state.displayName });
   });
   $("secretCodeBtn").addEventListener("click", async () => {
     const code = ($("secretCodeInput").value || "").trim().toUpperCase();
     const msg = $("secretCodeMsg");
     if (!code) { msg.textContent = "Enter a secret or promo code first."; return; }
     if (code === (state.inviteCode || "").toUpperCase()) { msg.textContent = "You cannot redeem your own referral code!"; return; }
-    const usedKey = `used_secret_${code}`;
+    const acctKey = (state.userEmail || "guest").toLowerCase();
+    const usedKey = `used_secret_${acctKey}_${code}`;
     if (localStorage.getItem(usedKey)) { msg.textContent = "Code already redeemed!"; return; }
-    if (code === "POP100" || code === "WELCOME" || code.startsWith("POP-")) {
-      if (code.startsWith("POP-") && state.redeemedRefCode) {
+
+    if (code.startsWith("POP-")) {
+      if (state.redeemedRefCode) {
         msg.textContent = "Referral code already redeemed on this account!";
         return;
       }
-      localStorage.setItem(usedKey, "1");
-      if (code.startsWith("POP-")) {
-        state.redeemedRefCode = code;
+      if (window.PopBackend?.isConfigured()) {
+        if (!state.userEmail) {
+          msg.textContent = "Sign in first to redeem a friend's referral code!";
+          return;
+        }
+        const ok = await window.PopBackend.applyReferralCode(code);
+        if (!ok) {
+          msg.textContent = "Invalid or already used referral code!";
+          return;
+        }
+      } else {
         creditReferrerByCode(code);
-        await window.PopBackend?.applyReferralCode(code);
       }
+      localStorage.setItem(usedKey, "1");
+      state.redeemedRefCode = code;
+      state.popCoins += 100;
+      recordPointsEvent(`Secret Code (${code})`, 100);
+      saveState(); renderHomeUI(); renderProfileModal();
+      $("secretCodeInput").value = "";
+      msg.textContent = "🎉 +100 PopCoins credited!";
+      playWinSound();
+      return;
+    }
+
+    if (code === "POP100" || code === "WELCOME") {
+      if (window.PopBackend?.isConfigured() && state.userEmail) {
+        const ok = await window.PopBackend.redeemPromoCode(code);
+        if (!ok) {
+          localStorage.setItem(usedKey, "1");
+          msg.textContent = "Promo code already redeemed on this account!";
+          return;
+        }
+      }
+      localStorage.setItem(usedKey, "1");
       state.popCoins += 100;
       recordPointsEvent(`Secret Code (${code})`, 100);
       saveState(); renderHomeUI(); renderProfileModal();
@@ -2184,6 +2253,7 @@
       resetStateToFreshAccount(prof.email);
     }
     state.userEmail = prof.email;
+    if (prof.display_name) state.displayName = prof.display_name;
     state.popCoins = Math.max(state.popCoins || 0, Number(prof.popcoins || 0));
     state.vaultCoins = Math.max(state.vaultCoins || 0, Number(prof.vault_coins || 0));
     state.energy = prof.energy ?? state.energy;
@@ -2192,6 +2262,10 @@
     state.level = Math.max(state.level || 1, Number(prof.current_level || 1));
     state.inviteCode = prof.invite_code || state.inviteCode;
     state.firstCashoutDone = Boolean(prof.first_cashout_done || state.firstCashoutDone);
+    if (prof.week_key) state.weekKey = prof.week_key;
+    if (prof.month_key) state.monthKey = prof.month_key;
+    state.weeklyPopScore = Math.max(state.weeklyPopScore || 0, Number(prof.weekly_pop_score || 0));
+    state.monthlyPopScore = Math.max(state.monthlyPopScore || 0, Number(prof.monthly_pop_score || 0));
     state.referCount = Math.max(state.referCount || 0, Number(prof.refer_count || 0));
     if (Array.isArray(prof.referrals) && prof.referrals.length > state.referrals.length) {
       state.referrals = prof.referrals;

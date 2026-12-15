@@ -98,7 +98,7 @@
 
     const { data } = await client
       .from("profiles")
-      .select("email, popcoins, vault_coins, energy, sparks, streak_days, current_level, invite_code, first_cashout_done")
+      .select("email, display_name, popcoins, vault_coins, energy, sparks, streak_days, current_level, invite_code, first_cashout_done, weekly_pop_score, monthly_pop_score, week_key, month_key")
       .eq("id", user.id)
       .single();
 
@@ -158,15 +158,66 @@
     return { cashoutId: data };
   }
 
+  async function syncProgress(delta = {}) {
+    if (!client) return null;
+    try {
+      const { data: authData } = await client.auth.getUser();
+      if (!authData?.user) return null;
+      const { data, error } = await client.rpc("sync_player_progress", {
+        p_popcoins_delta: Number(delta.popcoinsDelta || 0),
+        p_vault_delta: Number(delta.vaultDelta || 0),
+        p_score_delta: Number(delta.scoreDelta || 0),
+        p_energy: delta.energy !== undefined ? Number(delta.energy) : null,
+        p_sparks_delta: Number(delta.sparksDelta || 0),
+        p_level: delta.level !== undefined ? Number(delta.level) : null,
+        p_display_name: delta.displayName || null,
+        p_week_key: delta.weekKey || null,
+        p_month_key: delta.monthKey || null,
+      });
+      if (error) return null;
+      return data || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function redeemPromoCode(code) {
+    if (!client || !code) return false;
+    try {
+      const { data, error } = await client.rpc("redeem_promo_code", {
+        p_code: code.trim().toUpperCase(),
+      });
+      if (error) return false;
+      return Boolean(data);
+    } catch {
+      return false;
+    }
+  }
+
+  function maskEmail(email) {
+    if (!email || !email.includes("@")) return "player";
+    const [local, domain] = email.split("@");
+    const vis = local.slice(0, Math.min(2, local.length));
+    return `${vis}***@${domain}`;
+  }
+
   async function fetchLeaderboard() {
     if (!client) return [];
     try {
+      const { data: rpcData, error: rpcErr } = await client.rpc("get_public_scoreboard");
+      if (!rpcErr && Array.isArray(rpcData)) return rpcData;
+
       const { data } = await client
         .from("profiles")
         .select("email, popcoins, current_level")
         .order("popcoins", { ascending: false })
         .limit(20);
-      return data || [];
+      return (data || []).map((r) => ({
+        display_name: (r.email || "Player").split("@")[0],
+        masked_email: maskEmail(r.email),
+        popcoins: r.popcoins,
+        current_level: r.current_level,
+      }));
     } catch {
       return [];
     }
@@ -190,6 +241,8 @@
       signInWithGoogle,
       signInWithEmail,
       fetchProfile,
+      syncProgress,
+      redeemPromoCode,
       applyReferralCode,
       fetchCashouts,
       fetchLeaderboard,
