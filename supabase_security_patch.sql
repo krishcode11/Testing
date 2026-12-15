@@ -8,6 +8,7 @@ alter table public.profiles add column if not exists monthly_pop_score bigint no
 alter table public.profiles add column if not exists week_key text;
 alter table public.profiles add column if not exists month_key text;
 alter table public.profiles add column if not exists last_spin_date date;
+alter table public.profiles add column if not exists last_sync_at timestamptz;
 
 -- 2. Track one-time promo/secret code redemptions per user on server
 create table if not exists public.secret_redemptions (
@@ -57,6 +58,10 @@ begin
     raise exception 'Profile not found';
   end if;
 
+  if v_pop_delta > 0 and v_row.last_sync_at is not null and (now() - v_row.last_sync_at) < interval '3 seconds' then
+    raise exception 'Sync rate limit exceeded';
+  end if;
+
   if p_week_key is not null and v_row.week_key is distinct from p_week_key then
     v_row.weekly_pop_score := 0;
   end if;
@@ -75,7 +80,8 @@ begin
     weekly_pop_score = v_row.weekly_pop_score + v_score_delta,
     monthly_pop_score = v_row.monthly_pop_score + v_score_delta,
     week_key = coalesce(p_week_key, week_key),
-    month_key = coalesce(p_month_key, month_key)
+    month_key = coalesce(p_month_key, month_key),
+    last_sync_at = now()
   where id = v_uid
   returning * into v_row;
 
@@ -258,6 +264,9 @@ begin
   return jsonb_build_object('ok', true, 'winners', v_winners);
 end;
 $$;
+
+revoke all on function public.distribute_pool_prizes(text, text) from public, anon, authenticated;
+grant execute on function public.distribute_pool_prizes(text, text) to service_role;
 
 -- 9. Permanent Delete Account RPC
 create or replace function public.delete_my_account()

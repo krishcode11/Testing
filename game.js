@@ -736,6 +736,7 @@
   }
 
   const $ = (id) => document.getElementById(id);
+  const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   function openModal(id) { $(id).classList.remove("hidden"); }
   function closeModal(id) { $(id).classList.add("hidden"); }
   document.querySelectorAll("[data-close]").forEach((btn) => {
@@ -1091,8 +1092,8 @@
             <div class="sb-left">
               <span class="sb-rank">${badge}</span>
               <div>
-                <div class="sb-name">${r.name}${isMe ? " (YOU)" : ""}</div>
-                <div class="sb-sub">${r.sub} • Lvl ${r.level}</div>
+                <div class="sb-name">${escapeHtml(r.name)}${isMe ? " (YOU)" : ""}</div>
+                <div class="sb-sub">${escapeHtml(r.sub)} • Lvl ${r.level}</div>
               </div>
             </div>
             <div class="sb-right">
@@ -1774,6 +1775,7 @@
       state.levelConfig.nextReward = computeDynamicNextReward(state.levelConfig);
     }
     state.energy--; saveState(); renderHomeUI(); launchCurrentLevel();
+    window.PopBackend?.syncProgress({ energy: state.energy });
   });
   $("preLevelCloseBtn").addEventListener("click", () => closeModal("preLevelModal"));
 
@@ -1794,8 +1796,10 @@
   $("nearMissCoinBtn").addEventListener("click", () => {
     if (state.popCoins < 50) return;
     state.popCoins -= 50;
+    recordPointsEvent("Near-Miss +3 Moves", -50);
     renderHomeUI();
     grantNearMissMoves();
+    window.PopBackend?.syncProgress({ popcoinsDelta: -50 });
   });
 
   // Weapons Dock listeners
@@ -1967,8 +1971,8 @@
             return `
             <li>
               <div class="rf-left">
-                <div class="rf-name">${r.name || r.email || "Friend"}</div>
-                <div class="rf-meta">${r.email && r.email !== r.name ? r.email + " • " : ""}${dt}</div>
+                <div class="rf-name">${escapeHtml(r.name || r.email || "Friend")}</div>
+                <div class="rf-meta">${r.email && r.email !== r.name ? escapeHtml(r.email) + " • " : ""}${dt}</div>
               </div>
               ${r.claimed
                 ? `<span class="rf-claimed-tag">✅ +${r.points || 100} P</span>`
@@ -2029,6 +2033,7 @@
     saveState();
     renderHomeUI();
     launchCurrentLevel();
+    window.PopBackend?.syncProgress({ energy: state.energy });
   });
   $("openScoreboardBtn").addEventListener("click", () => {
     closeModal("megaPopModal");
