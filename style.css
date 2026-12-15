@@ -2643,8 +2643,21 @@ html, body {
 }
 
 .mult2x-live {
-  font-size: 10px !important;
-  bottom: 10% !important;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.2px !important;
+  bottom: 11.2% !important;
+  left: 13% !important;
+  right: 13% !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  text-shadow:
+    -1px -1px 0 #064e3b,
+     1px -1px 0 #064e3b,
+    -1px  1px 0 #064e3b,
+     1px  1px 0 #064e3b,
+     0 2px 3px rgba(0, 0, 0, 0.45) !important;
 }
 
 /* Fix 3 & 4: Quests & Energy exact same 120x40dp visual pill (48dp touch target), right-aligned */
