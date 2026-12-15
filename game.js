@@ -861,6 +861,11 @@
       $("homeMultiplierBadge").classList.toggle("mult-2x", consMult === 2);
       $("homeMultiplierBadge").classList.toggle("mult-3x", consMult === 3);
     }
+    if (window.PopAds?.isCrazyGames?.()) {
+      $("openWalletBtn")?.classList.add("hidden");
+      $("openOfferwallBtn")?.classList.add("hidden");
+      $("profileCashoutBtn")?.classList.add("hidden");
+    }
     renderInboxBadge();
   }
 
@@ -1947,6 +1952,7 @@
     $("tutorialOverlay").classList.toggle("hidden", state.tutorialDone || cfg.level !== 1);
     renderGameHUD();
     startLevelTimer(cfg);
+    window.PopAds?.gameplayStart?.();
 
     if (phaserGame) {
       if (activeScene) activeScene.drawGrid(true);
@@ -1972,6 +1978,8 @@
 
     if (won) {
       stopLevelTimer();
+      window.PopAds?.gameplayStop?.();
+      window.PopAds?.happytime?.();
       $("gameScreen").classList.remove("near-miss-pulse");
       $("nearMissBanner").classList.add("hidden");
 
@@ -2158,6 +2166,7 @@
   }
 
   function showHomeScreen() {
+    window.PopAds?.gameplayStop?.();
     closeModal("resultModal");
     closeModal("pauseModal");
     closeModal("preLevelModal");

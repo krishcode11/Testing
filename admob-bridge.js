@@ -13,6 +13,12 @@
     return cap.Plugins || null;
   }
 
+  function isCrazyGames() {
+    if (typeof window === "undefined") return false;
+    const h = (window.location?.hostname || "").toLowerCase();
+    return Boolean(window.CrazyGames?.SDK) || h.includes("crazygames") || h.includes("1001juegos");
+  }
+
   let initialized = false;
   let bannerShown = false;
   async function showBanner() {
@@ -33,6 +39,13 @@
   }
 
   async function initAds() {
+    if (isCrazyGames() && window.CrazyGames?.SDK?.init && !initialized) {
+      try {
+        await window.CrazyGames.SDK.init();
+        initialized = true;
+      } catch { /* ignore */ }
+      return;
+    }
     const plugins = getCapacitorPlugins();
     if (!plugins?.AdMob || initialized) return;
     try {
@@ -76,6 +89,19 @@
   }
 
   async function showRewardedAd(onReward) {
+    if (isCrazyGames() && window.CrazyGames?.SDK?.ad?.requestAd) {
+      return new Promise((resolve) => {
+        window.CrazyGames.SDK.ad.requestAd("rewarded", {
+          adFinished: () => {
+            lastAdWatchedFull = true;
+            if (window.PopAds) window.PopAds.lastAdWatchedFull = true;
+            if (typeof onReward === "function") onReward({ crazygames: true });
+            resolve(true);
+          },
+          adError: () => resolve(false),
+        });
+      });
+    }
     const plugins = getCapacitorPlugins();
     if (!plugins?.AdMob) {
       const check = canWatchWebDemoAd();
@@ -98,6 +124,18 @@
   }
 
   async function showInterstitialAd() {
+    if (isCrazyGames() && window.CrazyGames?.SDK?.ad?.requestAd) {
+      return new Promise((resolve) => {
+        window.CrazyGames.SDK.ad.requestAd("midgame", {
+          adFinished: () => {
+            lastAdWatchedFull = true;
+            if (window.PopAds) window.PopAds.lastAdWatchedFull = true;
+            resolve(true);
+          },
+          adError: () => resolve(false),
+        });
+      });
+    }
     const plugins = getCapacitorPlugins();
     if (!plugins?.AdMob) {
       lastAdWatchedFull = false;
@@ -130,8 +168,18 @@
     }
   }
 
+  function gameplayStart() {
+    try { window.CrazyGames?.SDK?.game?.gameplayStart?.(); } catch { /* ignore */ }
+  }
+  function gameplayStop() {
+    try { window.CrazyGames?.SDK?.game?.gameplayStop?.(); } catch { /* ignore */ }
+  }
+  function happytime() {
+    try { window.CrazyGames?.SDK?.game?.happytime?.(); } catch { /* ignore */ }
+  }
+
   if (typeof window !== "undefined") {
-    window.PopAds = { initAds, showBanner, showRewardedAd, showInterstitialAd, vibrate, TEST_IDS, lastAdWatchedFull };
+    window.PopAds = { initAds, showBanner, showRewardedAd, showInterstitialAd, vibrate, isCrazyGames, gameplayStart, gameplayStop, happytime, TEST_IDS, lastAdWatchedFull };
   } else {
     module.exports = { TEST_IDS };
   }
