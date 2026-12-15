@@ -1945,16 +1945,24 @@
     showPreLevelModal(state.level);
   });
   $("megaPopBtn").addEventListener("click", () => openModal("megaPopModal"));
-  $("megaPopPlayBtn").addEventListener("click", () => {
+  $("megaPopPlayBtn").addEventListener("click", async () => {
     closeModal("megaPopModal");
-    if (state.energy <= 0) { openModal("energyModal"); return; }
-    showPreLevelModal(state.level);
+    if (state.energy <= 0) { openModal("offerwallModal"); return; }
+    const cfg = getLevelConfig(state.level);
+    const watched = await window.PopAds?.showInterstitialAd();
+    state.lastAdFullWatched = Boolean(watched);
+    cfg.nextReward = computeDynamicNextReward(cfg);
+    state.levelConfig = cfg;
+    state.energy--;
+    saveState();
+    renderHomeUI();
+    launchCurrentLevel();
   });
   $("openScoreboardBtn").addEventListener("click", () => {
     closeModal("megaPopModal");
     sbActiveTab = "weekly";
-    renderScoreboardModal();
     openModal("scoreboardModal");
+    renderScoreboardModal();
   });
   $("sbWeeklyTab").addEventListener("click", () => { sbActiveTab = "weekly"; renderScoreboardModal(); });
   $("sbMonthlyTab").addEventListener("click", () => { sbActiveTab = "monthly"; renderScoreboardModal(); });
