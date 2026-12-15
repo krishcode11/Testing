@@ -34,6 +34,9 @@
     armedWeapon: null, // null | 'hammer' | 'bomb' | 'rocket'
     firstCashoutDone: false,
     tutorialDone: false,
+    lastAdFullWatched: false,
+    lastGameplayPerf: 1.0,
+    rewardNonce: 0,
     userEmail: null,
     inviteCode: "POP-7X92K",
     referCount: 0,
@@ -465,6 +468,9 @@
         weapons: saved.weapons && typeof saved.weapons === "object" ? saved.weapons : { hammer: 0, bomb: 0, rocket: 0 },
         firstCashoutDone: Boolean(saved.firstCashoutDone),
         tutorialDone: Boolean(saved.tutorialDone),
+        lastAdFullWatched: Boolean(saved.lastAdFullWatched),
+        lastGameplayPerf: typeof saved.lastGameplayPerf === "number" ? saved.lastGameplayPerf : 1.0,
+        rewardNonce: typeof saved.rewardNonce === "number" ? saved.rewardNonce : 0,
         userEmail: saved.userEmail || null,
         soundOn: typeof saved.soundOn === "boolean" ? saved.soundOn : true,
         musicOn: typeof saved.musicOn === "boolean" ? saved.musicOn : true,
@@ -483,6 +489,7 @@
         dailySpinClaimed: state.dailySpinClaimed, lastActiveDate: state.lastActiveDate || getTodayDateKey(),
         level: state.level, comboMeter: state.comboMeter,
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
+        lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
         userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, inbox: state.inbox,
       }));
     } catch { /* ignore */ }
@@ -928,10 +935,29 @@
     }
   }
 
+  // Profit-safe dynamic reward algorithm (1,000 P = $0.01 USDT):
+  // - Full ad watched: higher tier (105..240 P) keeping >=60% margin vs ad eCPM
+  // - Skipped / no ad: safe retention floor (40..95 P) so payouts never exceed revenue
+  // - Always scales with gameplay performance & changes every round via rewardNonce
+  function computeDynamicNextReward(cfg) {
+    const zone = cfg.zone || 1;
+    const perf = Math.max(0.75, Math.min(1.35, state.lastGameplayPerf || 1.0));
+    const rng = seededRand((cfg.level * 131) + (state.rewardNonce * 977) + (state.gamesToday * 37));
+    if (state.lastAdFullWatched) {
+      const base = 115 + Math.min(45, zone * 7);
+      const jitter = Math.floor(rng() * 23) - 8; // -8..+14
+      return Math.max(105, Math.min(240, Math.round(base * perf + jitter)));
+    }
+    const base = 48 + Math.min(24, zone * 4);
+    const jitter = Math.floor(rng() * 14) - 5; // -5..+8
+    return Math.max(40, Math.min(95, Math.round(base * Math.min(1.25, perf) + jitter)));
+  }
+
   function showPreLevelModal(lvl) {
     closeModal("resultModal");
     closeModal("pauseModal");
     const cfg = getLevelConfig(lvl);
+    cfg.nextReward = computeDynamicNextReward(cfg);
     state.levelConfig = cfg;
     $("preNextReward").textContent = cfg.nextReward;
     $("preLevelTitle").textContent = cfg.zoneName ? `LVL ${cfg.level} • ${cfg.zoneName}` : `LEVEL ${cfg.level}`;
@@ -989,6 +1015,8 @@
       state.gamesToday++;
       state.sparks += 2;
       state.level++;
+      state.lastGameplayPerf = Math.min(1.35, 1.0 + state.moves * 0.06 + (state.score / Math.max(1, cfg.targetScore)) * 0.15);
+      state.rewardNonce++;
 
       // Weapon Unlock & Milestone Gifts!
       let weaponMsg = "";
@@ -1000,7 +1028,12 @@
       saveState();
       renderHomeUI();
       playWinSound();
-      if (cfg.level >= 3 && cfg.level % 2 === 0) window.PopAds?.showInterstitialAd();
+      if (cfg.level >= 3 && cfg.level % 2 === 0) {
+        window.PopAds?.showInterstitialAd().then((watched) => {
+          state.lastAdFullWatched = Boolean(watched);
+          saveState();
+        });
+      }
 
       $("resultEmoji").textContent = "🎉";
       $("resultTitle").textContent = `LEVEL ${cfg.level} COMPLETE!`;
@@ -1009,25 +1042,37 @@
       $("resultPrimaryBtn").textContent = "Next Level";
       $("resultPrimaryBtn").onclick = async () => {
         if (state.energy <= 0) { showHomeScreen(); return; }
-        await window.PopAds?.showInterstitialAd();
+        const watched = await window.PopAds?.showInterstitialAd();
+        if (watched) state.lastAdFullWatched = true;
+        state.rewardNonce++;
+        saveState();
         showPreLevelModal(state.level);
       };
       openModal("resultModal");
     } else if (state.moves <= 0) {
-      const consolation = 20;
-      state.popCoins += consolation;
+      // No win/loss punishment: always reward proportional to gameplay progress!
+      const progressRatio = cfg.mode === "stars"
+        ? Math.min(1, state.score / Math.max(1, cfg.targetScore))
+        : Math.min(1, state.targetProgress / Math.max(1, cfg.targetCount));
+      const earned = Math.max(25, Math.round(cfg.nextReward * (0.35 + progressRatio * 0.45)));
+      state.popCoins += earned;
       state.gamesToday++;
+      state.lastGameplayPerf = Math.max(0.75, Math.min(1.15, 0.75 + progressRatio * 0.4));
+      state.rewardNonce++;
       saveState();
       renderHomeUI();
       playTone(220, 0.2, "triangle", 0.12);
 
       $("resultEmoji").textContent = "🪙";
-      $("resultTitle").textContent = "Out of Moves!";
-      $("resultDesc").textContent = `Good try! You still earned +${consolation} PopCoins!`;
+      $("resultTitle").textContent = "Nice Run!";
+      $("resultDesc").textContent = `You earned +${earned} PopCoins from your gameplay!`;
       $("resultExtraMovesBtn").classList.remove("hidden");
-      $("resultPrimaryBtn").textContent = "Retry Level";
+      $("resultPrimaryBtn").textContent = "Next Round";
       $("resultPrimaryBtn").onclick = async () => {
-        await window.PopAds?.showInterstitialAd();
+        const watched = await window.PopAds?.showInterstitialAd();
+        state.lastAdFullWatched = Boolean(watched);
+        state.rewardNonce++;
+        saveState();
         showPreLevelModal(cfg.level);
       };
       openModal("resultModal");
@@ -1050,7 +1095,11 @@
   });
   $("preLevelPlayBtn").addEventListener("click", async () => {
     if (state.energy <= 0) { closeModal("preLevelModal"); openModal("offerwallModal"); return; }
-    await window.PopAds?.showInterstitialAd();
+    const watched = await window.PopAds?.showInterstitialAd();
+    state.lastAdFullWatched = Boolean(watched);
+    if (state.levelConfig) {
+      state.levelConfig.nextReward = computeDynamicNextReward(state.levelConfig);
+    }
     state.energy--; saveState(); renderHomeUI(); launchCurrentLevel();
   });
   $("preLevelCloseBtn").addEventListener("click", () => closeModal("preLevelModal"));
@@ -1118,6 +1167,8 @@
   function grantAdReward(coins = 52) {
     window.PopAds?.showRewardedAd(() => {
       state.popCoins += coins; state.energy = Math.min(MAX_ENERGY, state.energy + 1);
+      state.lastAdFullWatched = true;
+      state.rewardNonce++;
       saveState(); renderHomeUI(); playWinSound();
     });
   }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=306" />
+  <link rel="stylesheet" href="style.css?v=307" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -185,24 +185,19 @@
 
   <!-- ================= MODALS ================= -->
 
-  <!-- Pre-Level Target Modal -->
+  <!-- Pre-Level Target Modal (3D Wrap: prelevel_wrap.png from oka.png) -->
   <div class="modal-backdrop hidden" id="preLevelModal">
-    <div class="prelevel-wrap">
-      <div class="next-reward-pill">
-        <span>Next Reward</span>
-        <div class="nr-val"><span class="coin-badge sm">P</span> <strong id="preNextReward">118</strong></div>
+    <div class="prelevel-wrap prelevel-3d-shell">
+      <img class="prelevel-3d-bg" src="assets/icons_clean/prelevel_wrap.png" alt="Level Target" />
+      <div class="prelevel-reward-val"><strong id="preNextReward">118</strong></div>
+      <div class="prelevel-ribbon-text" id="preLevelTitle">LEVEL 1</div>
+      <button class="prelevel-close-hit" id="preLevelCloseBtn" aria-label="Close"></button>
+      <div class="prelevel-target-desc" id="preTargetDesc">Get 1 star(s)</div>
+      <div class="prelevel-target-badge">
+        <span id="preTargetIcon">⭐</span>
+        <small id="preTargetCount">1</small>
       </div>
-      <div class="game-popup-card">
-        <div class="ribbon-header" id="preLevelTitle">LEVEL 1</div>
-        <button class="popup-close-x" id="preLevelCloseBtn">✕</button>
-        <div class="target-heading">TARGET</div>
-        <div class="target-desc-box" id="preTargetDesc">Get 1 star(s)</div>
-        <div class="target-icon-badge">
-          <span id="preTargetIcon">⭐</span>
-          <small id="preTargetCount">1</small>
-        </div>
-        <button class="popup-play-circle" id="preLevelPlayBtn" aria-label="Start Level">▶</button>
-      </div>
+      <button class="prelevel-play-hit" id="preLevelPlayBtn" aria-label="Start Level"></button>
     </div>
   </div>
 
@@ -473,8 +468,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=306"></script>
-  <script src="admob-bridge.js?v=306"></script>
-  <script src="game.js?v=306"></script>
+  <script src="supabase-client.js?v=307"></script>
+  <script src="admob-bridge.js?v=307"></script>
+  <script src="game.js?v=307"></script>
 </body>
 </html>
