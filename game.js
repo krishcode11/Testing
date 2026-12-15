@@ -753,8 +753,15 @@
     btn.addEventListener("click", () => closeModal(btn.dataset.close));
   });
 
+  function getConsistentMultiplier() {
+    if (!state.userEmail) return 1;
+    if (state.gamesToday >= 10 || (state.streakDays >= 2 && state.gamesToday >= 5)) return 3;
+    if (state.gamesToday >= 5) return 2;
+    return 1;
+  }
+
   function renderHomeUI() {
-    const mult = getSparkMultiplier(state.sparks);
+    const consMult = getConsistentMultiplier();
     $("homeBalance").textContent = state.popCoins.toLocaleString();
     const msLeft = Math.max(0, getNextSunday7PM() - new Date());
     const vDays = Math.floor(msLeft / 86400000);
@@ -762,11 +769,12 @@
     $("vaultAmountText").textContent = `${state.vaultCoins} P • ${vDays}d ${vHrs}h`;
     $("dailyBonusProgress").textContent = state.gamesToday >= 3 && !state.dailySpinClaimed ? "SPIN READY!" : `${Math.min(3, state.gamesToday)}/3`;
     $("sparksCount").textContent = state.sparks;
-    const has2x = (state.mult2xLeft || 0) > 0;
-    $("mult2xProgress").textContent = has2x ? `🔥 2X (${state.mult2xLeft} LEFT)` : `${Math.min(5, state.gamesToday)}/5 GAMES`;
-    $("multiplier2xBtn").classList.toggle("active-2x", has2x);
     $("energyText").textContent = `${state.energy}/${MAX_ENERGY}`;
-    if ($("seg1x")) $("seg1x").textContent = `${mult}X`;
+    if ($("homeMultiplierBadge")) {
+      $("homeMultiplierBadge").textContent = `${consMult}X`;
+      $("homeMultiplierBadge").classList.toggle("mult-2x", consMult === 2);
+      $("homeMultiplierBadge").classList.toggle("mult-3x", consMult === 3);
+    }
     renderInboxBadge();
   }
 
@@ -1595,6 +1603,18 @@
     const zone = cfg.zone || 1;
     const perf = Math.max(0.75, Math.min(1.35, state.lastGameplayPerf || 1.0));
     const rng = seededRand((cfg.level * 131) + (state.rewardNonce * 977) + (state.gamesToday * 37));
+    const consMult = getConsistentMultiplier();
+    if (consMult === 3) {
+      // At 3X multiplier, keep base smaller (e.g. ~40) so 40 * 3 = 120 PopCoins
+      const base3 = 36 + Math.min(14, zone * 2);
+      const jitter3 = Math.floor(rng() * 7) - 2;
+      return Math.max(35, Math.min(55, Math.round(base3 * Math.min(1.15, perf) + jitter3)));
+    }
+    if (consMult === 2) {
+      const base2 = 44 + Math.min(18, zone * 3);
+      const jitter2 = Math.floor(rng() * 9) - 3;
+      return Math.max(40, Math.min(70, Math.round(base2 * Math.min(1.18, perf) + jitter2)));
+    }
     if (state.lastAdFullWatched) {
       const base = 115 + Math.min(45, zone * 7);
       const jitter = Math.floor(rng() * 23) - 8; // -8..+14
@@ -1745,8 +1765,8 @@
       const leftoverBonus = state.moves * 15; // Leftover Moves Fireworks Bonus!
       const timeBonus = cfg.timerMode === "bonus" && state.timeLeft > 0 ? 1.25 : 1;
       const superMult = cfg.isSuperReward ? 1.4 : 1;
-      const mult2x = (state.mult2xLeft || 0) > 0 ? 2 : 1;
-      const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks) * timeBonus * superMult * mult2x);
+      const consMult = getConsistentMultiplier();
+      const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks) * timeBonus * superMult * consMult);
       const vaultCut = Math.max(5, Math.round(reward * 0.1));
       ensureScoreboardPeriod();
       state.weeklyPopScore = (state.weeklyPopScore || 0) + state.score;
@@ -2164,17 +2184,6 @@
   });
 
   $("openOfferwallBtn").addEventListener("click", () => openModal("offerwallModal"));
-  $("multiplier2xBtn").addEventListener("click", () => {
-    $("modalMult2xProgress").textContent = state.mult2xLeft > 0
-      ? `ACTIVE (${state.mult2xLeft} levels left) • 5/5`
-      : `${Math.min(5, state.gamesToday)}/5`;
-    openModal("mult2xModal");
-  });
-  $("mult2xPlayBtn").addEventListener("click", () => {
-    closeModal("mult2xModal");
-    if (state.energy <= 0) { openModal("energyModal"); return; }
-    showPreLevelModal(state.level);
-  });
   $("megaPopBtn").addEventListener("click", () => openModal("megaPopModal"));
   $("megaPopPlayBtn").addEventListener("click", () => {
     closeModal("megaPopModal");

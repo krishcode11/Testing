@@ -4923,6 +4923,50 @@ html, body {
   margin: 0 0 12px;
 }
 
+/* 3D Multiplier Badge inside play.png purple slot */
+.play-mult-3d {
+  position: absolute;
+  top: 43.3%;
+  left: 51.0%;
+  width: 13.7%;
+  height: 5.3%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  text-shadow:
+    -1.5px -1.5px 0 #4c1d95,
+     1.5px -1.5px 0 #4c1d95,
+    -1.5px  1.5px 0 #4c1d95,
+     1.5px  1.5px 0 #4c1d95,
+     0 3px 4px rgba(0, 0, 0, 0.55);
+}
+
+.play-mult-3d.mult-2x {
+  color: #fde047;
+  text-shadow:
+    -1.5px -1.5px 0 #78350f,
+     1.5px -1.5px 0 #78350f,
+    -1.5px  1.5px 0 #78350f,
+     1.5px  1.5px 0 #78350f,
+     0 0 10px rgba(250, 204, 21, 0.85);
+}
+
+.play-mult-3d.mult-3x {
+  color: #fef08a;
+  text-shadow:
+    -1.5px -1.5px 0 #7f1d1d,
+     1.5px -1.5px 0 #7f1d1d,
+    -1.5px  1.5px 0 #7f1d1d,
+     1.5px  1.5px 0 #7f1d1d,
+     0 0 12px rgba(249, 115, 22, 0.95);
+}
+
 .pv-daily-timer {
   position: absolute;
   top: 52.6%;
