@@ -1263,6 +1263,11 @@
     $("toggleSoundBtn").classList.toggle("on", Boolean(state.soundOn));
   }
 
+  function getEarnedStarsForLevel(score, cfg) {
+    const pct = (score / Math.max(1, cfg?.targetScore || 1)) * 100;
+    return pct >= 100 ? 3 : pct >= 66 ? 2 : pct >= 33 ? 1 : 0;
+  }
+
   function renderGameHUD() {
     const cfg = state.levelConfig;
     $("gameLevelTitle").textContent = `LVL ${cfg.level}`;
@@ -1272,8 +1277,8 @@
     $("gameShuffleBtn").disabled = state.shuffles <= 0;
     $("gameTargetIcon").textContent = cfg.icon;
     if (cfg.mode === "stars") {
-      const earnedStars = state.score >= cfg.targetScore ? cfg.targetCount : 0;
-      $("gameTargetText").textContent = `${earnedStars}/${cfg.targetCount}`;
+      const earnedStars = getEarnedStarsForLevel(state.score, cfg);
+      $("gameTargetText").textContent = `${Math.min(cfg.targetCount, earnedStars)}/${cfg.targetCount}`;
     } else {
       $("gameTargetText").textContent = `${Math.min(cfg.targetCount, state.targetProgress)}/${cfg.targetCount}`;
     }
@@ -1894,13 +1899,46 @@
 
   function checkLevelEnd() {
     const cfg = state.levelConfig;
-    const won = cfg.mode === "stars" ? state.score >= cfg.targetScore : state.targetProgress >= cfg.targetCount;
+    const earnedBefore = getEarnedStarsForLevel(state.score, cfg);
+    const won = cfg.mode === "stars" ? earnedBefore >= cfg.targetCount : state.targetProgress >= cfg.targetCount;
 
     if (won) {
       stopLevelTimer();
       $("gameScreen").classList.remove("near-miss-pulse");
       $("nearMissBanner").classList.add("hidden");
-      const leftoverBonus = state.moves * 15; // Leftover Moves Fireworks Bonus!
+
+      // Convert remaining moves into Bomb/Rocket fireworks & bonus score!
+      const leftoverMoves = Math.max(0, state.moves);
+      let fireworksDelay = 0;
+      if (leftoverMoves > 0 && activeScene) {
+        activeScene.busy = true;
+        const candidates = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = state.grid[r]?.[c];
+            if (isPlayableCoin(cell) && !cell.power && !cell.ice) candidates.push([r, c]);
+          }
+        }
+        const convertCount = Math.min(leftoverMoves, 5, candidates.length);
+        for (let i = 0; i < convertCount; i++) {
+          const idx = Math.floor(Math.random() * candidates.length);
+          const [rr, cc] = candidates.splice(idx, 1)[0];
+          state.grid[rr][cc].power = i % 2 === 0 ? "bomb" : "rocket";
+        }
+        const bonusScore = leftoverMoves * 45;
+        state.score += bonusScore;
+        state.moves = 0;
+        activeScene.drawGrid(false);
+        renderGameHUD();
+        playPopSound(6);
+        const fx = activeScene.add.text(activeScene.scale.width / 2, activeScene.scale.height * 0.45, `🚀 BONUS FIREWORKS! +${bonusScore}`, {
+          fontSize: "20px", fontStyle: "bold", color: "#fde047", stroke: "#7c2d12", strokeThickness: 5,
+        }).setOrigin(0.5).setDepth(35);
+        activeScene.tweens.add({ targets: fx, y: fx.y - 38, alpha: 0, duration: 750, onComplete: () => fx.destroy() });
+        fireworksDelay = 650;
+      }
+
+      const leftoverBonus = leftoverMoves * 15; // Leftover Moves Fireworks Bonus!
       const timeBonus = cfg.timerMode === "bonus" && state.timeLeft > 0 ? 1.25 : 1;
       const superMult = cfg.isSuperReward ? 1.4 : 1;
       const consMult = getConsistentMultiplier();
@@ -1923,7 +1961,7 @@
         state.sparks += 2;
       }
       state.level++; // Advance to NEXT level!
-      state.lastGameplayPerf = Math.min(1.35, 1.0 + state.moves * 0.06 + (state.score / Math.max(1, cfg.targetScore)) * 0.15);
+      state.lastGameplayPerf = Math.min(1.35, 1.0 + leftoverMoves * 0.06 + (state.score / Math.max(1, cfg.targetScore)) * 0.15);
       state.rewardNonce++;
 
       // Weapon Unlock & Milestone Gifts!
@@ -1954,43 +1992,47 @@
         }
       });
 
-      const starPct = Math.round((state.score / Math.max(1, cfg.targetScore)) * 100);
-      const earnedStars = starPct >= 100 ? 3 : starPct >= 66 ? 2 : 1;
-      $("resultWinCard").classList.remove("hidden");
-      $("resultLossCard").classList.add("hidden");
-      ["winStar1", "winStar2", "winStar3"].forEach((id, idx) => {
-        $(id).src = idx < earnedStars ? "assets/icons_clean/hud_star_3d.png" : "assets/icons_clean/hud_star_grey_3d.png";
-      });
-      $("winCoinsText").textContent = `+${reward} PopCoins${weaponMsg}`;
-      $("winScoreText").textContent = `Score: ${state.score.toLocaleString()}`;
-      const dblBtn = $("winDoubleAdBtn");
-      if (dblBtn) {
-        dblBtn.disabled = false;
-        dblBtn.textContent = "🎬 2X COINS (WATCH AD)";
-        dblBtn.onclick = () => {
-          window.PopAds?.showRewardedAd(() => {
-            dblBtn.disabled = true;
-            dblBtn.textContent = "✅ 2X BONUS CLAIMED!";
-            state.popCoins += reward;
-            recordPointsEvent(`2X Win Bonus (Lvl ${cfg.level})`, reward);
-            $("winCoinsText").textContent = `+${reward * 2} PopCoins${weaponMsg}`;
-            saveState();
-            renderHomeUI();
-            playWinSound();
-            window.PopBackend?.syncProgress({ popcoinsDelta: reward });
-          });
+      const earnedStars = getEarnedStarsForLevel(state.score, cfg);
+      const showWinPopup = () => {
+        if (activeScene) activeScene.busy = false;
+        $("resultWinCard").classList.remove("hidden");
+        $("resultLossCard").classList.add("hidden");
+        ["winStar1", "winStar2", "winStar3"].forEach((id, idx) => {
+          $(id).src = idx < earnedStars ? "assets/icons_clean/hud_star_3d.png" : "assets/icons_clean/hud_star_grey_3d.png";
+        });
+        $("winCoinsText").textContent = `+${reward} PopCoins${weaponMsg}`;
+        $("winScoreText").textContent = `Score: ${state.score.toLocaleString()}`;
+        const dblBtn = $("winDoubleAdBtn");
+        if (dblBtn) {
+          dblBtn.disabled = false;
+          dblBtn.textContent = "🎬 2X COINS (WATCH AD)";
+          dblBtn.onclick = () => {
+            window.PopAds?.showRewardedAd(() => {
+              dblBtn.disabled = true;
+              dblBtn.textContent = "✅ 2X BONUS CLAIMED!";
+              state.popCoins += reward;
+              recordPointsEvent(`2X Win Bonus (Lvl ${cfg.level})`, reward);
+              $("winCoinsText").textContent = `+${reward * 2} PopCoins${weaponMsg}`;
+              saveState();
+              renderHomeUI();
+              playWinSound();
+              window.PopBackend?.syncProgress({ popcoinsDelta: reward });
+            });
+          };
+        }
+        $("winNextBtn").onclick = async () => {
+          if (state.energy <= 0) { showHomeScreen(); return; }
+          const watched = await window.PopAds?.showInterstitialAd();
+          if (watched) state.lastAdFullWatched = true;
+          state.rewardNonce++;
+          saveState();
+          showPreLevelModal(state.level);
         };
-      }
-      $("winNextBtn").onclick = async () => {
-        if (state.energy <= 0) { showHomeScreen(); return; }
-        const watched = await window.PopAds?.showInterstitialAd();
-        if (watched) state.lastAdFullWatched = true;
-        state.rewardNonce++;
-        saveState();
-        showPreLevelModal(state.level);
+        $("winMenuBtn").onclick = showHomeScreen;
+        openModal("resultModal");
       };
-      $("winMenuBtn").onclick = showHomeScreen;
-      openModal("resultModal");
+      if (fireworksDelay > 0) setTimeout(showWinPopup, fireworksDelay);
+      else showWinPopup();
     } else if (state.moves === 1 && !state.nearMissShown) {
       state.nearMissShown = true;
       $("gameScreen").classList.add("near-miss-pulse");
@@ -2002,7 +2044,7 @@
       $("nearMissBanner").classList.add("hidden");
       // Strict LOSS: keep SAME level (do NOT increment state.level)
       const curProg = cfg.mode === "stars"
-        ? Math.min(cfg.targetCount, state.score >= cfg.targetScore ? cfg.targetCount : 0)
+        ? Math.min(cfg.targetCount, getEarnedStarsForLevel(state.score, cfg))
         : Math.min(cfg.targetCount, state.targetProgress);
       const progressRatio = cfg.mode === "stars"
         ? Math.min(1, state.score / Math.max(1, cfg.targetScore))
