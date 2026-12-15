@@ -18,7 +18,7 @@
     popCoins: 0,
     vaultCoins: 0,
     energy: MAX_ENERGY,
-    sparks: 4,
+    sparks: 0,
     streakDays: 0,
     gamesToday: 0,
     dailySpinClaimed: false,
@@ -583,7 +583,7 @@
 
   function resetStateToFreshAccount(email) {
     Object.assign(state, {
-      popCoins: 0, vaultCoins: 0, energy: MAX_ENERGY, sparks: 4, streakDays: 0,
+      popCoins: 0, vaultCoins: 0, energy: MAX_ENERGY, sparks: 0, streakDays: 0,
       gamesToday: 0, dailySpinClaimed: false, mult2xLeft: 0, mult2xGrantedToday: false,
       lastActiveDate: getTodayDateKey(), level: 1, comboMeter: 0,
       weapons: { hammer: 0, bomb: 0, rocket: 0 }, firstCashoutDone: false,
@@ -602,7 +602,7 @@
         popCoins: typeof snap.popCoins === "number" ? snap.popCoins : 0,
         vaultCoins: typeof snap.vaultCoins === "number" ? snap.vaultCoins : 0,
         energy: typeof snap.energy === "number" ? snap.energy : MAX_ENERGY,
-        sparks: typeof snap.sparks === "number" ? snap.sparks : 4,
+        sparks: typeof snap.sparks === "number" ? snap.sparks : 0,
         streakDays: typeof snap.streakDays === "number" ? snap.streakDays : 0,
         gamesToday: typeof snap.gamesToday === "number" ? snap.gamesToday : 0,
         dailySpinClaimed: Boolean(snap.dailySpinClaimed),
@@ -622,6 +622,9 @@
         pointsLog: Array.isArray(snap.pointsLog) ? snap.pointsLog : [],
       });
       applyDailyResetIfNeeded(state.lastActiveDate);
+      if (state.gamesToday === 0 && state.popCoins === 0 && state.sparks === 4 && !state.userEmail) {
+        state.sparks = 0;
+      }
     } else {
       resetStateToFreshAccount(newEmail);
     }
@@ -652,7 +655,7 @@
         popCoins: typeof src.popCoins === "number" ? src.popCoins : 0,
         vaultCoins: typeof src.vaultCoins === "number" ? src.vaultCoins : 0,
         energy: typeof src.energy === "number" ? src.energy : MAX_ENERGY,
-        sparks: typeof src.sparks === "number" ? src.sparks : 4,
+        sparks: typeof src.sparks === "number" ? src.sparks : 0,
         streakDays: typeof src.streakDays === "number" ? src.streakDays : 0,
         gamesToday: typeof src.gamesToday === "number" ? src.gamesToday : 0,
         dailySpinClaimed: Boolean(src.dailySpinClaimed),
@@ -680,6 +683,9 @@
         inbox: Array.isArray(src.inbox) && src.inbox.length ? src.inbox : state.inbox,
       });
       applyDailyResetIfNeeded(state.lastActiveDate);
+      if (state.gamesToday === 0 && state.popCoins === 0 && state.sparks === 4 && !state.userEmail) {
+        state.sparks = 0;
+      }
     } catch { /* ignore */ }
   }
 
@@ -2005,7 +2011,7 @@
     state.popCoins = Math.max(state.popCoins || 0, Number(prof.popcoins || 0));
     state.vaultCoins = Math.max(state.vaultCoins || 0, Number(prof.vault_coins || 0));
     state.energy = prof.energy ?? state.energy;
-    state.sparks = Math.max(state.sparks || 4, Number(prof.sparks || 4));
+    state.sparks = Math.max(state.sparks || 0, Number(prof.sparks || 0));
     state.streakDays = Math.max(state.streakDays || 0, Number(prof.streak_days || 0));
     state.level = Math.max(state.level || 1, Number(prof.current_level || 1));
     state.inviteCode = prof.invite_code || state.inviteCode;
