@@ -942,9 +942,7 @@
     if ($("pvSparkLevelPill")) $("pvSparkLevelPill").textContent = `+${bonusPct}% PopCoins`;
     const missed = Number(state.missedDays || 0);
     if ($("pvMissDayPill")) {
-      $("pvMissDayPill").textContent = missed > 0
-        ? `🔥 MISSED ${missed}d (-${missed * 15})`
-        : "🔥 0 MISSED • -15/DAY";
+      $("pvMissDayPill").textContent = `🔥 ${missed} MISSED`;
     }
 
     const quests = [
