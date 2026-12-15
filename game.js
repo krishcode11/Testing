@@ -522,7 +522,7 @@
     const todayMs = Date.parse(today);
     const daysDiff = Math.round((todayMs - prevMs) / 86400000);
 
-    if (daysDiff === 1 && state.gamesToday > 0) {
+    if (state.userEmail && daysDiff === 1 && state.gamesToday > 0) {
       state.streakDays++;
     } else if (daysDiff > 1) {
       state.streakDays = 0;
@@ -1718,13 +1718,15 @@
       state.popCoins += reward;
       state.vaultCoins += vaultCut;
       recordPointsEvent(`Level ${cfg.level} Reward`, reward);
-      state.gamesToday++;
-      if (state.mult2xLeft > 0) state.mult2xLeft--;
-      if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
-        state.mult2xLeft = 3;
-        state.mult2xGrantedToday = true;
+      if (state.userEmail) {
+        state.gamesToday++;
+        if (state.mult2xLeft > 0) state.mult2xLeft--;
+        if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
+          state.mult2xLeft = 3;
+          state.mult2xGrantedToday = true;
+        }
+        state.sparks += 2;
       }
-      state.sparks += 2;
       state.level++; // Advance to NEXT level!
       state.lastGameplayPerf = Math.min(1.35, 1.0 + state.moves * 0.06 + (state.score / Math.max(1, cfg.targetScore)) * 0.15);
       state.rewardNonce++;
@@ -1813,10 +1815,12 @@
       ensureScoreboardPeriod();
       state.weeklyPopScore = (state.weeklyPopScore || 0) + state.score;
       state.monthlyPopScore = (state.monthlyPopScore || 0) + state.score;
-      state.gamesToday++;
-      if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
-        state.mult2xLeft = 3;
-        state.mult2xGrantedToday = true;
+      if (state.userEmail) {
+        state.gamesToday++;
+        if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
+          state.mult2xLeft = 3;
+          state.mult2xGrantedToday = true;
+        }
       }
       state.lastGameplayPerf = Math.max(0.75, Math.min(1.15, 0.75 + progressRatio * 0.4));
       state.rewardNonce++;
@@ -2029,7 +2033,19 @@
   });
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
   $("pvInfoBtn")?.addEventListener("click", () => openModal("infoModal"));
-  $("openQuestsBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
+  $("openQuestsBtn").addEventListener("click", () => {
+    if (!state.userEmail) {
+      openModal("guestQuestModal");
+      return;
+    }
+    renderQuestsModal();
+    openModal("questsModal");
+  });
+  $("guestQuestSignInBtn")?.addEventListener("click", () => {
+    closeModal("guestQuestModal");
+    renderAccountModal();
+    openModal("accountModal");
+  });
   $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
   $("claimVaultBtn").addEventListener("click", async () => {
     if (state.vaultCoins <= 0) return;

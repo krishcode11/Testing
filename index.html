@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=354" />
+  <link rel="stylesheet" href="style.css?v=355" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -335,6 +335,20 @@
       <ul class="pv-quest-list" id="questList"></ul>
 
       <button type="button" class="pv-close-hit" data-close="questsModal" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <!-- Guest Quest Account Required Popup -->
+  <div class="modal-backdrop hidden" id="guestQuestModal">
+    <div class="modal-card center">
+      <div class="modal-header">
+        <h2>Quest Rewards 🔒</h2>
+        <button class="close-btn" data-close="guestQuestModal">✕</button>
+      </div>
+      <div class="modal-emoji">🔥</div>
+      <p><strong>Need an account for Quest Rewards!</strong></p>
+      <p>Sign in with Google or Email to update your Daily Streak, charge Turbo Sparks, and earn Quest bonus PopCoins.</p>
+      <button class="btn-gold" id="guestQuestSignInBtn">Sign In / Create Account</button>
     </div>
   </div>
 
@@ -846,8 +860,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=354"></script>
-  <script src="admob-bridge.js?v=354"></script>
-  <script src="game.js?v=354"></script>
+  <script src="supabase-client.js?v=355"></script>
+  <script src="admob-bridge.js?v=355"></script>
+  <script src="game.js?v=355"></script>
 </body>
 </html>
