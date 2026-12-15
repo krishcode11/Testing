@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=329" />
+  <link rel="stylesheet" href="style.css?v=330" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -638,6 +638,82 @@
     </div>
   </div>
 
+  <!-- 3D Help Center Screen (Operon Core) -->
+  <div class="modal-backdrop hidden" id="helpCenterModal">
+    <div class="profile-3d-shell">
+      <div class="account-top-bar">
+        <button class="profile-back-btn account-back-btn" data-close="helpCenterModal" aria-label="Back">‹</button>
+        <h2 class="account-top-title">Help Center</h2>
+      </div>
+      <div class="profile-cards-scroll">
+        <div class="profile-3d-card hc-hero-card">
+          <div class="hc-badge">💬</div>
+          <h3 class="hc-title">Operon Core Support</h3>
+          <p class="hc-sub">Need help with PopCoins, levels, or crypto payouts? Reach our team anytime:</p>
+          <div class="hc-email-pill">support@operoncore.space</div>
+          <div class="hc-btn-row">
+            <a class="hc-action-btn primary" href="mailto:support@operoncore.space?subject=PopCoins%20Support">✉️ Email Support</a>
+            <button type="button" class="hc-action-btn" id="copySupportEmailBtn">📋 Copy Email</button>
+          </div>
+        </div>
+
+        <div class="profile-3d-card hc-faq-card">
+          <h4 class="hc-faq-head">Frequently Asked Questions</h4>
+          <div class="hc-faq-item">
+            <strong>How do Cash Outs work?</strong>
+            <p>Earn 5,000 PopCoins ($0.05) for your first Cash Out (10,000 P afterwards). Weekly Batch Payouts are verified and sent every Sunday via USDT (BEP-20), Bitcoin Lightning, or FaucetPay.</p>
+          </div>
+          <div class="p-divider"></div>
+          <div class="hc-faq-item">
+            <strong>Why didn't my Google Sign-In complete?</strong>
+            <p>Use the official PopCoins Android app or disable ad-blockers on accounts.google.com, or sign in via Email Magic Link in Account settings.</p>
+          </div>
+          <div class="p-divider"></div>
+          <div class="hc-faq-item">
+            <strong>How do Referrals &amp; Weapons work?</strong>
+            <p>Invite friends to earn 7% of their ad-reward PopCoins for 11 months. Unlock Hammer (Lvl 3), Bomb (Lvl 6), and Rocket (Lvl 10), plus earn extra weapons every 3 big combos.</p>
+          </div>
+        </div>
+      </div>
+      <div class="acc-ver-footer">Operon Core • operoncore.space</div>
+    </div>
+  </div>
+
+  <!-- 3D Terms of Service & Privacy Policy Screen (Operon Core) -->
+  <div class="modal-backdrop hidden" id="termsModal">
+    <div class="profile-3d-shell">
+      <div class="account-top-bar">
+        <button class="profile-back-btn account-back-btn" data-close="termsModal" aria-label="Back">‹</button>
+        <h2 class="account-top-title">Terms &amp; Privacy</h2>
+      </div>
+      <div class="profile-cards-scroll">
+        <div class="profile-3d-card hc-faq-card">
+          <h4 class="hc-faq-head">PopCoins Terms of Service — Operon Core</h4>
+          <div class="hc-faq-item">
+            <strong>1. Eligibility &amp; Single Account</strong>
+            <p>PopCoins is operated by <strong>Operon Core</strong> (operoncore.space). Players are limited to one account per person and device. Emulators, VPNs, bots, or automated scripts are strictly prohibited.</p>
+          </div>
+          <div class="p-divider"></div>
+          <div class="hc-faq-item">
+            <strong>2. PopCoins &amp; Weekly Payouts</strong>
+            <p>PopCoins are in-game reward points (1,000 P = $0.01 USD equivalent) earned via gameplay, quests, and verified ad interactions. Cash Out requests are audited and settled in weekly Sunday batches; fraudulent accounts forfeit balances.</p>
+          </div>
+          <div class="p-divider"></div>
+          <div class="hc-faq-item">
+            <strong>3. Ads &amp; Third-Party Offers</strong>
+            <p>Rewarded and interstitial ads are served via Google AdMob and partner networks. Full ad completion may increase in-game PopCoins reward tiers.</p>
+          </div>
+          <div class="p-divider"></div>
+          <div class="hc-faq-item">
+            <strong>4. Privacy &amp; Data Deletion</strong>
+            <p>We store only your authentication email, game progress, and submitted payout addresses. You can permanently delete your account and all data anytime via Account → Permanently Delete Account, or contact <strong>support@operoncore.space</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="acc-ver-footer">© Operon Core • operoncore.space</div>
+    </div>
+  </div>
+
   <!-- Daily Spin Wheel Modal -->
   <div class="modal-backdrop hidden" id="spinModal">
     <div class="modal-card center">
@@ -705,8 +781,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=329"></script>
-  <script src="admob-bridge.js?v=329"></script>
-  <script src="game.js?v=329"></script>
+  <script src="supabase-client.js?v=330"></script>
+  <script src="admob-bridge.js?v=330"></script>
+  <script src="game.js?v=330"></script>
 </body>
 </html>

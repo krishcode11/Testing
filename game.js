@@ -1709,8 +1709,13 @@
     $("myInviteCode").textContent = state.inviteCode; $("referCount").textContent = state.referCount;
     $("referEarned").textContent = `${state.referEarned} PopCoins`; openModal("referModal");
   });
-  $("profileHelpRow").addEventListener("click", () => { closeModal("profileModal"); openModal("infoModal"); });
-  $("profileTermsRow").addEventListener("click", () => { closeModal("profileModal"); openModal("infoModal"); });
+  $("profileHelpRow").addEventListener("click", () => openModal("helpCenterModal"));
+  $("profileTermsRow").addEventListener("click", () => openModal("termsModal"));
+  $("copySupportEmailBtn").addEventListener("click", () => {
+    navigator.clipboard?.writeText("support@operoncore.space");
+    $("copySupportEmailBtn").textContent = "✅ Copied!";
+    setTimeout(() => ($("copySupportEmailBtn").textContent = "📋 Copy Email"), 1500);
+  });
   $("profileEditNameBtn").addEventListener("click", () => {
     const cur = $("profileDisplayName").textContent;
     const next = prompt("Enter display name:", cur);
