@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=352" />
+  <link rel="stylesheet" href="style.css?v=354" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -312,21 +312,29 @@
     </div>
   </div>
 
-  <!-- Quests & Turbo Sparks Modal -->
+  <!-- 3D PoP Vault & Quests Screen -->
   <div class="modal-backdrop hidden" id="questsModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>Quests &amp; Turbo Sparks 🔥</h2>
-        <button class="close-btn" data-close="questsModal">✕</button>
-      </div>
-      <div class="sparks-banner">
-        <div><strong><span id="modalSparksCount">0</span> Turbo Sparks</strong></div>
-        <div class="sparks-tiers">
-          <span>80: +15%</span> • <span>200: +30%</span> • <span>350: +60%</span> • <span>550: +110%</span>
+    <div class="pv-3d-shell">
+      <img src="assets/icons_clean/popvault_wrap.png?v=354" alt="PoP Vault & Quests" class="pv-3d-bg" />
+      <button type="button" class="pv-info-hit" id="pvInfoBtn" aria-label="Vault Info"></button>
+
+      <div class="pv-vault-box">
+        <div class="pv-vault-amt-row">
+          <span class="coin-badge">P</span>
+          <span class="pv-vault-num" id="pvVaultCoins">0</span>
         </div>
-        <small>Miss a day: -15 Sparks</small>
+        <div class="pv-vault-timer" id="pvVaultTimer">🔒 COLLECT IN 6d 23h</div>
       </div>
-      <ul class="quest-list" id="questList"></ul>
+
+      <div class="pv-spark-count-pill">🔥 <span id="modalSparksCount">0</span></div>
+      <div class="pv-spark-track">
+        <div class="pv-spark-fill" id="pvSparkFillBar"></div>
+      </div>
+
+      <div class="pv-daily-timer" id="pvDailyTimer">🕒 00H 00M 00S</div>
+      <ul class="pv-quest-list" id="questList"></ul>
+
+      <button type="button" class="pv-close-hit" data-close="questsModal" aria-label="Close"></button>
     </div>
   </div>
 
@@ -838,8 +846,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=352"></script>
-  <script src="admob-bridge.js?v=352"></script>
-  <script src="game.js?v=352"></script>
+  <script src="supabase-client.js?v=354"></script>
+  <script src="admob-bridge.js?v=354"></script>
+  <script src="game.js?v=354"></script>
 </body>
 </html>

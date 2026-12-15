@@ -1417,7 +1417,6 @@ html, body {
 
 /* ================= FULL-SCREEN FEATURE VIEWS (Replaces Mini Popups) ================= */
 #walletModal,
-#questsModal,
 #vaultModal,
 #referModal,
 #inboxModal,
@@ -4716,6 +4715,252 @@ html, body {
 .win-double-ad-btn:disabled {
   opacity: 0.72;
   cursor: default;
+}
+
+/* 3D PoP Vault & Quests Overlay (popvault_wrap.png: 756x1344) */
+.pv-3d-shell {
+  position: relative;
+  width: min(390px, 95vw, calc(94dvh * 756 / 1344));
+  aspect-ratio: 756 / 1344;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.pv-3d-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  border-radius: 18px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+}
+
+.pv-info-hit {
+  position: absolute;
+  top: 1.5%;
+  right: 3%;
+  width: 11%;
+  height: 6.5%;
+  z-index: 10;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.pv-vault-box {
+  position: absolute;
+  top: 16%;
+  left: 6.5%;
+  width: 37%;
+  height: 11%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.pv-vault-amt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pv-vault-num {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.pv-vault-timer {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.pv-spark-count-pill {
+  position: absolute;
+  top: 37.8%;
+  left: 8%;
+  z-index: 4;
+  background: linear-gradient(180deg, #f97316, #ea580c);
+  border: 1.5px solid #fde047;
+  color: #ffffff;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.pv-spark-track {
+  position: absolute;
+  top: 39.2%;
+  left: 20%;
+  width: 68%;
+  height: 1.5%;
+  z-index: 2;
+  background: rgba(120, 53, 15, 0.38);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pv-spark-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 55%, #facc15 100%);
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.85);
+  transition: width 0.35s ease;
+}
+
+.pv-daily-timer {
+  position: absolute;
+  top: 52.6%;
+  right: 8%;
+  z-index: 4;
+  font-size: 10px;
+  font-weight: 900;
+  color: #78350f;
+  background: rgba(254, 243, 199, 0.92);
+  border: 1px solid #f59e0b;
+  padding: 2px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.pv-quest-list {
+  position: absolute;
+  top: 56.5%;
+  left: 7.5%;
+  width: 85%;
+  height: 33%;
+  z-index: 5;
+  list-style: none;
+  margin: 0;
+  padding: 2px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  overflow-y: auto;
+}
+
+.pv-quest-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid #fde68a;
+  box-shadow: 0 2px 4px rgba(180, 83, 9, 0.08);
+}
+
+.pv-q-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #c2410c;
+  flex-shrink: 0;
+}
+
+.pv-q-mid {
+  flex: 1;
+  min-width: 0;
+}
+
+.pv-q-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pv-q-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pv-q-track {
+  flex: 1;
+  height: 8px;
+  background: #f1e6d2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pv-q-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 55%, #facc15 100%);
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.65);
+  transition: width 0.35s ease;
+}
+
+.pv-q-frac {
+  font-size: 10px;
+  font-weight: 800;
+  color: #78350f;
+  flex-shrink: 0;
+}
+
+.pv-q-btn {
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 1px solid #f59e0b;
+  background: linear-gradient(180deg, #fbbf24, #f97316);
+  color: #ffffff;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 900;
+  text-shadow: 0 1px 1px rgba(124, 45, 18, 0.7);
+  box-shadow: 0 2px 0 #c2410c;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pv-q-btn.done {
+  background: linear-gradient(180deg, #34d399, #059669);
+  border-color: #6ee7b7;
+  box-shadow: 0 2px 0 #065f46;
+}
+
+.pv-close-hit {
+  position: absolute;
+  top: 92.5%;
+  left: 34%;
+  width: 32%;
+  height: 6%;
+  z-index: 10;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
 }
 .hud-3d-weapon:disabled {
   opacity: 1 !important;

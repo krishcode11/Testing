@@ -777,10 +777,10 @@
         return `
           <li class="${cls}" data-msg-id="${m.id}">
             <div class="inbox-row-top">
-              <strong>${m.title}</strong>
-              ${m.read ? `<small>${m.date || ""}</small>` : `<span class="inbox-unread-tag">NEW</span>`}
+              <strong>${escapeHtml(m.title)}</strong>
+              ${m.read ? `<small>${escapeHtml(m.date || "")}</small>` : `<span class="inbox-unread-tag">NEW</span>`}
             </div>
-            <div class="inbox-body-preview">${m.body}</div>
+            <div class="inbox-body-preview">${escapeHtml(m.body)}</div>
           </li>`;
       })
       .join("");
@@ -914,18 +914,82 @@
   }
 
   function renderQuestsModal() {
-    $("modalSparksCount").textContent = state.sparks;
+    if ($("pvVaultCoins")) $("pvVaultCoins").textContent = state.vaultCoins.toLocaleString();
+    const msSun = Math.max(0, getNextSunday7PM() - new Date());
+    const vDays = Math.floor(msSun / 86400000);
+    const vHrs = Math.floor((msSun % 86400000) / 3600000);
+    if ($("pvVaultTimer")) $("pvVaultTimer").textContent = `🔒 COLLECT IN ${vDays}d ${vHrs}h`;
+
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+    const msDay = Math.max(0, midnight - now);
+    const dh = String(Math.floor(msDay / 3600000)).padStart(2, "0");
+    const dm = String(Math.floor((msDay % 3600000) / 60000)).padStart(2, "0");
+    const ds = String(Math.floor((msDay % 60000) / 1000)).padStart(2, "0");
+    if ($("pvDailyTimer")) $("pvDailyTimer").textContent = `🕒 ${dh}H ${dm}M ${ds}S`;
+
+    const sparks = Number(state.sparks || 0);
+    $("modalSparksCount").textContent = sparks;
+    const sparkPct = Math.min(100, Math.round((sparks / 550) * 100));
+    if ($("pvSparkFillBar")) $("pvSparkFillBar").style.width = `${sparkPct}%`;
+
     const quests = [
-      { title: "Play 1 Game", cur: Math.min(1, state.gamesToday), max: 1, reward: "+2 🔥" },
-      { title: "Play 3 Games", cur: Math.min(3, state.gamesToday), max: 3, reward: "+5 🔥 + Spin" },
-      { title: "Play 7 Games", cur: Math.min(7, state.gamesToday), max: 7, reward: "+24 🔥" },
+      { ico: "🔥", title: "Start your streak!", cur: Math.min(1, state.gamesToday), max: 1, action: "play" },
+      { ico: "🔥1", title: "Play 1 Game", cur: Math.min(1, state.gamesToday), max: 1, action: "play" },
+      { ico: "🔥5", title: "Play 3 Games", cur: Math.min(3, state.gamesToday), max: 3, action: "play" },
+      { ico: "🎁", title: "Daily Bonus Spin", cur: Math.min(3, state.gamesToday), max: 3, action: state.gamesToday >= 3 && !state.dailySpinClaimed ? "spin" : "play" },
+      { ico: "🔥24", title: "Play 7 Games", cur: Math.min(7, state.gamesToday), max: 7, action: "play" },
     ];
     $("questList").innerHTML = quests
-      .map((q) => `<li><span><strong>${q.title}</strong> (${q.cur}/${q.max})</span><span>${q.reward}</span></li>`)
+      .map((q) => {
+        const pct = Math.min(100, Math.round((q.cur / q.max) * 100));
+        const isDone = q.cur >= q.max && q.action !== "spin";
+        const btnLabel = q.action === "spin" ? "Spin" : isDone ? "Done" : "Play";
+        return `
+        <li class="pv-quest-row">
+          <div class="pv-q-ico">${q.ico}</div>
+          <div class="pv-q-mid">
+            <div class="pv-q-title">${q.title}</div>
+            <div class="pv-q-bar-wrap">
+              <div class="pv-q-track"><div class="pv-q-fill" style="width:${pct}%"></div></div>
+              <span class="pv-q-frac">(${q.cur}/${q.max})</span>
+            </div>
+          </div>
+          <button type="button" class="pv-q-btn ${isDone ? "done" : ""}" data-q-action="${q.action}">${btnLabel}</button>
+        </li>`;
+      })
       .join("");
+
+    $("questList").querySelectorAll("[data-q-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.qAction;
+        closeModal("questsModal");
+        if (act === "spin") {
+          $("dailyBonusBtn")?.click();
+        } else {
+          if (state.energy <= 0) { openModal("offerwallModal"); return; }
+          showPreLevelModal(state.level);
+        }
+      });
+    });
   }
 
-  function recordPointsEvent(title, delta) {
+  function addInboxMessage(id, title, body) {
+    if (!Array.isArray(state.inbox)) state.inbox = [];
+    if (id && state.inbox.some((m) => m.id === id)) return;
+    const nowLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    state.inbox.unshift({
+      id: id || `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      body,
+      read: false,
+      date: `Today ${nowLabel}`,
+    });
+    if (state.inbox.length > 40) state.inbox.length = 40;
+    renderInboxBadge();
+  }
+
+  function recordPointsEvent(title, delta, inboxId = null) {
     if (!delta) return;
     state.pointsLog.unshift({
       title,
@@ -933,6 +997,12 @@
       at: new Date().toISOString(),
     });
     if (state.pointsLog.length > 100) state.pointsLog.length = 100;
+    const isEarn = delta > 0;
+    const msgTitle = isEarn ? `${title} (+${delta.toLocaleString()} P)` : `${title} (${delta.toLocaleString()} P)`;
+    const msgBody = isEarn
+      ? `+${delta.toLocaleString()} PopCoins added to your balance.`
+      : `${Math.abs(delta).toLocaleString()} PopCoins used from your balance.`;
+    addInboxMessage(inboxId, msgTitle, msgBody);
   }
 
   let phFilterMode = "all"; // 'all' | 'earn' | 'spend'
@@ -1958,6 +2028,7 @@
     } catch { /* ignore clipboard permission */ }
   });
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
+  $("pvInfoBtn")?.addEventListener("click", () => openModal("infoModal"));
   $("openQuestsBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
   $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
   $("claimVaultBtn").addEventListener("click", async () => {
@@ -2389,5 +2460,28 @@
     renderHomeUI();
     renderAccountModal();
     renderProfileModal();
+
+    // Sync any completed Offerwall rewards ("Reward Received!") into Points History & Inbox
+    window.PopBackend?.fetchOfferwallTransactions().then((txs) => {
+      if (!Array.isArray(txs) || !txs.length) return;
+      let added = false;
+      txs.forEach((tx) => {
+        const msgId = `ow-${tx.tx_id}`;
+        if (!state.inbox.some((m) => m.id === msgId) && Number(tx.amount || 0) > 0) {
+          state.pointsLog.unshift({
+            title: `Reward Received (${tx.provider || "Offerwall"})`,
+            delta: Number(tx.amount),
+            at: tx.created_at || new Date().toISOString(),
+          });
+          addInboxMessage(
+            msgId,
+            "Reward Received!",
+            `+${Number(tx.amount).toLocaleString()} PopCoins credited from ${tx.provider || "Offerwall"}${tx.offer_name ? ` (${tx.offer_name})` : ""}!`
+          );
+          added = true;
+        }
+      });
+      if (added) saveState();
+    });
   });
 })();

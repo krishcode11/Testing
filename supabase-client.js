@@ -250,6 +250,24 @@
     return `${vis}***@${domain}`;
   }
 
+  async function fetchOfferwallTransactions() {
+    if (!client) return [];
+    try {
+      const { data: authData } = await client.auth.getUser();
+      const user = authData?.user;
+      if (!user) return [];
+      const { data } = await client
+        .from("offerwall_transactions")
+        .select("tx_id, provider, offer_name, amount, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      return data || [];
+    } catch {
+      return [];
+    }
+  }
+
   async function fetchLeaderboard() {
     if (!client) return [];
     try {
@@ -296,6 +314,7 @@
       redeemPromoCode,
       applyReferralCode,
       fetchCashouts,
+      fetchOfferwallTransactions,
       fetchLeaderboard,
       requestCashout,
       signOut,

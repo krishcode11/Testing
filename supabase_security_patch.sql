@@ -324,3 +324,20 @@ begin
   return jsonb_build_object('allowed', true);
 end;
 $$;
+
+-- 11. Offerwall Transactions table (for BitLabs / ayeT-Studios S2S postback credits)
+create table if not exists public.offerwall_transactions (
+  tx_id text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  provider text not null,
+  offer_name text,
+  amount integer not null,
+  payout_usd numeric(10, 4),
+  created_at timestamptz not null default now()
+);
+alter table public.offerwall_transactions enable row level security;
+
+drop policy if exists "Users read own offerwall transactions" on public.offerwall_transactions;
+create policy "Users read own offerwall transactions"
+  on public.offerwall_transactions for select
+  using (auth.uid() = user_id);
