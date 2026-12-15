@@ -23,6 +23,7 @@
     missedDays: 0,
     gamesToday: 0,
     dailySpinClaimed: false,
+    claimedQuestsToday: [],
     mult2xLeft: 0,
     mult2xGrantedToday: false,
     lastActiveDate: null,
@@ -535,6 +536,7 @@
     state.energy = MAX_ENERGY;
     state.gamesToday = 0;
     state.dailySpinClaimed = false;
+    state.claimedQuestsToday = [];
     state.mult2xGrantedToday = false;
     state.lastActiveDate = today;
   }
@@ -595,7 +597,7 @@
   function resetStateToFreshAccount(email) {
     Object.assign(state, {
       popCoins: 0, vaultCoins: 0, energy: MAX_ENERGY, sparks: 0, streakDays: 0, missedDays: 0,
-      gamesToday: 0, dailySpinClaimed: false, mult2xLeft: 0, mult2xGrantedToday: false,
+      gamesToday: 0, dailySpinClaimed: false, claimedQuestsToday: [], mult2xLeft: 0, mult2xGrantedToday: false,
       lastActiveDate: getTodayDateKey(), level: 1, comboMeter: 0,
       weapons: { hammer: 0, bomb: 0, rocket: 0 }, firstCashoutDone: false,
       userEmail: email || null, displayName: "", userHandle: "", bioNote: "",
@@ -620,6 +622,7 @@
         missedDays: typeof snap.missedDays === "number" ? snap.missedDays : 0,
         gamesToday: typeof snap.gamesToday === "number" ? snap.gamesToday : 0,
         dailySpinClaimed: Boolean(snap.dailySpinClaimed),
+        claimedQuestsToday: Array.isArray(snap.claimedQuestsToday) ? snap.claimedQuestsToday : [],
         mult2xLeft: typeof snap.mult2xLeft === "number" ? snap.mult2xLeft : 0,
         mult2xGrantedToday: Boolean(snap.mult2xGrantedToday),
         lastActiveDate: snap.lastActiveDate || getTodayDateKey(),
@@ -681,6 +684,7 @@
         missedDays: typeof src.missedDays === "number" ? src.missedDays : 0,
         gamesToday: typeof src.gamesToday === "number" ? src.gamesToday : 0,
         dailySpinClaimed: Boolean(src.dailySpinClaimed),
+        claimedQuestsToday: Array.isArray(src.claimedQuestsToday) ? src.claimedQuestsToday : [],
         mult2xLeft: typeof src.mult2xLeft === "number" ? src.mult2xLeft : 0,
         mult2xGrantedToday: Boolean(src.mult2xGrantedToday),
         lastActiveDate: src.lastActiveDate || null,
@@ -724,7 +728,7 @@
       const payload = JSON.stringify({
         popCoins: state.popCoins, vaultCoins: state.vaultCoins, energy: state.energy,
         sparks: state.sparks, streakDays: state.streakDays, missedDays: state.missedDays, gamesToday: state.gamesToday,
-        dailySpinClaimed: state.dailySpinClaimed, mult2xLeft: state.mult2xLeft, mult2xGrantedToday: state.mult2xGrantedToday,
+        dailySpinClaimed: state.dailySpinClaimed, claimedQuestsToday: state.claimedQuestsToday, mult2xLeft: state.mult2xLeft, mult2xGrantedToday: state.mult2xGrantedToday,
         lastActiveDate: state.lastActiveDate || getTodayDateKey(),
         level: state.level, comboMeter: state.comboMeter,
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
@@ -945,18 +949,21 @@
       $("pvMissDayPill").textContent = `🔥 ${missed} MISSED`;
     }
 
+    const claimedList = Array.isArray(state.claimedQuestsToday) ? state.claimedQuestsToday : [];
     const quests = [
-      { ico: "🔥", title: "Start your streak!", cur: Math.min(1, state.gamesToday), max: 1, action: "play" },
-      { ico: "🔥1", title: "Play 1 Game", cur: Math.min(1, state.gamesToday), max: 1, action: "play" },
-      { ico: "🔥5", title: "Play 3 Games", cur: Math.min(3, state.gamesToday), max: 3, action: "play" },
-      { ico: "🎁", title: "Daily Bonus Spin", cur: Math.min(3, state.gamesToday), max: 3, action: state.gamesToday >= 3 && !state.dailySpinClaimed ? "spin" : "play" },
-      { ico: "🔥24", title: "Play 7 Games", cur: Math.min(7, state.gamesToday), max: 7, action: "play" },
+      { id: "q_streak", ico: "🔥", title: "Start your streak! (+12 P)", cur: Math.min(1, state.gamesToday), max: 1, vaultBonus: 12, sparkBonus: 1, action: "play" },
+      { id: "q_1", ico: "🔥1", title: "Play 1 Game (+15 P)", cur: Math.min(1, state.gamesToday), max: 1, vaultBonus: 15, sparkBonus: 1, action: "play" },
+      { id: "q_3", ico: "🔥5", title: "Play 3 Games (+25 P)", cur: Math.min(3, state.gamesToday), max: 3, vaultBonus: 25, sparkBonus: 5, action: "play" },
+      { id: "q_spin", ico: "🎁", title: "Daily Bonus Spin", cur: Math.min(3, state.gamesToday), max: 3, vaultBonus: 0, sparkBonus: 0, action: state.gamesToday >= 3 && !state.dailySpinClaimed ? "spin" : (state.dailySpinClaimed ? "claimed" : "play") },
+      { id: "q_7", ico: "🔥24", title: "Play 7 Games (+45 P)", cur: Math.min(7, state.gamesToday), max: 7, vaultBonus: 45, sparkBonus: 24, action: "play" },
     ];
     $("questList").innerHTML = quests
       .map((q) => {
         const pct = Math.min(100, Math.round((q.cur / q.max) * 100));
-        const isDone = q.cur >= q.max && q.action !== "spin";
-        const btnLabel = q.action === "spin" ? "Spin" : isDone ? "Done" : "Play";
+        const alreadyClaimed = claimedList.includes(q.id) || q.action === "claimed";
+        const canClaim = q.vaultBonus > 0 && q.cur >= q.max && !alreadyClaimed;
+        const btnAction = canClaim ? "claim" : (alreadyClaimed ? "done" : q.action);
+        const btnLabel = canClaim ? `Claim +${q.vaultBonus}P` : alreadyClaimed ? "Claimed" : q.action === "spin" ? "Spin" : "Play";
         return `
         <li class="pv-quest-row">
           <div class="pv-q-ico">${q.ico}</div>
@@ -967,7 +974,7 @@
               <span class="pv-q-frac">(${q.cur}/${q.max})</span>
             </div>
           </div>
-          <button type="button" class="pv-q-btn ${isDone ? "done" : ""}" data-q-action="${q.action}">${btnLabel}</button>
+          <button type="button" class="pv-q-btn ${alreadyClaimed || canClaim ? "done" : ""}" data-q-id="${q.id}" data-q-action="${btnAction}" ${alreadyClaimed ? "disabled" : ""}>${btnLabel}</button>
         </li>`;
       })
       .join("");
@@ -975,6 +982,23 @@
     $("questList").querySelectorAll("[data-q-action]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const act = btn.dataset.qAction;
+        const qid = btn.dataset.qId;
+        if (act === "claim") {
+          const q = quests.find((x) => x.id === qid);
+          if (!q || (state.claimedQuestsToday || []).includes(qid)) return;
+          if (!Array.isArray(state.claimedQuestsToday)) state.claimedQuestsToday = [];
+          state.claimedQuestsToday.push(qid);
+          state.vaultCoins = (state.vaultCoins || 0) + q.vaultBonus;
+          state.sparks = (state.sparks || 0) + q.sparkBonus;
+          recordPointsEvent(`Quest Vault Bonus (${q.title.split(" (+")[0]})`, q.vaultBonus);
+          saveState();
+          renderHomeUI();
+          renderQuestsModal();
+          playWinSound();
+          window.PopBackend?.syncProgress({ vaultDelta: q.vaultBonus, sparksDelta: q.sparkBonus });
+          return;
+        }
+        if (act === "done") return;
         closeModal("questsModal");
         if (act === "spin") {
           $("dailyBonusBtn")?.click();
