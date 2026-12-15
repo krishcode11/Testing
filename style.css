@@ -4828,6 +4828,101 @@ html, body {
   transition: width 0.35s ease;
 }
 
+.pv-spark-level-pill {
+  position: absolute;
+  top: 44.5%;
+  left: 26.5%;
+  width: 26.5%;
+  height: 2.9%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+  border: 1px solid #c4b5fd;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.pv-miss-pill {
+  position: absolute;
+  top: 44.5%;
+  right: 7.5%;
+  width: 29.5%;
+  height: 2.9%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #fca5a5;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+}
+
+.vi-card {
+  max-width: 370px;
+}
+
+.vi-mascot {
+  width: 120px;
+  height: auto;
+  margin: 4px auto 8px;
+  border-radius: 16px;
+  display: block;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+}
+
+.vi-desc {
+  font-size: 12.5px;
+  color: #334155;
+  margin: 0 0 10px;
+}
+
+.vi-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.vi-tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+  border: 1.5px solid #fde68a;
+  background: #fffbeb;
+}
+
+.vi-tier.t3 {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.vi-tier.t4 {
+  border-color: #d8b4fe;
+  background: #faf5ff;
+  color: #581c87;
+}
+
+.vi-note {
+  font-size: 11.5px;
+  color: #64748b;
+  margin: 0 0 12px;
+}
+
 .pv-daily-timer {
   position: absolute;
   top: 52.6%;

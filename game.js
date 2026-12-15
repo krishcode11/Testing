@@ -20,6 +20,7 @@
     energy: MAX_ENERGY,
     sparks: 0,
     streakDays: 0,
+    missedDays: 0,
     gamesToday: 0,
     dailySpinClaimed: false,
     mult2xLeft: 0,
@@ -524,9 +525,12 @@
 
     if (state.userEmail && daysDiff === 1 && state.gamesToday > 0) {
       state.streakDays++;
-    } else if (daysDiff > 1) {
+      state.missedDays = 0;
+    } else if (state.userEmail && daysDiff > 1) {
+      const missed = Math.max(1, daysDiff - 1);
       state.streakDays = 0;
-      state.sparks = Math.max(0, state.sparks - 15);
+      state.missedDays = missed;
+      state.sparks = Math.max(0, state.sparks - missed * 15);
     }
     state.energy = MAX_ENERGY;
     state.gamesToday = 0;
@@ -590,7 +594,7 @@
 
   function resetStateToFreshAccount(email) {
     Object.assign(state, {
-      popCoins: 0, vaultCoins: 0, energy: MAX_ENERGY, sparks: 0, streakDays: 0,
+      popCoins: 0, vaultCoins: 0, energy: MAX_ENERGY, sparks: 0, streakDays: 0, missedDays: 0,
       gamesToday: 0, dailySpinClaimed: false, mult2xLeft: 0, mult2xGrantedToday: false,
       lastActiveDate: getTodayDateKey(), level: 1, comboMeter: 0,
       weapons: { hammer: 0, bomb: 0, rocket: 0 }, firstCashoutDone: false,
@@ -613,6 +617,7 @@
         energy: typeof snap.energy === "number" ? snap.energy : MAX_ENERGY,
         sparks: typeof snap.sparks === "number" ? snap.sparks : 0,
         streakDays: typeof snap.streakDays === "number" ? snap.streakDays : 0,
+        missedDays: typeof snap.missedDays === "number" ? snap.missedDays : 0,
         gamesToday: typeof snap.gamesToday === "number" ? snap.gamesToday : 0,
         dailySpinClaimed: Boolean(snap.dailySpinClaimed),
         mult2xLeft: typeof snap.mult2xLeft === "number" ? snap.mult2xLeft : 0,
@@ -673,6 +678,7 @@
         energy: typeof src.energy === "number" ? src.energy : MAX_ENERGY,
         sparks: typeof src.sparks === "number" ? src.sparks : 0,
         streakDays: typeof src.streakDays === "number" ? src.streakDays : 0,
+        missedDays: typeof src.missedDays === "number" ? src.missedDays : 0,
         gamesToday: typeof src.gamesToday === "number" ? src.gamesToday : 0,
         dailySpinClaimed: Boolean(src.dailySpinClaimed),
         mult2xLeft: typeof src.mult2xLeft === "number" ? src.mult2xLeft : 0,
@@ -717,7 +723,7 @@
       if (!state.inviteCode) state.inviteCode = generateInviteCode(state.userEmail);
       const payload = JSON.stringify({
         popCoins: state.popCoins, vaultCoins: state.vaultCoins, energy: state.energy,
-        sparks: state.sparks, streakDays: state.streakDays, gamesToday: state.gamesToday,
+        sparks: state.sparks, streakDays: state.streakDays, missedDays: state.missedDays, gamesToday: state.gamesToday,
         dailySpinClaimed: state.dailySpinClaimed, mult2xLeft: state.mult2xLeft, mult2xGrantedToday: state.mult2xGrantedToday,
         lastActiveDate: state.lastActiveDate || getTodayDateKey(),
         level: state.level, comboMeter: state.comboMeter,
@@ -932,6 +938,14 @@
     $("modalSparksCount").textContent = sparks;
     const sparkPct = Math.min(100, Math.round((sparks / 550) * 100));
     if ($("pvSparkFillBar")) $("pvSparkFillBar").style.width = `${sparkPct}%`;
+    const bonusPct = Math.round((getSparkMultiplier(sparks) - 1) * 100);
+    if ($("pvSparkLevelPill")) $("pvSparkLevelPill").textContent = `+${bonusPct}% PopCoins`;
+    const missed = Number(state.missedDays || 0);
+    if ($("pvMissDayPill")) {
+      $("pvMissDayPill").textContent = missed > 0
+        ? `🔥 MISSED ${missed}d (-${missed * 15})`
+        : "🔥 0 MISSED • -15/DAY";
+    }
 
     const quests = [
       { ico: "🔥", title: "Start your streak!", cur: Math.min(1, state.gamesToday), max: 1, action: "play" },
@@ -1720,6 +1734,7 @@
       recordPointsEvent(`Level ${cfg.level} Reward`, reward);
       if (state.userEmail) {
         state.gamesToday++;
+        state.missedDays = 0;
         if (state.mult2xLeft > 0) state.mult2xLeft--;
         if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
           state.mult2xLeft = 3;
@@ -1817,6 +1832,7 @@
       state.monthlyPopScore = (state.monthlyPopScore || 0) + state.score;
       if (state.userEmail) {
         state.gamesToday++;
+        state.missedDays = 0;
         if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
           state.mult2xLeft = 3;
           state.mult2xGrantedToday = true;
@@ -2032,7 +2048,7 @@
     } catch { /* ignore clipboard permission */ }
   });
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
-  $("pvInfoBtn")?.addEventListener("click", () => openModal("infoModal"));
+  $("pvInfoBtn")?.addEventListener("click", () => openModal("vaultInfoModal"));
   $("openQuestsBtn").addEventListener("click", () => {
     if (!state.userEmail) {
       openModal("guestQuestModal");

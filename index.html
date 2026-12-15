@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=355" />
+  <link rel="stylesheet" href="style.css?v=356" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -330,6 +330,8 @@
       <div class="pv-spark-track">
         <div class="pv-spark-fill" id="pvSparkFillBar"></div>
       </div>
+      <div class="pv-spark-level-pill" id="pvSparkLevelPill">+0% PopCoins</div>
+      <div class="pv-miss-pill" id="pvMissDayPill">🔥 0 MISSED • -15/DAY</div>
 
       <div class="pv-daily-timer" id="pvDailyTimer">🕒 00H 00M 00S</div>
       <ul class="pv-quest-list" id="questList"></ul>
@@ -349,6 +351,38 @@
       <p><strong>Need an account for Quest Rewards!</strong></p>
       <p>Sign in with Google or Email to update your Daily Streak, charge Turbo Sparks, and earn Quest bonus PopCoins.</p>
       <button class="btn-gold" id="guestQuestSignInBtn">Sign In / Create Account</button>
+    </div>
+  </div>
+
+  <!-- PoP Vault & Turbo Sparks Info Modal -->
+  <div class="modal-backdrop hidden" id="vaultInfoModal">
+    <div class="modal-card center vi-card">
+      <div class="modal-header">
+        <h2>PoP Vault &amp; Turbo Sparks 🔥</h2>
+        <button class="close-btn" data-close="vaultInfoModal">✕</button>
+      </div>
+      <img src="assets/icons_clean/popvault_mascot.png?v=356" alt="PoP Vault Mascot" class="vi-mascot" />
+      <p class="vi-desc"><strong>PoP Vault:</strong> 10% of every level win goes into your PoP Vault automatically and unlocks every <strong>Sunday 7:00 PM</strong>!</p>
+      <div class="vi-tiers">
+        <div class="vi-tier t1">
+          <span>🔥 <strong>80 Sparks</strong></span>
+          <strong>+15% PopCoins</strong>
+        </div>
+        <div class="vi-tier t2">
+          <span>🔥 <strong>200 Sparks</strong></span>
+          <strong>+30% PopCoins</strong>
+        </div>
+        <div class="vi-tier t3">
+          <span>🔥 <strong>350 Sparks</strong></span>
+          <strong>+60% PopCoins</strong>
+        </div>
+        <div class="vi-tier t4">
+          <span>🔥 <strong>550 Sparks</strong></span>
+          <strong>+110% PopCoins</strong>
+        </div>
+      </div>
+      <p class="vi-note">⚡ Bonus applies automatically to every level win! Missing a day deducts <strong>-15 Sparks</strong> per missed day.</p>
+      <button class="btn-gold" data-close="vaultInfoModal">Got It!</button>
     </div>
   </div>
 
@@ -860,8 +894,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=355"></script>
-  <script src="admob-bridge.js?v=355"></script>
-  <script src="game.js?v=355"></script>
+  <script src="supabase-client.js?v=356"></script>
+  <script src="admob-bridge.js?v=356"></script>
+  <script src="game.js?v=356"></script>
 </body>
 </html>
