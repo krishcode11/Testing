@@ -4,12 +4,22 @@
   const STORAGE_KEY = "popcoins_app_state_v1";
 
   const TILE_TYPES = [
-    { symbol: "₿", color: 0xf59e0b, name: "Gold" },
-    { symbol: "Ξ", color: 0x06b6d4, name: "Cyan" },
-    { symbol: "₮", color: 0x22c55e, name: "Green" },
-    { symbol: "◎", color: 0x9333ea, name: "Purple" },
-    { symbol: "◈", color: 0xef4444, name: "Ruby" },
+    { symbol: "₿", color: 0xf59e0b, rim: 0xb45309, hi: 0xfef08a, name: "Gold" },
+    { symbol: "Ξ", color: 0x06b6d4, rim: 0x0e7490, hi: 0xa5f3fc, name: "Cyan" },
+    { symbol: "₮", color: 0x22c55e, rim: 0x15803d, hi: 0xbbf7d0, name: "Green" },
+    { symbol: "◎", color: 0x9333ea, rim: 0x6b21a8, hi: 0xe9d5ff, name: "Purple" },
+    { symbol: "◈", color: 0xef4444, rim: 0x991b1b, hi: 0xfecaca, name: "Ruby", isGem: true },
   ];
+
+  const ZONE_BOARD_THEMES = {
+    1: { frame: 0xf59e0b, rim: 0x0ea5e9, depth: 0xb45309, c1: 0xfffbeb, c2: 0xfde68a, inner: 0x78350f },
+    2: { frame: 0x7dd3fc, rim: 0x0284c7, depth: 0x0369a1, c1: 0xf0f9ff, c2: 0xbae6fd, inner: 0x0c4a6e },
+    3: { frame: 0xfbbf24, rim: 0x06b6d4, depth: 0x92400e, c1: 0xfef3c7, c2: 0xfcd34d, inner: 0x78350f },
+    4: { frame: 0xd97706, rim: 0x14b8a6, depth: 0x78350f, c1: 0xfef3c7, c2: 0xfdba74, inner: 0x7c2d12 },
+    5: { frame: 0xfbbf24, rim: 0xe2e8f0, depth: 0xb45309, c1: 0xffffff, c2: 0xfef08a, inner: 0x92400e },
+    6: { frame: 0x334155, rim: 0x22d3ee, depth: 0x0f172a, c1: 0x1e293b, c2: 0x0f172a, inner: 0xec4899 },
+    7: { frame: 0xfbbf24, rim: 0x9333ea, depth: 0x581c87, c1: 0x312e81, c2: 0xfde68a, inner: 0x4c1d95 },
+  };
 
   const WEAPON_UNLOCKS = { hammer: 3, bomb: 6, rocket: 10 };
 
@@ -1371,8 +1381,24 @@
 
       this.dragging = true;
       this.chain = [[r, c]];
+      this.setTilePressed(r, c, true);
       this.drawChainLine();
       playLinkStepSound(1);
+    }
+
+    setTilePressed(r, c, pressed) {
+      const cont = this.tileGrid?.[r]?.[c];
+      if (!cont) return;
+      const baseY = this.offsetY + (r + 0.5) * this.cellSize;
+      this.tweens.killTweensOf(cont);
+      this.tweens.add({
+        targets: cont,
+        scaleX: pressed ? 0.87 : 1,
+        scaleY: pressed ? 0.87 : 1,
+        y: pressed ? baseY + 3 : baseY,
+        duration: 65,
+        ease: "Quad.easeOut",
+      });
     }
 
     onPointerMove(ptr) {
@@ -1388,7 +1414,12 @@
 
       if (this.chain.length >= 2) {
         const prev = this.chain[this.chain.length - 2];
-        if (prev[0] === r && prev[1] === c) { this.chain.pop(); this.drawChainLine(); return; }
+        if (prev[0] === r && prev[1] === c) {
+          const popped = this.chain.pop();
+          this.setTilePressed(popped[0], popped[1], false);
+          this.drawChainLine();
+          return;
+        }
       }
 
       const firstCell = state.grid[this.chain[0][0]][this.chain[0][1]];
@@ -1397,6 +1428,7 @@
       if (this.chain.some(([cr, cc]) => cr === r && cc === c)) return;
 
       this.chain.push([r, c]);
+      this.setTilePressed(r, c, true);
       this.drawChainLine();
       playLinkStepSound(this.chain.length);
     }
@@ -1405,6 +1437,7 @@
       if (!this.dragging) return;
       this.dragging = false;
       this.lineGfx.clear();
+      this.chain.forEach(([r, c]) => this.setTilePressed(r, c, false));
 
       if (this.chain.length < 3) {
         playTone(170, 0.06, "sawtooth", 0.06);
@@ -1540,22 +1573,68 @@
     }
 
     drawGrid(animateDrop = false) {
-      this.boardBg.clear();
-      this.boardBg.fillStyle(0xfef3c7, 0.95);
-      this.boardBg.fillRoundedRect(this.offsetX - 8, this.offsetY - 8, this.boardPx + 16, this.boardPx + 16, 16);
-      this.boardBg.lineStyle(4, 0xf59e0b, 1);
-      this.boardBg.strokeRoundedRect(this.offsetX - 8, this.offsetY - 8, this.boardPx + 16, this.boardPx + 16, 16);
+      const cfg = state.levelConfig || getLevelConfig(state.level);
+      const zone = cfg.zone || 1;
+      const th = ZONE_BOARD_THEMES[zone] || ZONE_BOARD_THEMES[1];
 
+      this.boardBg.clear();
       this.tileContainers.forEach((c) => c && c.destroy());
       this.tileContainers = [];
+      this.tileGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+
+      // 3D Outer Beveled Frame around active cells (supports shaped boards cleanly!)
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = state.grid[r][c];
+          if (!cell || cell.blocked) continue;
+          const cx = this.offsetX + c * this.cellSize;
+          const cy = this.offsetY + r * this.cellSize;
+          // 3D drop shadow + outer rim behind active cell
+          this.boardBg.fillStyle(0x000000, 0.25);
+          this.boardBg.fillRoundedRect(cx - 6, cy - 2, this.cellSize + 12, this.cellSize + 14, 12);
+          this.boardBg.fillStyle(th.depth, 1);
+          this.boardBg.fillRoundedRect(cx - 6, cy - 5, this.cellSize + 12, this.cellSize + 12, 12);
+          this.boardBg.fillStyle(th.frame, 1);
+          this.boardBg.fillRoundedRect(cx - 5, cy - 6, this.cellSize + 10, this.cellSize + 10, 11);
+          this.boardBg.lineStyle(2, th.rim, 0.95);
+          this.boardBg.strokeRoundedRect(cx - 5, cy - 6, this.cellSize + 10, this.cellSize + 10, 11);
+        }
+      }
+
+      // Inner 3D Recessed Checkerboard Tiles
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = state.grid[r][c];
+          if (!cell || cell.blocked) continue;
+          const cx = this.offsetX + c * this.cellSize;
+          const cy = this.offsetY + r * this.cellSize;
+          const tileCol = (r + c) % 2 === 0 ? th.c1 : th.c2;
+          this.boardBg.fillStyle(tileCol, 0.98);
+          this.boardBg.fillRoundedRect(cx + 1, cy + 1, this.cellSize - 2, this.cellSize - 2, 6);
+          this.boardBg.lineStyle(1, th.inner, 0.22);
+          this.boardBg.strokeRoundedRect(cx + 1, cy + 1, this.cellSize - 2, this.cellSize - 2, 6);
+        }
+      }
+
+      // Zone 6: Cyber Neon Laser Crossbars | Zone 7: Celestial Portals
+      if (zone === 6) {
+        const midX = this.offsetX + this.boardPx / 2;
+        const midY = this.offsetY + this.boardPx / 2;
+        this.boardBg.lineStyle(4, 0xec4899, 0.75);
+        this.boardBg.lineBetween(midX, this.offsetY, midX, this.offsetY + this.boardPx);
+        this.boardBg.lineStyle(4, 0x22d3ee, 0.75);
+        this.boardBg.lineBetween(this.offsetX, midY, this.offsetX + this.boardPx, midY);
+      } else if (zone === 7) {
+        this.boardBg.lineStyle(3, 0x38bdf8, 0.8);
+        this.boardBg.strokeCircle(this.offsetX + this.cellSize * 0.5, this.offsetY + this.cellSize * 0.5, this.cellSize * 0.46);
+        this.boardBg.lineStyle(3, 0xc084fc, 0.8);
+        this.boardBg.strokeCircle(this.offsetX + (GRID_SIZE - 0.5) * this.cellSize, this.offsetY + (GRID_SIZE - 0.5) * this.cellSize, this.cellSize * 0.46);
+      }
 
       for (let r = 0; r < GRID_SIZE; r++) {
         for (let c = 0; c < GRID_SIZE; c++) {
           const cell = state.grid[r][c];
           if (!cell || cell.blocked) continue;
-
-          this.boardBg.fillStyle((r + c) % 2 === 0 ? 0xfde68a : 0xfcd34d, 0.9);
-          this.boardBg.fillRect(this.offsetX + c * this.cellSize, this.offsetY + r * this.cellSize, this.cellSize, this.cellSize);
 
           const x = this.offsetX + (c + 0.5) * this.cellSize;
           const y = this.offsetY + (r + 0.5) * this.cellSize;
@@ -1564,25 +1643,75 @@
           const gfx = this.add.graphics();
 
           if (cell.vault) {
-            gfx.fillStyle(cell.shield > 1 ? 0x475569 : 0x64748b, 1);
-            gfx.fillRoundedRect(-radius, -radius, radius * 2, radius * 2, 8);
+            gfx.fillStyle(0x000000, 0.35);
+            gfx.fillRoundedRect(-radius, -radius + 3, radius * 2, radius * 2, 9);
+            gfx.fillStyle(cell.shield > 1 ? 0x334155 : 0x475569, 1);
+            gfx.fillRoundedRect(-radius, -radius, radius * 2, radius * 2, 9);
+            gfx.lineStyle(2.5, 0xfbbf24, 0.9);
+            gfx.strokeRoundedRect(-radius, -radius, radius * 2, radius * 2, 9);
             container.add([gfx, this.add.text(0, 0, cell.shield > 1 ? "🛡️" : "🔒", { fontSize: `${Math.round(this.cellSize * 0.5)}px` }).setOrigin(0.5)]);
           } else if (cell.clam) {
-            gfx.fillStyle(0x0284c7, 0.85);
-            gfx.fillRoundedRect(-radius, -radius, radius * 2, radius * 2, 10);
+            gfx.fillStyle(0x000000, 0.3);
+            gfx.fillRoundedRect(-radius, -radius + 3, radius * 2, radius * 2, 11);
+            gfx.fillStyle(0x0284c7, 0.9);
+            gfx.fillRoundedRect(-radius, -radius, radius * 2, radius * 2, 11);
+            gfx.lineStyle(2, 0xbae6fd, 0.9);
+            gfx.strokeRoundedRect(-radius, -radius, radius * 2, radius * 2, 11);
             container.add([gfx, this.add.text(0, 0, "🐚", { fontSize: `${Math.round(this.cellSize * 0.5)}px` }).setOrigin(0.5)]);
           } else if (cell.diamond) {
             gfx.fillStyle(0x38bdf8, 0.35);
-            gfx.fillCircle(0, 0, radius);
-            container.add([gfx, this.add.text(0, 0, "💎", { fontSize: `${Math.round(this.cellSize * 0.52)}px` }).setOrigin(0.5)]);
+            gfx.fillCircle(0, 2, radius);
+            container.add([gfx, this.add.text(0, 0, "💎", { fontSize: `${Math.round(this.cellSize * 0.54)}px` }).setOrigin(0.5)]);
           } else {
             const info = TILE_TYPES[cell.type];
-            gfx.fillStyle(info.color, 1);
-            gfx.fillCircle(0, 0, radius);
-            gfx.lineStyle(2.5, cell.chain ? 0xcbd5e1 : cell.ice > 0 ? 0xbae6fd : cell.power ? 0xfef08a : 0xffffff, 0.9);
-            gfx.strokeCircle(0, 0, radius);
+            if (info.isGem && !cell.power) {
+              // 3D Beveled Rotated Ruby Diamond Gem (like zone1 level.png!)
+              const s = radius * 1.25;
+              const drawDiamond = (ox, oy, sz, col, alpha = 1) => {
+                gfx.fillStyle(col, alpha);
+                gfx.beginPath();
+                gfx.moveTo(ox, oy - sz);
+                gfx.lineTo(ox + sz, oy);
+                gfx.lineTo(ox, oy + sz);
+                gfx.lineTo(ox - sz, oy);
+                gfx.closePath();
+                gfx.fillPath();
+              };
+              drawDiamond(0, 3.5, s, 0x000000, 0.32);
+              drawDiamond(0, 2, s, info.rim, 1);
+              drawDiamond(0, 0, s, info.color, 1);
+              drawDiamond(0, -1, s * 0.72, info.hi, 0.38);
+              gfx.lineStyle(2, info.hi, 0.85);
+              gfx.beginPath();
+              gfx.moveTo(0, -s); gfx.lineTo(s, 0); gfx.lineTo(0, s); gfx.lineTo(-s, 0); gfx.closePath();
+              gfx.strokePath();
+            } else {
+              // 3D Glossy Beveled Coin (like zone1 level.png!)
+              gfx.fillStyle(0x000000, 0.32);
+              gfx.fillCircle(0, 3.5, radius);
+              gfx.fillStyle(info.rim, 1);
+              gfx.fillCircle(0, 2.2, radius);
+              gfx.fillStyle(info.color, 1);
+              gfx.fillCircle(0, 0, radius);
+              // Inner recessed 3D ring
+              gfx.lineStyle(2, info.rim, 0.75);
+              gfx.strokeCircle(0, 0, radius * 0.78);
+              // Top glossy specular highlight
+              gfx.fillStyle(0xffffff, 0.32);
+              gfx.fillEllipse(0, -radius * 0.42, radius * 1.15, radius * 0.48);
+              // Outer rim shine
+              gfx.lineStyle(2, cell.chain ? 0xcbd5e1 : cell.ice > 0 ? 0xbae6fd : cell.power ? 0xfef08a : info.hi, 0.92);
+              gfx.strokeCircle(0, 0, radius);
+            }
             const icon = cell.power === "hyper" ? "🌈" : cell.power === "rocket" ? "🚀" : cell.power === "bomb" ? "💥" : info.symbol;
-            container.add([gfx, this.add.text(0, 0, icon, { fontSize: `${Math.round(this.cellSize * 0.46)}px`, fontStyle: "bold", color: "#fff" }).setOrigin(0.5)]);
+            container.add([gfx, this.add.text(0, 0, icon, {
+              fontSize: `${Math.round(this.cellSize * 0.45)}px`,
+              fontStyle: "bold",
+              color: "#ffffff",
+              stroke: `#${info.rim.toString(16).padStart(6, "0")}`,
+              strokeThickness: 3,
+              shadow: { offsetX: 0, offsetY: 2, color: "rgba(0,0,0,0.45)", blur: 2, fill: true },
+            }).setOrigin(0.5)]);
             if (cell.ice > 0) {
               container.add(this.add.text(radius * 0.55, -radius * 0.55, cell.ice === 2 ? "❄️" : "💧", { fontSize: "12px" }).setOrigin(0.5));
             }
@@ -1597,6 +1726,7 @@
             }
           }
           if (animateDrop) this.tweens.add({ targets: container, y, duration: 220, ease: "Bounce.easeOut" });
+          this.tileGrid[r][c] = container;
           this.tileContainers.push(container);
         }
       }
