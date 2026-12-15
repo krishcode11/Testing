@@ -1767,10 +1767,9 @@
     if (state.energy <= 0) { openModal("offerwallModal"); return; }
     showPreLevelModal(state.level);
   });
-  $("preLevelPlayBtn").addEventListener("click", async () => {
+  $("preLevelPlayBtn").addEventListener("click", () => {
     if (state.energy <= 0) { closeModal("preLevelModal"); openModal("offerwallModal"); return; }
-    const watched = await window.PopAds?.showInterstitialAd();
-    state.lastAdFullWatched = Boolean(watched);
+    state.lastAdFullWatched = false;
     if (state.levelConfig) {
       state.levelConfig.nextReward = computeDynamicNextReward(state.levelConfig);
     }
@@ -2021,12 +2020,11 @@
     showPreLevelModal(state.level);
   });
   $("megaPopBtn").addEventListener("click", () => openModal("megaPopModal"));
-  $("megaPopPlayBtn").addEventListener("click", async () => {
+  $("megaPopPlayBtn").addEventListener("click", () => {
     closeModal("megaPopModal");
     if (state.energy <= 0) { openModal("offerwallModal"); return; }
     const cfg = getLevelConfig(state.level);
-    const watched = await window.PopAds?.showInterstitialAd();
-    state.lastAdFullWatched = Boolean(watched);
+    state.lastAdFullWatched = false;
     cfg.nextReward = computeDynamicNextReward(cfg);
     state.levelConfig = cfg;
     state.energy--;
