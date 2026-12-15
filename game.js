@@ -492,28 +492,98 @@
     return;
   }
 
-  // --- Web Audio Synthesizer ---
+  // --- Web Audio Synthesizer (Soft Cartoon SFX + Low-Volume BG Music) ---
   let audioCtx = null;
-  function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.12) {
-    if (!state.soundOn) return;
+  let bgMusicTimer = null;
+  let bgStep = 0;
+
+  function ensureAudioCtx() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) return null;
     if (!audioCtx) audioCtx = new AudioCtx();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + duration);
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
   }
-  function playLinkStepSound(step) { playTone(Math.min(920, 320 + step * 55), 0.06, "sine", 0.1); }
-  function playPopSound(count) { playTone(Math.min(780, 300 + count * 35), 0.1, "triangle", 0.15); }
-  function playWinSound() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, "sine", 0.14), i * 80)); }
+
+  function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.09, bypassSoundFlag = false) {
+    if (!bypassSoundFlag && !state.soundOn) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainVal, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + duration + 0.01);
+  }
+
+  function playUiClickSound() {
+    if (!state.soundOn) return;
+    playTone(540, 0.045, "sine", 0.055);
+    setTimeout(() => playTone(720, 0.04, "sine", 0.04), 22);
+  }
+
+  function playStartSound() {
+    if (!state.soundOn) return;
+    [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => playTone(f, 0.11, "triangle", 0.075), i * 45));
+  }
+
+  const PENTATONIC_STEPS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+  function playLinkStepSound(step) {
+    const idx = Math.max(0, Math.min(PENTATONIC_STEPS.length - 1, step - 1));
+    playTone(PENTATONIC_STEPS[idx], 0.08, "sine", 0.075);
+  }
+
+  function playPopSound(count) {
+    if (!state.soundOn) return;
+    const base = Math.min(740, 380 + count * 32);
+    playTone(base, 0.11, "sine", 0.085);
+    setTimeout(() => playTone(base * 1.25, 0.12, "triangle", 0.07), 35);
+  }
+
+  function playWinSound() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.16, "sine", 0.09), i * 85));
+  }
+
   function playStarSound(starIdx) {
-    const base = starIdx === 1 ? 659 : starIdx === 2 ? 784 : 988;
-    [base, base * 1.25, base * 1.5].forEach((f, i) => setTimeout(() => playTone(f, 0.12, "triangle", 0.13), i * 55));
+    const base = starIdx === 1 ? 659.25 : starIdx === 2 ? 783.99 : 987.77;
+    [base, base * 1.25, base * 1.5].forEach((f, i) => setTimeout(() => playTone(f, 0.12, "triangle", 0.08), i * 55));
+  }
+
+  const BG_MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33];
+  const BG_BASS = [261.63, 220.0, 174.61, 196.0];
+  function startBgMusic() {
+    if (!state.musicOn || bgMusicTimer) return;
+    if (!ensureAudioCtx()) return;
+    bgMusicTimer = setInterval(() => {
+      if (!state.musicOn || document.hidden) return;
+      const note = BG_MELODY[bgStep % BG_MELODY.length];
+      playTone(note, 0.28, "sine", 0.024, true);
+      if (bgStep % 4 === 0) {
+        const bass = BG_BASS[Math.floor(bgStep / 4) % BG_BASS.length];
+        playTone(bass, 0.45, "triangle", 0.018, true);
+      }
+      bgStep++;
+    }, 420);
+  }
+
+  function stopBgMusic() {
+    if (bgMusicTimer) {
+      clearInterval(bgMusicTimer);
+      bgMusicTimer = null;
+    }
+  }
+
+  function syncAudioControls() {
+    if ($("profileMusicToggle")) $("profileMusicToggle").classList.toggle("on", Boolean(state.musicOn));
+    if ($("toggleSoundBtn")) $("toggleSoundBtn").classList.toggle("on", Boolean(state.soundOn));
+    if ($("pauseMusicBtn")) $("pauseMusicBtn").style.opacity = state.musicOn ? "1" : "0.45";
+    if ($("pauseSoundBtn")) $("pauseSoundBtn").textContent = state.soundOn ? "🔊" : "🔇";
+    if (state.musicOn) startBgMusic();
+    else stopBgMusic();
   }
 
   function getTodayDateKey() {
@@ -1443,7 +1513,7 @@
       this.chain.forEach(([r, c]) => this.setTilePressed(r, c, false));
 
       if (this.chain.length < 3) {
-        playTone(170, 0.06, "sawtooth", 0.06);
+        playTone(210, 0.06, "sine", 0.04);
         this.chain = [];
         return;
       }
@@ -2062,7 +2132,8 @@
       state.rewardNonce++;
       saveState();
       renderHomeUI();
-      playTone(190, 0.28, "sawtooth", 0.12);
+      playTone(220, 0.18, "triangle", 0.07);
+      setTimeout(() => playTone(165, 0.24, "sine", 0.06), 110);
       window.PopBackend?.syncProgress({
         scoreDelta: state.score,
         weekKey: state.weekKey,
@@ -2102,6 +2173,8 @@
   });
   $("preLevelPlayBtn").addEventListener("click", () => {
     if (state.energy <= 0) { closeModal("preLevelModal"); openModal("offerwallModal"); return; }
+    playStartSound();
+    if (state.musicOn) startBgMusic();
     state.lastAdFullWatched = false;
     if (state.levelConfig) {
       state.levelConfig.nextReward = computeDynamicNextReward(state.levelConfig);
@@ -2191,8 +2264,8 @@
   $("pauseResumeBtn").addEventListener("click", () => closeModal("pauseModal"));
   $("pauseRestartBtn").addEventListener("click", () => launchCurrentLevel());
   $("pauseHomeBtn").addEventListener("click", showHomeScreen);
-  $("pauseMusicBtn").addEventListener("click", () => { state.musicOn = !state.musicOn; $("pauseMusicBtn").style.opacity = state.musicOn ? "1" : "0.45"; saveState(); });
-  $("pauseSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; $("pauseSoundBtn").textContent = state.soundOn ? "🔊" : "🔇"; saveState(); });
+  $("pauseMusicBtn").addEventListener("click", () => { state.musicOn = !state.musicOn; saveState(); syncAudioControls(); });
+  $("pauseSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); syncAudioControls(); });
 
 
   $("gameShuffleBtn").addEventListener("click", () => {
@@ -2472,8 +2545,17 @@
       alert(err.message || "Email login failed");
     }
   });
-  $("toggleSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderProfileModal(); });
-  $("profileMusicToggle").addEventListener("click", () => { state.musicOn = !state.musicOn; saveState(); renderProfileModal(); });
+  $("toggleSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); syncAudioControls(); renderProfileModal(); });
+  $("profileMusicToggle").addEventListener("click", () => { state.musicOn = !state.musicOn; saveState(); syncAudioControls(); renderProfileModal(); });
+
+  // Global soft UI click sound on every button + start cartoon BG music on first interaction
+  document.addEventListener("click", (e) => {
+    if (state.musicOn && !bgMusicTimer) startBgMusic();
+    const btn = e.target?.closest?.("button, .net-pill, .sb-tab");
+    if (btn && !btn.disabled && btn.id !== "preLevelPlayBtn") {
+      playUiClickSound();
+    }
+  });
   $("profileAccountRow").addEventListener("click", () => { renderAccountModal(); openModal("accountModal"); });
   $("accGoogleBtn").addEventListener("click", () => $("googleSignInBtn").click());
   $("accEmailBtn").addEventListener("click", () => $("accEmailForm").classList.toggle("hidden"));
