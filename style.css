@@ -4691,6 +4691,32 @@ html, body {
   justify-content: center;
   padding: 16px 12px;
 }
+
+.win-double-ad-btn {
+  margin-top: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #fde047;
+  background: linear-gradient(180deg, #10b981, #059669);
+  color: #ffffff;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 0 #065f46, 0 4px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.12s ease;
+}
+
+.win-double-ad-btn:active {
+  transform: scale(0.95);
+}
+
+.win-double-ad-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
 }

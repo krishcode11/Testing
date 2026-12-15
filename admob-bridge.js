@@ -14,12 +14,31 @@
   }
 
   let initialized = false;
+  let bannerShown = false;
+  async function showBanner() {
+    const plugins = getCapacitorPlugins();
+    if (!plugins?.AdMob || bannerShown) return;
+    try {
+      await plugins.AdMob.showBanner({
+        adId: TEST_IDS.banner,
+        adSize: "ADAPTIVE_BANNER",
+        position: "BOTTOM_CENTER",
+        margin: 0,
+        isTesting: true,
+      });
+      bannerShown = true;
+    } catch {
+      // Ignore unsupported devices
+    }
+  }
+
   async function initAds() {
     const plugins = getCapacitorPlugins();
     if (!plugins?.AdMob || initialized) return;
     try {
       await plugins.AdMob.initialize({ initializeForTesting: true });
       initialized = true;
+      showBanner();
     } catch {
       // Ignore in web preview
     }
@@ -112,7 +131,7 @@
   }
 
   if (typeof window !== "undefined") {
-    window.PopAds = { initAds, showRewardedAd, showInterstitialAd, vibrate, TEST_IDS, lastAdWatchedFull };
+    window.PopAds = { initAds, showBanner, showRewardedAd, showInterstitialAd, vibrate, TEST_IDS, lastAdWatchedFull };
   } else {
     module.exports = { TEST_IDS };
   }

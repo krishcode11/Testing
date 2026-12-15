@@ -1696,6 +1696,24 @@
       });
       $("winCoinsText").textContent = `+${reward} PopCoins${weaponMsg}`;
       $("winScoreText").textContent = `Score: ${state.score.toLocaleString()}`;
+      const dblBtn = $("winDoubleAdBtn");
+      if (dblBtn) {
+        dblBtn.disabled = false;
+        dblBtn.textContent = "🎬 2X COINS (WATCH AD)";
+        dblBtn.onclick = () => {
+          window.PopAds?.showRewardedAd(() => {
+            dblBtn.disabled = true;
+            dblBtn.textContent = "✅ 2X BONUS CLAIMED!";
+            state.popCoins += reward;
+            recordPointsEvent(`2X Win Bonus (Lvl ${cfg.level})`, reward);
+            $("winCoinsText").textContent = `+${reward * 2} PopCoins${weaponMsg}`;
+            saveState();
+            renderHomeUI();
+            playWinSound();
+            window.PopBackend?.syncProgress({ popcoinsDelta: reward });
+          });
+        };
+      }
       $("winNextBtn").onclick = async () => {
         if (state.energy <= 0) { showHomeScreen(); return; }
         const watched = await window.PopAds?.showInterstitialAd();
@@ -1863,7 +1881,15 @@
 
 
   $("gameShuffleBtn").addEventListener("click", () => {
-    if (state.shuffles <= 0) return;
+    if (state.shuffles <= 0) {
+      window.PopAds?.showRewardedAd(() => {
+        shuffleGridInPlace(state.grid);
+        if (activeScene) activeScene.drawGrid(true);
+        renderGameHUD();
+        playWinSound();
+      });
+      return;
+    }
     state.shuffles--;
     shuffleGridInPlace(state.grid);
     if (activeScene) activeScene.drawGrid(true);
