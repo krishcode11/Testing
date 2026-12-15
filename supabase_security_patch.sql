@@ -7,6 +7,7 @@ alter table public.profiles add column if not exists weekly_pop_score bigint not
 alter table public.profiles add column if not exists monthly_pop_score bigint not null default 0;
 alter table public.profiles add column if not exists week_key text;
 alter table public.profiles add column if not exists month_key text;
+alter table public.profiles add column if not exists last_spin_date date;
 
 -- 2. Track one-time promo/secret code redemptions per user on server
 create table if not exists public.secret_redemptions (
@@ -146,4 +147,132 @@ as $$
   from public.profiles p
   order by p.weekly_pop_score desc, p.popcoins desc
   limit 25;
+$$;
+
+-- 6. Server-side Vault claim RPC
+create or replace function public.claim_vault_coins()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_row public.profiles%rowtype;
+begin
+  if v_uid is null then raise exception 'Not authenticated'; end if;
+  select * into v_row from public.profiles where id = v_uid for update;
+  if not found or coalesce(v_row.vault_coins, 0) <= 0 then
+    return to_jsonb(v_row);
+  end if;
+  update public.profiles
+  set popcoins = popcoins + v_row.vault_coins,
+      vault_coins = 0
+  where id = v_uid
+  returning * into v_row;
+  return to_jsonb(v_row);
+end;
+$$;
+
+-- 7. Server-side Daily Spin RPC (uses server UTC date, immune to device clock change)
+create or replace function public.claim_daily_spin(p_reward integer default 150)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_row public.profiles%rowtype;
+  v_reward integer := greatest(0, least(300, coalesce(p_reward, 0)));
+begin
+  if v_uid is null then raise exception 'Not authenticated'; end if;
+  select * into v_row from public.profiles where id = v_uid for update;
+  if not found then raise exception 'Profile not found'; end if;
+  if v_row.last_spin_date = current_date then
+    return jsonb_build_object('ok', false, 'reason', 'Already spun today');
+  end if;
+  update public.profiles
+  set popcoins = popcoins + v_reward,
+      last_spin_date = current_date
+  where id = v_uid
+  returning * into v_row;
+  return jsonb_build_object('ok', true, 'popcoins', v_row.popcoins);
+end;
+$$;
+
+-- 8. Weekly & Monthly Pool Prize Distribution (idempotent per period_key)
+create table if not exists public.pool_payouts (
+  period_key text primary key,
+  pool_type text not null,
+  winners jsonb not null,
+  distributed_at timestamptz not null default now()
+);
+
+create or replace function public.distribute_pool_prizes(p_pool_type text, p_period_key text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_winners jsonb := '[]'::jsonb;
+  r record;
+  v_rank integer := 0;
+  v_prize integer := 0;
+begin
+  if exists (select 1 from public.pool_payouts where period_key = p_period_key) then
+    return jsonb_build_object('already_distributed', true);
+  end if;
+
+  if p_pool_type = 'weekly' then
+    for r in
+      select id, email, weekly_pop_score
+      from public.profiles
+      where week_key = p_period_key and weekly_pop_score > 0
+      order by weekly_pop_score desc
+      limit 3
+    loop
+      v_rank := v_rank + 1;
+      v_prize := case v_rank when 1 then 1000 when 2 then 500 else 250 end;
+      update public.profiles set popcoins = popcoins + v_prize where id = r.id;
+      v_winners := v_winners || jsonb_build_object('rank', v_rank, 'user_id', r.id, 'prize', v_prize);
+    end loop;
+  elsif p_pool_type = 'monthly' then
+    for r in
+      select id, email, monthly_pop_score
+      from public.profiles
+      where month_key = p_period_key and monthly_pop_score > 0
+      order by monthly_pop_score desc
+      limit 1
+    loop
+      v_prize := 50000;
+      update public.profiles set popcoins = popcoins + v_prize where id = r.id;
+      v_winners := v_winners || jsonb_build_object('rank', 1, 'user_id', r.id, 'prize', v_prize);
+    end loop;
+  end if;
+
+  insert into public.pool_payouts(period_key, pool_type, winners)
+  values (p_period_key, p_pool_type, v_winners);
+
+  return jsonb_build_object('ok', true, 'winners', v_winners);
+end;
+$$;
+
+-- 9. Permanent Delete Account RPC
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then raise exception 'Not authenticated'; end if;
+  delete from public.cashouts where user_id = v_uid;
+  delete from public.secret_redemptions where user_id = v_uid;
+  delete from public.profiles where id = v_uid;
+  delete from auth.users where id = v_uid;
+end;
 $$;

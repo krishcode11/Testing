@@ -194,6 +194,28 @@
     }
   }
 
+  async function claimVaultCoins() {
+    if (!client) return null;
+    try {
+      const { data, error } = await client.rpc("claim_vault_coins");
+      if (error) return null;
+      return data || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function claimDailySpin(reward) {
+    if (!client) return { ok: true };
+    try {
+      const { data, error } = await client.rpc("claim_daily_spin", { p_reward: Number(reward || 0) });
+      if (error) return { ok: false, reason: error.message };
+      return data || { ok: false };
+    } catch {
+      return { ok: false };
+    }
+  }
+
   function maskEmail(email) {
     if (!email || !email.includes("@")) return "player";
     const [local, domain] = email.split("@");
@@ -242,6 +264,8 @@
       signInWithEmail,
       fetchProfile,
       syncProgress,
+      claimVaultCoins,
+      claimDailySpin,
       redeemPromoCode,
       applyReferralCode,
       fetchCashouts,

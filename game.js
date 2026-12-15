@@ -745,7 +745,10 @@
   function renderHomeUI() {
     const mult = getSparkMultiplier(state.sparks);
     $("homeBalance").textContent = state.popCoins.toLocaleString();
-    $("vaultAmountText").textContent = `${state.vaultCoins} P • 6d 23h`;
+    const msLeft = Math.max(0, getNextSunday7PM() - new Date());
+    const vDays = Math.floor(msLeft / 86400000);
+    const vHrs = Math.floor((msLeft % 86400000) / 3600000);
+    $("vaultAmountText").textContent = `${state.vaultCoins} P • ${vDays}d ${vHrs}h`;
     $("dailyBonusProgress").textContent = state.gamesToday >= 3 && !state.dailySpinClaimed ? "SPIN READY!" : `${Math.min(3, state.gamesToday)}/3`;
     $("sparksCount").textContent = state.sparks;
     const has2x = (state.mult2xLeft || 0) > 0;
@@ -836,17 +839,24 @@
   }
 
   const NETWORK_INPUT_META = {
-    "USDT-BEP20": { placeholder: "Enter USDT (BEP-20) Address (0x...)", minLen: 10 },
+    "USDT-BEP20": { placeholder: "Enter USDT (BEP-20) Address (0x...)", minLen: 42 },
     "BTC-LN": { placeholder: "Enter Lightning Email / Address (you@walletofsatoshi.com)", minLen: 5 },
     "FAUCETPAY": { placeholder: "Enter FaucetPay Email or BTC Address", minLen: 5 },
   };
 
+  function isValidNetworkAddress(net, val) {
+    const v = (val || "").trim();
+    if (net === "USDT-BEP20") return /^0x[a-fA-F0-9]{40}$/.test(v);
+    if (net === "BTC-LN") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^(lnbc|lntb)[a-z0-9]{20,}$/i.test(v);
+    if (net === "FAUCETPAY") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^(1|3|bc1)[a-zA-Z0-9]{25,62}$/.test(v);
+    return v.length >= 10;
+  }
+
   function updateCashoutBtnState() {
     const net = $("networkSelect")?.value || "USDT-BEP20";
-    const minLen = (NETWORK_INPUT_META[net] || NETWORK_INPUT_META["USDT-BEP20"]).minLen;
     const val = ($("walletAddressInput")?.value || "").trim();
     const btn = $("withdrawSubmitBtn");
-    if (btn) btn.disabled = val.length < minLen;
+    if (btn) btn.disabled = !isValidNetworkAddress(net, val);
   }
 
   function updateNetworkInputUI(net) {
@@ -1814,15 +1824,26 @@
   $("spinNowBtn").addEventListener("click", () => {
     $("spinNowBtn").disabled = true;
     $("spinWheelBox").style.transform = `rotate(${720 + Math.floor(Math.random() * 360)}deg)`;
-    setTimeout(() => {
+    setTimeout(async () => {
       const prizes = [
-        { label: "+150 PopCoins!", fn: () => { state.popCoins += 150; } },
-        { label: "+300 PopCoins!", fn: () => { state.popCoins += 300; } },
-        { label: "+1 Hammer 🔨!", fn: () => { state.weapons.hammer += 1; } },
+        { label: "+150 PopCoins!", coins: 150, fn: () => { state.popCoins += 150; } },
+        { label: "+300 PopCoins!", coins: 300, fn: () => { state.popCoins += 300; } },
+        { label: "+1 Hammer 🔨!", coins: 0, fn: () => { state.weapons.hammer += 1; } },
       ];
       const win = prizes[Math.floor(Math.random() * prizes.length)];
+      if (window.PopBackend?.isConfigured() && state.userEmail) {
+        const res = await window.PopBackend.claimDailySpin(win.coins);
+        if (res && res.ok === false) {
+          state.dailySpinClaimed = true;
+          saveState();
+          renderHomeUI();
+          $("spinResultText").textContent = res.reason || "Already spun today!";
+          return;
+        }
+      }
       win.fn();
       state.dailySpinClaimed = true;
+      if (win.coins > 0) recordPointsEvent("Daily Spin", win.coins);
       saveState();
       renderHomeUI();
       $("spinResultText").textContent = `You won ${win.label}`;
@@ -1905,11 +1926,24 @@
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
   $("openQuestsBtn").addEventListener("click", () => { renderQuestsModal(); openModal("questsModal"); });
   $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
-  $("claimVaultBtn").addEventListener("click", () => {
+  $("claimVaultBtn").addEventListener("click", async () => {
     if (state.vaultCoins <= 0) return;
     const claimed = state.vaultCoins;
-    state.popCoins += claimed; recordPointsEvent("Vault Claim", claimed); state.vaultCoins = 0; saveState(); renderHomeUI(); $("modalVaultCoins").textContent = 0; playWinSound();
-    window.PopBackend?.syncProgress({ popcoinsDelta: claimed, vaultDelta: -claimed });
+    if (window.PopBackend?.isConfigured() && state.userEmail) {
+      const srv = await window.PopBackend.claimVaultCoins();
+      if (srv && typeof srv.popcoins === "number") {
+        state.popCoins = srv.popcoins;
+        state.vaultCoins = Number(srv.vault_coins || 0);
+      } else {
+        state.popCoins += claimed;
+        state.vaultCoins = 0;
+      }
+    } else {
+      state.popCoins += claimed;
+      state.vaultCoins = 0;
+    }
+    recordPointsEvent("Vault Claim", claimed);
+    saveState(); renderHomeUI(); $("modalVaultCoins").textContent = state.vaultCoins; playWinSound();
   });
 
   function renderReferModal() {
@@ -2178,7 +2212,12 @@
   $("confirmDeleteAccountBtn").addEventListener("click", async () => {
     try {
       await window.PopBackend?.deleteAccount();
-    } catch { /* ignore in demo */ }
+    } catch (err) {
+      if (window.PopBackend?.isConfigured() && state.userEmail) {
+        alert(err?.message || "Account delete failed on server. Run supabase_security_patch.sql first.");
+        return;
+      }
+    }
     if (state.userEmail) localStorage.removeItem(getAccountStorageKey(state.userEmail));
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
@@ -2194,9 +2233,14 @@
     const minCoins = state.firstCashoutDone ? 10000 : 5000;
     const addr = $("walletAddressInput").value.trim();
     const network = $("networkSelect").value;
-    const minAddrLen = (NETWORK_INPUT_META[network] || NETWORK_INPUT_META["USDT-BEP20"]).minLen;
     if (state.popCoins < minCoins) { $("withdrawMsg").className = "form-msg err"; $("withdrawMsg").textContent = `Minimum ${minCoins.toLocaleString()} PopCoins required.`; return; }
-    if (addr.length < minAddrLen) { $("withdrawMsg").className = "form-msg err"; $("withdrawMsg").textContent = `Enter a valid ${network} address / email.`; return; }
+    if (!isValidNetworkAddress(network, addr)) {
+      $("withdrawMsg").className = "form-msg err";
+      $("withdrawMsg").textContent = network === "USDT-BEP20"
+        ? "Enter a valid 42-char BEP-20 address starting with 0x."
+        : `Enter a valid ${network} email or address.`;
+      return;
+    }
 
     try {
       const res = await window.PopBackend?.requestCashout(network, addr);
