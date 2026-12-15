@@ -744,6 +744,18 @@
       .join("");
   }
 
+  function renderAccountModal() {
+    const signedIn = Boolean(state.userEmail);
+    $("accEmailLabel").textContent = signedIn ? state.userEmail : "Not signed in";
+    $("accPointsVal").textContent = state.popCoins.toLocaleString();
+    const gBtn = $("accGoogleBtn");
+    const eBtn = $("accEmailBtn");
+    gBtn.textContent = signedIn ? "Connected" : "Connect";
+    gBtn.classList.toggle("connected", signedIn);
+    eBtn.textContent = signedIn ? "Connected" : "Connect";
+    eBtn.classList.toggle("connected", signedIn);
+  }
+
   function renderProfileModal() {
     const signedIn = Boolean(state.userEmail);
     $("authSignedOutView").classList.toggle("hidden", signedIn);
@@ -1583,7 +1595,29 @@
   });
   $("toggleSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderProfileModal(); });
   $("profileMusicToggle").addEventListener("click", () => { state.musicOn = !state.musicOn; saveState(); renderProfileModal(); });
-  $("profileAccountRow").addEventListener("click", () => { $("profileAuthDrawer").classList.toggle("hidden"); });
+  $("profileAccountRow").addEventListener("click", () => { renderAccountModal(); openModal("accountModal"); });
+  $("accGoogleBtn").addEventListener("click", () => $("googleSignInBtn").click());
+  $("accEmailBtn").addEventListener("click", () => $("accEmailForm").classList.toggle("hidden"));
+  $("accEditEmailBtn").addEventListener("click", () => $("accEmailForm").classList.toggle("hidden"));
+  $("accEmailForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("accEmailInput").value.trim();
+    const refCode = $("accRefCodeInput").value.trim();
+    try {
+      const res = await window.PopBackend?.signInWithEmail(email, refCode);
+      if (res?.otpSent) alert("Check your email for the magic login link!");
+      else { state.userEmail = email; saveState(); renderAccountModal(); renderProfileModal(); }
+    } catch (err) { alert(err.message || "Email login failed"); }
+  });
+  $("accDeleteBtn").addEventListener("click", () => $("deleteAccountBtn").click());
+  $("accSwitchBtn").addEventListener("click", async () => {
+    await window.PopBackend?.signOut();
+    state.userEmail = null;
+    saveState();
+    renderAccountModal();
+    renderProfileModal();
+    $("accEmailForm").classList.remove("hidden");
+  });
   $("profilePointsRow").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
   $("profileCashoutBtn").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
   $("profileReferRow").addEventListener("click", () => {

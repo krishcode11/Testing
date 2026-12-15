@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=324" />
+  <link rel="stylesheet" href="style.css?v=325" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -523,6 +523,69 @@
     </div>
   </div>
 
+  <!-- 3D Account Screen (Matches reference layout; Email instead of Facebook) -->
+  <div class="modal-backdrop hidden" id="accountModal">
+    <div class="profile-3d-shell">
+      <div class="account-top-bar">
+        <button class="profile-back-btn account-back-btn" data-close="accountModal" aria-label="Back">‹</button>
+        <h2 class="account-top-title">Account</h2>
+      </div>
+
+      <div class="profile-cards-scroll">
+        <div class="profile-3d-card">
+          <div class="p-row">
+            <div class="p-row-left">
+              <span class="p-ico blue">P</span>
+              <span class="p-label p-sub-dark" id="accEmailLabel">Not signed in</span>
+            </div>
+            <button type="button" class="acc-pencil-btn" id="accEditEmailBtn" aria-label="Edit Email">✎</button>
+          </div>
+          <div class="p-divider"></div>
+          <div class="p-row">
+            <div class="p-row-left">
+              <span class="p-ico gold">🪙</span>
+              <span class="p-label"><span id="accPointsVal">0</span> Points</span>
+            </div>
+          </div>
+          <div class="p-divider"></div>
+          <div class="p-row">
+            <div class="p-row-left">
+              <span class="p-ico google-g">G</span>
+              <span class="p-label">Google</span>
+            </div>
+            <button type="button" class="acc-status-btn" id="accGoogleBtn">Connect</button>
+          </div>
+          <div class="p-divider"></div>
+          <div class="p-row">
+            <div class="p-row-left">
+              <span class="p-ico sky">✉️</span>
+              <span class="p-label">Email</span>
+            </div>
+            <button type="button" class="acc-status-btn" id="accEmailBtn">Connect</button>
+          </div>
+          <form id="accEmailForm" class="clean-form hidden" style="padding: 6px 0 10px;">
+            <input type="email" id="accEmailInput" placeholder="Enter your email" required />
+            <input type="text" id="accRefCodeInput" placeholder="Referral code (optional)" />
+            <button type="submit" class="btn-gold">Send Sign-In Link</button>
+          </form>
+        </div>
+
+        <div class="profile-3d-card">
+          <button type="button" class="p-row p-click" id="accDeleteBtn">
+            <span class="p-label">Permanently Delete Account</span>
+            <span class="p-chev">›</span>
+          </button>
+        </div>
+
+        <p class="acc-limit-note">Players are limited to one PopCoins account</p>
+
+        <button type="button" class="acc-switch-3d-btn" id="accSwitchBtn">Switch Account</button>
+      </div>
+
+      <div class="acc-ver-footer">v1.0.0</div>
+    </div>
+  </div>
+
   <!-- Daily Spin Wheel Modal -->
   <div class="modal-backdrop hidden" id="spinModal">
     <div class="modal-card center">
@@ -590,8 +653,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=324"></script>
-  <script src="admob-bridge.js?v=324"></script>
-  <script src="game.js?v=324"></script>
+  <script src="supabase-client.js?v=325"></script>
+  <script src="admob-bridge.js?v=325"></script>
+  <script src="game.js?v=325"></script>
 </body>
 </html>

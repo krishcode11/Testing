@@ -3723,6 +3723,90 @@ html, body {
 .profile-auth-drawer {
   padding: 8px 0 12px;
 }
+
+/* ================= 3D ACCOUNT SCREEN ================= */
+.account-top-bar {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+.account-back-btn {
+  top: 12px;
+  left: 14px;
+}
+.account-top-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+}
+.p-sub-dark {
+  font-size: 14px;
+  word-break: break-all;
+}
+.acc-pencil-btn {
+  background: transparent;
+  border: none;
+  color: #0284c7;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.p-ico.google-g {
+  background: #ffffff;
+  color: #ea4335;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+.acc-status-btn {
+  min-width: 112px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #94a3b8;
+  background: linear-gradient(180deg, #cbd5e1, #94a3b8);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #64748b;
+}
+.acc-status-btn.connected {
+  border-color: #0284c7;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  box-shadow: 0 3px 0 #0369a1;
+}
+.acc-status-btn:active { transform: translateY(1px); }
+.acc-limit-note {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  margin: 4px 0;
+}
+.acc-switch-3d-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 12px;
+  border: 2px solid #10b981;
+  background: linear-gradient(180deg, #34d399, #10b981);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(6, 78, 59, 0.5);
+  box-shadow: 0 4px 0 #047857, 0 8px 16px rgba(16, 185, 129, 0.25);
+  cursor: pointer;
+}
+.acc-switch-3d-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #047857; }
+.acc-ver-footer {
+  text-align: right;
+  padding: 6px 16px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
 }
