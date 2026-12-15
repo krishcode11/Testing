@@ -341,3 +341,27 @@ drop policy if exists "Users read own offerwall transactions" on public.offerwal
 create policy "Users read own offerwall transactions"
   on public.offerwall_transactions for select
   using (auth.uid() = user_id);
+
+-- 12. Privacy-safe Referrals List RPC (bypasses RLS safely for own referred_by friends)
+create or replace function public.get_my_referrals()
+returns table (
+  display_name text,
+  masked_email text,
+  created_at timestamptz
+)
+language sql
+security definer
+set search_path = public
+as $$
+  select
+    coalesce(nullif(trim(p.display_name), ''), split_part(coalesce(p.email, 'Friend'), '@', 1)) as display_name,
+    case
+      when p.email is null or position('@' in p.email) = 0 then 'Friend'
+      else left(split_part(p.email, '@', 1), 2) || '***@' || split_part(p.email, '@', 2)
+    end as masked_email,
+    p.created_at
+  from public.profiles p
+  where p.referred_by = auth.uid()
+  order by p.created_at desc
+  limit 25;
+$$;

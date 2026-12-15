@@ -105,23 +105,54 @@
     let referCount = 0;
     let referrals = [];
     try {
-      const { data: refRows, count } = await client
-        .from("profiles")
-        .select("email, created_at", { count: "exact" })
-        .eq("referred_by", user.id)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      referCount = Number(count || (refRows ? refRows.length : 0));
-      referrals = (refRows || []).map((r) => ({
-        name: (r.email || "Friend").split("@")[0],
-        email: r.email || "Friend",
-        points: 100,
-        claimed: true,
-        at: r.created_at,
-      }));
+      const { data: rpcRefs, error: rpcErr } = await client.rpc("get_my_referrals");
+      if (!rpcErr && Array.isArray(rpcRefs)) {
+        referCount = rpcRefs.length;
+        referrals = rpcRefs.map((r) => ({
+          name: r.display_name || "Friend",
+          email: r.masked_email || "Friend",
+          points: 100,
+          claimed: true,
+          at: r.created_at,
+        }));
+      } else {
+        const { data: refRows, count } = await client
+          .from("profiles")
+          .select("email, created_at", { count: "exact" })
+          .eq("referred_by", user.id)
+          .order("created_at", { ascending: false })
+          .limit(20);
+        referCount = Number(count || (refRows ? refRows.length : 0));
+        referrals = (refRows || []).map((r) => ({
+          name: (r.email || "Friend").split("@")[0],
+          email: r.email || "Friend",
+          points: 100,
+          claimed: true,
+          at: r.created_at,
+        }));
+      }
     } catch { /* ignore */ }
 
     return { email: user.email, ...(data || {}), refer_count: referCount, referrals };
+  }
+
+  async function fetchReferrals() {
+    if (!client) return [];
+    try {
+      const { data: rpcRefs, error } = await client.rpc("get_my_referrals");
+      if (!error && Array.isArray(rpcRefs)) {
+        return rpcRefs.map((r) => ({
+          name: r.display_name || "Friend",
+          email: r.masked_email || "Friend",
+          points: 100,
+          claimed: true,
+          at: r.created_at,
+        }));
+      }
+      return [];
+    } catch {
+      return [];
+    }
   }
 
   async function applyReferralCode(code) {
@@ -308,6 +339,7 @@
       signInWithGoogle,
       signInWithEmail,
       fetchProfile,
+      fetchReferrals,
       syncProgress,
       claimVaultCoins,
       claimDailySpin,
