@@ -4387,7 +4387,7 @@ html, body {
 /* 3D Mega POP Modal Overlay (megapop_wrap.png: 690x971) */
 .mp-3d-shell {
   position: relative;
-  width: min(350px, 92vw);
+  width: min(350px, 92vw, calc(90dvh * 690 / 971));
   aspect-ratio: 690 / 971;
   display: flex;
   align-items: center;
@@ -4478,8 +4478,8 @@ html, body {
 
 .mp-3d-btn {
   position: absolute;
-  left: 22%;
-  width: 56%;
+  left: 20%;
+  width: 60%;
   height: 10%;
   z-index: 10;
   background: transparent;
@@ -4487,6 +4487,8 @@ html, body {
   cursor: pointer;
   border-radius: 999px;
   pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s ease;
 }
 
@@ -4495,18 +4497,19 @@ html, body {
 }
 
 .mp-3d-play {
-  top: 72%;
+  top: 73.5%;
+  height: 9.5%;
 }
 
 .mp-3d-board {
-  top: 83.5%;
+  top: 84.5%;
+  height: 10%;
 }
 
 /* 3D Team ScoreBoard Screen Overlay (scoreboard_wrap.png: 669x1224) */
 .sb-3d-shell {
   position: relative;
-  width: min(370px, 95vw);
-  max-height: 94vh;
+  width: min(370px, 95vw, calc(92dvh * 669 / 1224));
   aspect-ratio: 669 / 1224;
   display: flex;
   align-items: center;
