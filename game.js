@@ -82,7 +82,7 @@
     const lvl = Math.max(1, Math.min(1000, levelNum));
     if (lvl === 1) {
       return {
-        level: 1, mode: "stars", targetCount: 1, targetScore: 300, moves: 6,
+        level: 1, zone: 1, zoneName: "Sunny Meadow", mode: "stars", targetCount: 1, targetScore: 300, moves: 6,
         nextReward: 118, shape: 0, vaultCount: 0, iceCount: 0, diamondCount: 0,
         collectType: 0, desc: "Get 1 star(s)", icon: "⭐",
       };
@@ -97,14 +97,14 @@
     else if (lvl === 5) mode = "ice";
     else mode = modes[Math.floor(rng() * modes.length)];
 
-    // 7 Progressive Zones across 1-1000 (101-1000 split into 4 distinct high-stakes zones)
+    // 7 Progressive Zones across 1-1000 mapped to zone1.png..zone7.png
     const zone =
       lvl <= 10 ? 1 :
-      lvl <= 30 ? 2 :
+      lvl <= 50 ? 2 :
       lvl <= 100 ? 3 :
-      lvl <= 250 ? 4 :
-      lvl <= 500 ? 5 :
-      lvl <= 750 ? 6 : 7;
+      lvl <= 200 ? 4 :
+      lvl <= 350 ? 5 :
+      lvl <= 500 ? 6 : 7;
 
     const zoneNames = {
       1: "Sunny Meadow",
@@ -981,7 +981,11 @@
     state.grid = buildGridForConfig(cfg);
 
     $("homeScreen").classList.add("hidden");
-    $("gameScreen").classList.remove("hidden");
+    const gameScreenEl = $("gameScreen");
+    gameScreenEl.style.backgroundImage = `url("assets/zones/zone${cfg.zone || 1}.png")`;
+    gameScreenEl.style.backgroundSize = "cover";
+    gameScreenEl.style.backgroundPosition = "center center";
+    gameScreenEl.classList.remove("hidden");
     $("tutorialOverlay").classList.toggle("hidden", state.tutorialDone || cfg.level !== 1);
     renderGameHUD();
 

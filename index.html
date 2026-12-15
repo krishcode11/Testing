@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=307" />
+  <link rel="stylesheet" href="style.css?v=308" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -132,19 +132,20 @@
 
   <!-- ================= GAMEPLAY SCREEN ================= -->
   <div id="gameScreen" class="game-screen hidden">
-    <!-- Top HUD: Moves Ribbon | Target + 3-Star Bar | Score -->
-    <header class="inlevel-top-hud">
-      <div class="moves-ribbon">
-        <span class="moves-lbl">MOVES</span>
+    <!-- Top HUD: 3D Moves | 3D Target + 3-Star Bar | 3D Score -->
+    <header class="inlevel-top-hud hud-3d-top">
+      <div class="moves-ribbon hud-3d-moves">
+        <img src="assets/icons_clean/hud_moves.png" alt="Moves" />
         <strong id="gameMoves">6</strong>
       </div>
 
-      <div class="target-progress-col">
-        <div class="target-pill">
+      <div class="target-progress-col hud-3d-progress">
+        <img src="assets/icons_clean/hud_progress.png" alt="Target &amp; Progress" />
+        <div class="target-pill hud-3d-target-pill">
           <span id="gameTargetIcon">⭐</span>
           <span id="gameTargetText">0/1</span>
         </div>
-        <div class="star-bar-wrap">
+        <div class="star-bar-wrap hud-3d-star-wrap">
           <div class="star-bar-fill" id="gameProgressBar"></div>
           <div class="star-markers">
             <span class="star-mark" id="star1">★</span>
@@ -154,8 +155,8 @@
         </div>
       </div>
 
-      <div class="score-pill">
-        <span class="score-lbl">Score</span>
+      <div class="score-pill hud-3d-score">
+        <img src="assets/icons_clean/hud_score.png" alt="Score" />
         <strong id="gameScore">0</strong>
       </div>
     </header>
@@ -170,16 +171,17 @@
       </div>
     </div>
 
-    <!-- Bottom Bar: Pause Button | Weapons | LEVEL X | Shuffle -->
-    <footer class="inlevel-bottom-bar">
-      <button class="pause-round-btn" id="pauseBtn" aria-label="Pause Game">⏸</button>
-      <div class="weapons-dock" id="weaponsDock">
-        <button class="weapon-btn" id="weaponHammerBtn" title="Hammer (Unlocks Lvl 3)">🔨<span class="w-count" id="wHammerCount">🔒</span></button>
-        <button class="weapon-btn" id="weaponBombBtn" title="Bomb (Unlocks Lvl 6)">💣<span class="w-count" id="wBombCount">🔒</span></button>
-        <button class="weapon-btn" id="weaponRocketBtn" title="Rocket (Unlocks Lvl 10)">🚀<span class="w-count" id="wRocketCount">🔒</span></button>
+    <!-- Bottom Bar: 3D Wrap (Pause | Weapons | LEVEL X | Shuffle) -->
+    <footer class="inlevel-bottom-bar hud-3d-bottom">
+      <img class="hud-3d-bottom-bg" src="assets/icons_clean/hud_bottom_bar.png" alt="Game Controls" />
+      <button class="pause-round-btn hud-3d-pause" id="pauseBtn" aria-label="Pause Game"></button>
+      <div class="weapons-dock hud-3d-weapons" id="weaponsDock">
+        <button class="weapon-btn hud-3d-weapon w-hammer" id="weaponHammerBtn" title="Hammer (Unlocks Lvl 3)"><span class="w-count" id="wHammerCount">🔒</span></button>
+        <button class="weapon-btn hud-3d-weapon w-bomb" id="weaponBombBtn" title="Bomb (Unlocks Lvl 6)"><span class="w-count" id="wBombCount">🔒</span></button>
+        <button class="weapon-btn hud-3d-weapon w-rocket" id="weaponRocketBtn" title="Rocket (Unlocks Lvl 10)"><span class="w-count" id="wRocketCount">🔒</span></button>
       </div>
-      <div class="level-footer-title" id="gameLevelTitle">LVL 1</div>
-      <button class="shuffle-round-btn" id="gameShuffleBtn">🔀 <span id="gameShuffleCount">2</span></button>
+      <div class="level-footer-title hud-3d-level-title" id="gameLevelTitle">LVL 1</div>
+      <button class="shuffle-round-btn hud-3d-shuffle" id="gameShuffleBtn" aria-label="Shuffle"><span id="gameShuffleCount">2</span></button>
     </footer>
   </div>
 
@@ -468,8 +470,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=307"></script>
-  <script src="admob-bridge.js?v=307"></script>
-  <script src="game.js?v=307"></script>
+  <script src="supabase-client.js?v=308"></script>
+  <script src="admob-bridge.js?v=308"></script>
+  <script src="game.js?v=308"></script>
 </body>
 </html>

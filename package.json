@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "PopCoins - Match & Earn Android Mobile Game",
   "scripts": {
-    "prepare:web": "node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync('www/assets/icons_clean',{recursive:true});for(const f of ['index.html','style.css','game.js','supabase-client.js','admob-bridge.js']){if(fs.existsSync(f))fs.copyFileSync(f,p.join('www',f));}if(fs.existsSync('assets/11.png'))fs.copyFileSync('assets/11.png','www/assets/11.png');if(fs.existsSync('assets/icons_clean')){for(const i of fs.readdirSync('assets/icons_clean'))fs.copyFileSync(p.join('assets/icons_clean',i),p.join('www/assets/icons_clean',i));}\"",
+    "prepare:web": "node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync('www/assets/icons_clean',{recursive:true});fs.mkdirSync('www/assets/zones',{recursive:true});for(const f of ['index.html','style.css','game.js','supabase-client.js','admob-bridge.js']){if(fs.existsSync(f))fs.copyFileSync(f,p.join('www',f));}if(fs.existsSync('assets/11.png'))fs.copyFileSync('assets/11.png','www/assets/11.png');if(fs.existsSync('assets/icons_clean')){for(const i of fs.readdirSync('assets/icons_clean'))fs.copyFileSync(p.join('assets/icons_clean',i),p.join('www/assets/icons_clean',i));}if(fs.existsSync('assets/zones')){for(const z of fs.readdirSync('assets/zones'))fs.copyFileSync(p.join('assets/zones',z),p.join('www/assets/zones',z));}\"",
     "sync:android": "npm run prepare:web && npx cap sync android"
   },
   "dependencies": {

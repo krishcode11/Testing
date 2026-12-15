@@ -3058,3 +3058,267 @@ html, body {
 .prelevel-close-hit:active {
   transform: scale(0.94);
 }
+
+/* ================= IN-LEVEL 3D HUD WRAPS ================= */
+.hud-3d-top {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px 8px 2px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+.hud-3d-moves {
+  position: relative !important;
+  width: 21% !important;
+  max-width: 82px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+.hud-3d-moves img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.hud-3d-moves #gameMoves {
+  position: absolute;
+  top: 47%;
+  left: 16%;
+  width: 68%;
+  height: 41%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #1694e8, #0e69be);
+  border-radius: 10px;
+  color: #fef9c3;
+  font-size: clamp(20px, 6vw, 28px);
+  font-weight: 900;
+  text-shadow: 0 2px 3px rgba(120, 53, 15, 0.85);
+}
+
+.hud-3d-progress {
+  position: relative !important;
+  flex: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin-top: 6px !important;
+}
+.hud-3d-progress > img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.hud-3d-target-pill {
+  position: absolute !important;
+  top: 4% !important;
+  left: 25% !important;
+  width: 50% !important;
+  height: 42% !important;
+  background: linear-gradient(180deg, #75b4e2, #4d88bc) !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 4px !important;
+}
+.hud-3d-target-pill #gameTargetIcon {
+  font-size: clamp(14px, 4vw, 18px);
+  line-height: 1;
+}
+.hud-3d-target-pill #gameTargetText {
+  color: #ffffff;
+  font-size: clamp(14px, 4vw, 18px);
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(12, 74, 110, 0.85);
+}
+.hud-3d-star-wrap {
+  position: absolute !important;
+  top: 63% !important;
+  left: 4% !important;
+  width: 92% !important;
+  height: 22% !important;
+  background: rgba(92, 45, 10, 0.72) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  overflow: visible !important;
+}
+.hud-3d-star-wrap .star-bar-fill {
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #fde047, #f59e0b) !important;
+}
+.hud-3d-star-wrap .star-markers {
+  position: absolute;
+  inset: -4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22% 0 24%;
+  pointer-events: none;
+}
+.hud-3d-star-wrap .star-mark {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.hud-3d-star-wrap .star-mark.lit {
+  color: #fde047;
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.95));
+}
+
+.hud-3d-score {
+  position: relative !important;
+  width: 21% !important;
+  max-width: 82px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-top: 8px !important;
+  flex-shrink: 0 !important;
+}
+.hud-3d-score img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.hud-3d-score #gameScore {
+  position: absolute;
+  top: 44%;
+  left: 14%;
+  width: 72%;
+  height: 41%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #fba921, #e87a10);
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: clamp(13px, 3.8vw, 17px);
+  font-weight: 900;
+  text-shadow: 0 2px 2px rgba(146, 64, 14, 0.85);
+}
+
+/* Bottom 3D Bar */
+.hud-3d-bottom {
+  position: relative !important;
+  width: 98% !important;
+  max-width: 420px !important;
+  margin: 0 auto 4px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: block !important;
+}
+.hud-3d-bottom-bg {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.hud-3d-pause {
+  position: absolute !important;
+  left: 1% !important;
+  top: 8% !important;
+  width: 12.5% !important;
+  height: 82% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+}
+.hud-3d-weapons {
+  position: static !important;
+}
+.hud-3d-weapon {
+  position: absolute !important;
+  top: 10% !important;
+  width: 11.5% !important;
+  height: 78% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  padding: 0 !important;
+}
+.hud-3d-weapon.w-hammer { left: 19.5% !important; }
+.hud-3d-weapon.w-bomb { left: 32.5% !important; }
+.hud-3d-weapon.w-rocket { left: 45% !important; }
+.hud-3d-weapon.armed {
+  box-shadow: 0 0 0 3px #fde047, 0 0 12px rgba(253, 224, 71, 0.9) !important;
+}
+.hud-3d-weapon .w-count {
+  position: absolute !important;
+  bottom: -2px !important;
+  right: -2px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  border-radius: 999px !important;
+  background: #0284c7 !important;
+  border: 2px solid #fff !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.hud-3d-level-title {
+  position: absolute !important;
+  left: 59.5% !important;
+  top: 20% !important;
+  width: 20.5% !important;
+  height: 58% !important;
+  background: linear-gradient(180deg, #f35325, #d63513) !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fef3c7 !important;
+  font-size: clamp(12px, 3.5vw, 15px) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px rgba(120, 20, 0, 0.75) !important;
+}
+.hud-3d-shuffle {
+  position: absolute !important;
+  right: 1% !important;
+  top: 8% !important;
+  width: 12.5% !important;
+  height: 84% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+}
+.hud-3d-shuffle #gameShuffleCount {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #d95212;
+  border: 2px solid #fef08a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
