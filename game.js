@@ -1676,7 +1676,7 @@
       else { state.userEmail = email; saveState(); renderAccountModal(); renderProfileModal(); }
     } catch (err) { alert(err.message || "Email login failed"); }
   });
-  $("accDeleteBtn").addEventListener("click", () => $("deleteAccountBtn").click());
+  $("accDeleteBtn").addEventListener("click", () => openModal("deleteAccountModal"));
   $("accSwitchBtn").addEventListener("click", async () => {
     saveState(); // Save current account's earned PopCoins before switching!
     await window.PopBackend?.signOut();
@@ -1743,10 +1743,12 @@
     saveState();
     renderProfileModal();
   });
-  $("deleteAccountBtn").addEventListener("click", async () => {
+  $("deleteAccountBtn").addEventListener("click", () => openModal("deleteAccountModal"));
+  $("confirmDeleteAccountBtn").addEventListener("click", async () => {
     try {
       await window.PopBackend?.deleteAccount();
     } catch { /* ignore in demo */ }
+    if (state.userEmail) localStorage.removeItem(getAccountStorageKey(state.userEmail));
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
   });

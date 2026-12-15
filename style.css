@@ -3940,6 +3940,68 @@ html, body {
 .ph-page-btn { cursor: pointer; }
 .ph-page-btn:disabled { opacity: 0.45; cursor: default; }
 .ph-page-num { background: #e2e8f0; }
+
+/* ================= 3D DELETE ACCOUNT SCREEN ================= */
+.del-shell {
+  background: #f8fafc;
+}
+.del-body {
+  flex: 1;
+  padding: 12px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.del-heading {
+  margin: 4px 0 14px;
+  font-size: 19px;
+  font-weight: 900;
+  color: #0f172a;
+}
+.del-desc {
+  margin: 0 0 22px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #1e293b;
+  max-width: 320px;
+}
+.del-coin-wrap {
+  width: 175px;
+  margin: auto 0;
+  filter: drop-shadow(0 12px 22px rgba(245, 158, 11, 0.25));
+}
+.del-coin-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.del-cancel-3d-btn {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  border-radius: 12px;
+  border: 2px solid #0284c7;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #0369a1, 0 8px 16px rgba(2, 132, 199, 0.28);
+  cursor: pointer;
+}
+.del-cancel-3d-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0369a1; }
+.del-confirm-link {
+  margin-top: 14px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+.del-confirm-link:active { color: #dc2626; }
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
 }

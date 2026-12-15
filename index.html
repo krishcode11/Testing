@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=327" />
+  <link rel="stylesheet" href="style.css?v=328" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -616,6 +616,32 @@
     </div>
   </div>
 
+  <!-- 3D Delete Account Confirmation Screen (Matches reference layout) -->
+  <div class="modal-backdrop hidden" id="deleteAccountModal">
+    <div class="profile-3d-shell del-shell">
+      <div class="account-top-bar">
+        <button class="profile-back-btn account-back-btn" data-close="deleteAccountModal" aria-label="Back">‹</button>
+        <h2 class="account-top-title">Delete Account</h2>
+      </div>
+
+      <div class="del-body">
+        <h3 class="del-heading">Permanently Delete Account</h3>
+        <p class="del-desc">
+          Are you sure you'd like to delete your PopCoins account? You will permanently lose access to all PopCoins games and forfeit all PopCoins Points. You will no longer be able to reconnect, reuse, or recover the account once deleted.
+        </p>
+
+        <div class="del-coin-wrap">
+          <img src="assets/icons_clean/broken_popcoin_3d.png" alt="Broken PopCoin" />
+        </div>
+
+        <button type="button" class="del-cancel-3d-btn" data-close="deleteAccountModal">Cancel</button>
+        <button type="button" class="del-confirm-link" id="confirmDeleteAccountBtn">Yes, permanently delete my account</button>
+      </div>
+
+      <div class="acc-ver-footer">v1.0.0</div>
+    </div>
+  </div>
+
   <!-- Daily Spin Wheel Modal -->
   <div class="modal-backdrop hidden" id="spinModal">
     <div class="modal-card center">
@@ -683,8 +709,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=327"></script>
-  <script src="admob-bridge.js?v=327"></script>
-  <script src="game.js?v=327"></script>
+  <script src="supabase-client.js?v=328"></script>
+  <script src="admob-bridge.js?v=328"></script>
+  <script src="game.js?v=328"></script>
 </body>
 </html>
