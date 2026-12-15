@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=313" />
+  <link rel="stylesheet" href="style.css?v=314" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -227,17 +227,29 @@
     </div>
   </div>
 
-  <!-- Level Result Modal (Win OR Lose Always Gives PopCoins!) -->
+  <!-- Level Result Modal (3D Win & Loss Cards) -->
   <div class="modal-backdrop hidden" id="resultModal">
-    <div class="modal-card center">
-      <div class="modal-emoji" id="resultEmoji">🎉</div>
-      <h2 id="resultTitle">Level Complete!</h2>
-      <p id="resultDesc">You earned +118 PopCoins!</p>
-      <div class="modal-actions">
-        <button class="btn-gold" id="resultPrimaryBtn">Next Level</button>
-        <button class="btn-ghost hidden" id="resultExtraMovesBtn">🎬 Watch Ad (+5 Moves)</button>
-        <button class="btn-ghost" id="resultHomeBtn">Back to Home</button>
+    <div class="result-3d-shell hidden" id="resultWinCard">
+      <img class="result-3d-bg" src="assets/icons_clean/result_win_wrap.png" alt="Level Completed" />
+      <img class="win-star s1" id="winStar1" src="assets/icons_clean/hud_star_3d.png" alt="Star 1" />
+      <img class="win-star s2" id="winStar2" src="assets/icons_clean/hud_star_3d.png" alt="Star 2" />
+      <img class="win-star s3" id="winStar3" src="assets/icons_clean/hud_star_3d.png" alt="Star 3" />
+      <div class="win-stats-box">
+        <div class="win-coins-line"><span class="coin-badge sm">P</span> <strong id="winCoinsText">+118 PopCoins</strong></div>
+        <div class="win-score-line" id="winScoreText">Score: 0</div>
       </div>
+      <button class="result-hit win-next-hit" id="winNextBtn" aria-label="Watch Ad and Next Level"></button>
+      <button class="result-hit win-menu-hit" id="winMenuBtn" aria-label="Home Menu"></button>
+    </div>
+
+    <div class="result-3d-shell hidden" id="resultLossCard">
+      <img class="result-3d-bg" src="assets/icons_clean/result_loss_wrap.png" alt="Level Failed" />
+      <div class="loss-target-box">
+        <span class="loss-target-ico" id="lossTargetIcon">❄️</span>
+        <strong class="loss-target-txt" id="lossTargetText">Target Missed: 0/4</strong>
+      </div>
+      <button class="result-hit loss-retry-hit" id="lossRetryBtn" aria-label="Watch Ad to Retry"></button>
+      <button class="result-hit loss-menu-hit" id="lossMenuBtn" aria-label="Home Menu"></button>
     </div>
   </div>
 
@@ -475,8 +487,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=313"></script>
-  <script src="admob-bridge.js?v=313"></script>
-  <script src="game.js?v=313"></script>
+  <script src="supabase-client.js?v=314"></script>
+  <script src="admob-bridge.js?v=314"></script>
+  <script src="game.js?v=314"></script>
 </body>
 </html>

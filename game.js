@@ -826,7 +826,8 @@
       linked.forEach(([r, c]) => {
         for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
           const nr = r + dr, nc = c + dc;
-          if (state.grid[nr]?.[nc]?.vault) initial.push([nr, nc]);
+          const adj = state.grid[nr]?.[nc];
+          if (adj && (adj.vault || adj.ice > 0)) initial.push([nr, nc]);
         }
       });
 
@@ -1030,33 +1031,31 @@
       state.vaultCoins += vaultCut;
       state.gamesToday++;
       state.sparks += 2;
-      state.level++;
+      state.level++; // Advance to NEXT level!
       state.lastGameplayPerf = Math.min(1.35, 1.0 + state.moves * 0.06 + (state.score / Math.max(1, cfg.targetScore)) * 0.15);
       state.rewardNonce++;
 
       // Weapon Unlock & Milestone Gifts!
       let weaponMsg = "";
-      if (state.level === WEAPON_UNLOCKS.hammer) { state.weapons.hammer += 2; weaponMsg = " 🔨 Hammer Unlocked (+2)!"; }
-      else if (state.level === WEAPON_UNLOCKS.bomb) { state.weapons.bomb += 2; weaponMsg = " 💣 Bomb Unlocked (+2)!"; }
-      else if (state.level === WEAPON_UNLOCKS.rocket) { state.weapons.rocket += 1; weaponMsg = " 🚀 Rocket Unlocked (+1)!"; }
-      else if (state.level % 5 === 0) { state.weapons.hammer += 1; weaponMsg = " +1 Milestone Hammer 🔨!"; }
+      if (state.level === WEAPON_UNLOCKS.hammer) { state.weapons.hammer += 2; weaponMsg = " • +2 Hammer 🔨!"; }
+      else if (state.level === WEAPON_UNLOCKS.bomb) { state.weapons.bomb += 2; weaponMsg = " • +2 Bomb 💣!"; }
+      else if (state.level === WEAPON_UNLOCKS.rocket) { state.weapons.rocket += 1; weaponMsg = " • +1 Rocket 🚀!"; }
+      else if (state.level % 5 === 0) { state.weapons.hammer += 1; weaponMsg = " • +1 Hammer 🔨!"; }
 
       saveState();
       renderHomeUI();
       playWinSound();
-      if (cfg.level >= 3 && cfg.level % 2 === 0) {
-        window.PopAds?.showInterstitialAd().then((watched) => {
-          state.lastAdFullWatched = Boolean(watched);
-          saveState();
-        });
-      }
 
-      $("resultEmoji").textContent = "🎉";
-      $("resultTitle").textContent = `LEVEL ${cfg.level} COMPLETE!`;
-      $("resultDesc").textContent = `+${reward} PopCoins (incl. +${leftoverBonus} Fireworks bonus!)${weaponMsg}`;
-      $("resultExtraMovesBtn").classList.add("hidden");
-      $("resultPrimaryBtn").textContent = "Next Level";
-      $("resultPrimaryBtn").onclick = async () => {
+      const starPct = Math.round((state.score / Math.max(1, cfg.targetScore)) * 100);
+      const earnedStars = starPct >= 100 ? 3 : starPct >= 66 ? 2 : 1;
+      $("resultWinCard").classList.remove("hidden");
+      $("resultLossCard").classList.add("hidden");
+      ["winStar1", "winStar2", "winStar3"].forEach((id, idx) => {
+        $(id).src = idx < earnedStars ? "assets/icons_clean/hud_star_3d.png" : "assets/icons_clean/hud_star_grey_3d.png";
+      });
+      $("winCoinsText").textContent = `+${reward} PopCoins${weaponMsg}`;
+      $("winScoreText").textContent = `Score: ${state.score.toLocaleString()}`;
+      $("winNextBtn").onclick = async () => {
         if (state.energy <= 0) { showHomeScreen(); return; }
         const watched = await window.PopAds?.showInterstitialAd();
         if (watched) state.lastAdFullWatched = true;
@@ -1064,33 +1063,36 @@
         saveState();
         showPreLevelModal(state.level);
       };
+      $("winMenuBtn").onclick = showHomeScreen;
       openModal("resultModal");
     } else if (state.moves <= 0) {
-      // No win/loss punishment: always reward proportional to gameplay progress!
+      // Strict LOSS: keep SAME level (do NOT increment state.level)
+      const curProg = cfg.mode === "stars"
+        ? Math.min(cfg.targetCount, state.score >= cfg.targetScore ? cfg.targetCount : 0)
+        : Math.min(cfg.targetCount, state.targetProgress);
       const progressRatio = cfg.mode === "stars"
         ? Math.min(1, state.score / Math.max(1, cfg.targetScore))
-        : Math.min(1, state.targetProgress / Math.max(1, cfg.targetCount));
-      const earned = Math.max(25, Math.round(cfg.nextReward * (0.35 + progressRatio * 0.45)));
-      state.popCoins += earned;
+        : Math.min(1, curProg / Math.max(1, cfg.targetCount));
       state.gamesToday++;
       state.lastGameplayPerf = Math.max(0.75, Math.min(1.15, 0.75 + progressRatio * 0.4));
       state.rewardNonce++;
       saveState();
       renderHomeUI();
-      playTone(220, 0.2, "triangle", 0.12);
+      playTone(190, 0.28, "sawtooth", 0.12);
 
-      $("resultEmoji").textContent = "🪙";
-      $("resultTitle").textContent = "Nice Run!";
-      $("resultDesc").textContent = `You earned +${earned} PopCoins from your gameplay!`;
-      $("resultExtraMovesBtn").classList.remove("hidden");
-      $("resultPrimaryBtn").textContent = "Next Round";
-      $("resultPrimaryBtn").onclick = async () => {
+      $("resultWinCard").classList.add("hidden");
+      $("resultLossCard").classList.remove("hidden");
+      $("lossTargetIcon").textContent = cfg.icon;
+      $("lossTargetText").textContent = `Target Missed: ${curProg}/${cfg.targetCount}`;
+      $("lossRetryBtn").onclick = async () => {
+        if (state.energy <= 0) { showHomeScreen(); return; }
         const watched = await window.PopAds?.showInterstitialAd();
         state.lastAdFullWatched = Boolean(watched);
         state.rewardNonce++;
         saveState();
-        showPreLevelModal(cfg.level);
+        showPreLevelModal(cfg.level); // Retry SAME level!
       };
+      $("lossMenuBtn").onclick = showHomeScreen;
       openModal("resultModal");
     }
   }
@@ -1169,8 +1171,6 @@
   $("pauseMusicBtn").addEventListener("click", () => { state.musicOn = !state.musicOn; $("pauseMusicBtn").style.opacity = state.musicOn ? "1" : "0.45"; saveState(); });
   $("pauseSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; $("pauseSoundBtn").textContent = state.soundOn ? "🔊" : "🔇"; saveState(); });
 
-  $("resultHomeBtn").addEventListener("click", showHomeScreen);
-  $("resultExtraMovesBtn").addEventListener("click", () => { state.moves += 5; closeModal("resultModal"); renderGameHUD(); playWinSound(); });
 
   $("gameShuffleBtn").addEventListener("click", () => {
     if (state.shuffles <= 0) return;

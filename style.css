@@ -3318,6 +3318,103 @@ html, body {
 .hud-3d-weapon .w-count.is-locked {
   display: none !important;
 }
+
+/* ================= 3D WIN & LOSS RESULT MODALS ================= */
+.result-3d-shell {
+  position: relative;
+  width: 92%;
+  max-width: 365px;
+}
+.result-3d-bg {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.win-star {
+  position: absolute;
+  transform: translateX(-50%);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(180, 83, 9, 0.45));
+}
+.win-star.s1 { top: 25.5%; left: 28.5%; width: 20%; transform: translateX(-50%) rotate(-10deg); }
+.win-star.s2 { top: 18.5%; left: 49.5%; width: 24%; }
+.win-star.s3 { top: 25.5%; left: 71.5%; width: 20%; transform: translateX(-50%) rotate(10deg); }
+
+.win-stats-box {
+  position: absolute;
+  top: 66.5%;
+  left: 17%;
+  width: 66%;
+  height: 16%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.win-coins-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fde047;
+  font-size: clamp(16px, 4.5vw, 20px);
+  font-weight: 900;
+  -webkit-text-stroke: 1px #78350f;
+  text-shadow: 0 2px 0 #92400e, 0 3px 5px rgba(0, 0, 0, 0.35);
+}
+.win-score-line {
+  color: #fef3c7;
+  font-size: clamp(15px, 4.2vw, 19px);
+  font-weight: 900;
+  -webkit-text-stroke: 1px #78350f;
+  text-shadow: 0 2px 0 #92400e, 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.loss-target-box {
+  position: absolute;
+  top: 67.5%;
+  left: 20%;
+  width: 60%;
+  height: 9.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+.loss-target-ico {
+  font-size: clamp(24px, 6.5vw, 30px);
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+.loss-target-txt {
+  color: #fef3c7;
+  font-size: clamp(14px, 3.8vw, 17px);
+  font-weight: 900;
+  -webkit-text-stroke: 0.8px #450a0a;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+}
+
+.result-hit {
+  position: absolute;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.result-hit:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.14);
+}
+.win-next-hit { bottom: 1.5%; left: 18%; width: 50%; height: 12%; }
+.win-menu-hit { bottom: 1.5%; right: 16%; width: 15%; height: 12%; }
+.loss-retry-hit { bottom: 1.5%; left: 19%; width: 46%; height: 11%; }
+.loss-menu-hit { bottom: 1.5%; right: 18%; width: 17%; height: 11%; }
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
 }
