@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=325" />
+  <link rel="stylesheet" href="style.css?v=326" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -541,12 +541,13 @@
             <button type="button" class="acc-pencil-btn" id="accEditEmailBtn" aria-label="Edit Email">✎</button>
           </div>
           <div class="p-divider"></div>
-          <div class="p-row">
+          <button type="button" class="p-row p-click" id="accPointsRow">
             <div class="p-row-left">
               <span class="p-ico gold">🪙</span>
               <span class="p-label"><span id="accPointsVal">0</span> Points</span>
             </div>
-          </div>
+            <span class="p-chev">›</span>
+          </button>
           <div class="p-divider"></div>
           <div class="p-row">
             <div class="p-row-left">
@@ -583,6 +584,35 @@
       </div>
 
       <div class="acc-ver-footer">v1.0.0</div>
+    </div>
+  </div>
+
+  <!-- 3D Points History Screen (Matches reference layout) -->
+  <div class="modal-backdrop hidden" id="pointsHistoryModal">
+    <div class="profile-3d-shell ph-shell">
+      <div class="ph-hero">
+        <div class="account-top-bar">
+          <button class="profile-back-btn account-back-btn" data-close="pointsHistoryModal" aria-label="Back">‹</button>
+          <h2 class="account-top-title">Points History</h2>
+        </div>
+        <div class="ph-balance-row">
+          <span class="coin-badge xl">P</span>
+          <strong class="ph-balance-num" id="phTotalPoints">0</strong>
+        </div>
+      </div>
+
+      <div class="ph-toolbar">
+        <span class="ph-recent-lbl">Recent Activity</span>
+        <button type="button" class="ph-filter-btn" id="phFilterBtn">☰ <span id="phFilterLabel">Filters: All</span></button>
+      </div>
+
+      <ul class="ph-list" id="phActivityList"></ul>
+
+      <div class="ph-pager">
+        <button type="button" class="ph-page-btn" id="phPrevBtn">‹</button>
+        <span class="ph-page-num" id="phPageNum">1</span>
+        <button type="button" class="ph-page-btn" id="phNextBtn">›</button>
+      </div>
     </div>
   </div>
 
@@ -653,8 +683,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=325"></script>
-  <script src="admob-bridge.js?v=325"></script>
-  <script src="game.js?v=325"></script>
+  <script src="supabase-client.js?v=326"></script>
+  <script src="admob-bridge.js?v=326"></script>
+  <script src="game.js?v=326"></script>
 </body>
 </html>

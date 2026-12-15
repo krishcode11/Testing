@@ -45,6 +45,7 @@
     musicOn: true,
     grid: [],
     history: [],
+    pointsLog: [],
     inbox: [
       {
         id: "welcome-1",
@@ -547,6 +548,7 @@
         soundOn: typeof saved.soundOn === "boolean" ? saved.soundOn : true,
         musicOn: typeof saved.musicOn === "boolean" ? saved.musicOn : true,
         history: Array.isArray(saved.history) ? saved.history : [],
+        pointsLog: Array.isArray(saved.pointsLog) ? saved.pointsLog : [],
         inbox: Array.isArray(saved.inbox) && saved.inbox.length ? saved.inbox : state.inbox,
       });
       applyDailyResetIfNeeded(state.lastActiveDate);
@@ -562,7 +564,7 @@
         level: state.level, comboMeter: state.comboMeter,
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
         lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
-        userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, inbox: state.inbox,
+        userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, pointsLog: state.pointsLog, inbox: state.inbox,
       }));
     } catch { /* ignore */ }
   }
@@ -742,6 +744,53 @@
     $("questList").innerHTML = quests
       .map((q) => `<li><span><strong>${q.title}</strong> (${q.cur}/${q.max})</span><span>${q.reward}</span></li>`)
       .join("");
+  }
+
+  function recordPointsEvent(title, delta) {
+    if (!delta) return;
+    state.pointsLog.unshift({
+      title,
+      delta,
+      at: new Date().toISOString(),
+    });
+    if (state.pointsLog.length > 100) state.pointsLog.length = 100;
+  }
+
+  let phFilterMode = "all"; // 'all' | 'earn' | 'spend'
+  let phPage = 1;
+  function renderPointsHistoryModal() {
+    $("phTotalPoints").textContent = state.popCoins.toLocaleString();
+    $("phFilterLabel").textContent = phFilterMode === "earn" ? "Earned (+)" : phFilterMode === "spend" ? "Cash Out (-)" : "Filters: All";
+    const combined = state.pointsLog.length
+      ? state.pointsLog
+      : state.history.map((h) => ({ title: `Cash Out (${h.network})`, delta: -Number(h.popcoins_spent || h.amount || 0), at: h.created_at || new Date().toISOString() }));
+    const filtered = combined.filter((item) =>
+      phFilterMode === "earn" ? item.delta > 0 : phFilterMode === "spend" ? item.delta < 0 : true
+    );
+    const perPage = 8;
+    const maxPage = Math.max(1, Math.ceil(filtered.length / perPage));
+    phPage = Math.max(1, Math.min(maxPage, phPage));
+    const slice = filtered.slice((phPage - 1) * perPage, phPage * perPage);
+    $("phPageNum").textContent = phPage;
+    $("phPrevBtn").disabled = phPage <= 1;
+    $("phNextBtn").disabled = phPage >= maxPage;
+    $("phActivityList").innerHTML = slice.length
+      ? slice.map((item) => {
+          const isPlus = item.delta > 0;
+          const dt = new Date(item.at).toLocaleString([], { month: "long", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
+          return `
+          <li>
+            <div class="ph-item-left">
+              <span class="ph-item-ico ${isPlus ? "earn" : "spend"}">${isPlus ? "🪙" : "P"}</span>
+              <div>
+                <div class="ph-item-title">${item.title}</div>
+                <div class="ph-item-date">${dt}</div>
+              </div>
+            </div>
+            <div class="ph-item-amt ${isPlus ? "plus" : "minus"}">${isPlus ? "+" : ""}${item.delta.toLocaleString()}</div>
+          </li>`;
+        }).join("")
+      : `<li class="ph-empty">No points activity yet. Play a level or claim a quest!</li>`;
   }
 
   function renderAccountModal() {
@@ -1281,6 +1330,7 @@
       const vaultCut = Math.max(5, Math.round(reward * 0.1));
       state.popCoins += reward;
       state.vaultCoins += vaultCut;
+      recordPointsEvent(`Level ${cfg.level} Reward`, reward);
       state.gamesToday++;
       state.sparks += 2;
       state.level++; // Advance to NEXT level!
@@ -1464,6 +1514,7 @@
   function grantAdReward(coins = 52) {
     window.PopAds?.showRewardedAd(() => {
       state.popCoins += coins; state.energy = Math.min(MAX_ENERGY, state.energy + 1);
+      recordPointsEvent("Ad Reward", coins);
       state.lastAdFullWatched = true;
       state.rewardNonce++;
       saveState(); renderHomeUI(); playWinSound();
@@ -1520,7 +1571,7 @@
   $("openVaultBtn").addEventListener("click", () => { $("modalVaultCoins").textContent = state.vaultCoins; openModal("vaultModal"); });
   $("claimVaultBtn").addEventListener("click", () => {
     if (state.vaultCoins <= 0) return;
-    state.popCoins += state.vaultCoins; state.vaultCoins = 0; saveState(); renderHomeUI(); $("modalVaultCoins").textContent = 0; playWinSound();
+    state.popCoins += state.vaultCoins; recordPointsEvent("Vault Claim", state.vaultCoins); state.vaultCoins = 0; saveState(); renderHomeUI(); $("modalVaultCoins").textContent = 0; playWinSound();
   });
 
   $("openReferBtn").addEventListener("click", () => {
@@ -1618,7 +1669,15 @@
     renderProfileModal();
     $("accEmailForm").classList.remove("hidden");
   });
-  $("profilePointsRow").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
+  $("profilePointsRow").addEventListener("click", () => { phPage = 1; renderPointsHistoryModal(); openModal("pointsHistoryModal"); });
+  $("accPointsRow").addEventListener("click", () => { phPage = 1; renderPointsHistoryModal(); openModal("pointsHistoryModal"); });
+  $("phFilterBtn").addEventListener("click", () => {
+    phFilterMode = phFilterMode === "all" ? "earn" : phFilterMode === "earn" ? "spend" : "all";
+    phPage = 1;
+    renderPointsHistoryModal();
+  });
+  $("phPrevBtn").addEventListener("click", () => { if (phPage > 1) { phPage--; renderPointsHistoryModal(); } });
+  $("phNextBtn").addEventListener("click", () => { phPage++; renderPointsHistoryModal(); });
   $("profileCashoutBtn").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
   $("profileReferRow").addEventListener("click", () => {
     closeModal("profileModal");
@@ -1644,6 +1703,7 @@
     if (code === "POP100" || code === "WELCOME" || code.startsWith("POP-")) {
       localStorage.setItem(usedKey, "1");
       state.popCoins += 100;
+      recordPointsEvent(`Secret Code (${code})`, 100);
       saveState(); renderHomeUI(); renderProfileModal();
       $("secretCodeInput").value = "";
       msg.textContent = "🎉 +100 PopCoins credited!";
@@ -1684,6 +1744,7 @@
       const res = await window.PopBackend?.requestCashout(network, addr);
       state.popCoins -= minCoins;
       state.firstCashoutDone = true;
+      recordPointsEvent(`Cash Out (${network})`, -minCoins);
       state.history.unshift({
         network,
         amount: minCoins,
