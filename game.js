@@ -866,6 +866,9 @@
       $("openWalletBtn")?.classList.add("hidden");
       $("openOfferwallBtn")?.classList.add("hidden");
       $("profileCashoutBtn")?.classList.add("hidden");
+      $("authSignedOutView")?.classList.add("hidden");
+      $("profileAccountRow")?.classList.add("hidden");
+      $("profileEmailText")?.closest?.("div")?.classList?.add("hidden");
     }
     renderInboxBadge();
   }
@@ -1325,7 +1328,7 @@
 
   function renderProfileModal() {
     const signedIn = Boolean(state.userEmail);
-    $("authSignedOutView").classList.toggle("hidden", signedIn);
+    $("authSignedOutView").classList.toggle("hidden", signedIn || Boolean(window.PopAds?.isCrazyGames?.()));
     $("authSignedInView").classList.toggle("hidden", !signedIn);
     $("userEmailText").textContent = signedIn ? state.userEmail : "Tap to Sign In with Google / Email";
     $("profilePointsVal").textContent = state.popCoins.toLocaleString();
@@ -2353,7 +2356,7 @@
   $("openInfoBtn").addEventListener("click", () => openModal("infoModal"));
   $("pvInfoBtn")?.addEventListener("click", () => openModal("vaultInfoModal"));
   $("openQuestsBtn").addEventListener("click", () => {
-    if (!state.userEmail) {
+    if (!state.userEmail && !window.PopAds?.isCrazyGames?.()) {
       openModal("guestQuestModal");
       return;
     }
