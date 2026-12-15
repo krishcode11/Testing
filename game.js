@@ -38,9 +38,10 @@
     lastGameplayPerf: 1.0,
     rewardNonce: 0,
     userEmail: null,
-    inviteCode: "POP-7X92K",
+    inviteCode: "",
     referCount: 0,
     referEarned: 0,
+    redeemedRefCode: null,
     soundOn: true,
     musicOn: true,
     grid: [],
@@ -524,6 +525,51 @@
   }
 
   // --- Persistence ---
+  const REF_DIR_KEY = "popcoins_ref_directory_v1";
+  function generateInviteCode(seedStr) {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let h = 2166136261;
+    const s = seedStr || `guest-${Date.now()}-${Math.random()}`;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    let out = "POP-";
+    for (let i = 0; i < 5; i++) {
+      out += chars[Math.abs((h >>> (i * 5)) ^ (h >>> 3)) % chars.length];
+    }
+    return out;
+  }
+
+  function loadRefDirectory() {
+    try { return JSON.parse(localStorage.getItem(REF_DIR_KEY) || "{}"); } catch { return {}; }
+  }
+  function registerInviteOwner(code, emailKey) {
+    if (!code) return;
+    try {
+      const dir = loadRefDirectory();
+      dir[code.toUpperCase()] = emailKey || "guest";
+      localStorage.setItem(REF_DIR_KEY, JSON.stringify(dir));
+    } catch { /* ignore */ }
+  }
+
+  function creditReferrerByCode(code) {
+    const clean = (code || "").trim().toUpperCase();
+    if (!clean || clean === (state.inviteCode || "").toUpperCase()) return false;
+    const dir = loadRefDirectory();
+    const ownerEmail = dir[clean];
+    if (!ownerEmail) return false;
+    const snap = loadAccountSnapshot(ownerEmail === "guest" ? null : ownerEmail);
+    if (!snap) return false;
+    snap.referCount = (Number(snap.referCount) || 0) + 1;
+    snap.referEarned = (Number(snap.referEarned) || 0) + 100;
+    snap.popCoins = (Number(snap.popCoins) || 0) + 100;
+    if (!Array.isArray(snap.pointsLog)) snap.pointsLog = [];
+    snap.pointsLog.unshift({ title: `Referral Bonus (${clean})`, delta: 100, at: new Date().toISOString() });
+    localStorage.setItem(getAccountStorageKey(ownerEmail === "guest" ? null : ownerEmail), JSON.stringify(snap));
+    return true;
+  }
+
   function getAccountStorageKey(email) {
     return `${STORAGE_KEY}__${(email || "guest").toLowerCase()}`;
   }
@@ -559,6 +605,10 @@
         lastGameplayPerf: typeof src.lastGameplayPerf === "number" ? src.lastGameplayPerf : 1.0,
         rewardNonce: typeof src.rewardNonce === "number" ? src.rewardNonce : 0,
         userEmail: saved.userEmail || src.userEmail || null,
+        inviteCode: src.inviteCode || generateInviteCode(saved.userEmail || src.userEmail),
+        referCount: typeof src.referCount === "number" ? src.referCount : 0,
+        referEarned: typeof src.referEarned === "number" ? src.referEarned : 0,
+        redeemedRefCode: src.redeemedRefCode || null,
         soundOn: typeof src.soundOn === "boolean" ? src.soundOn : true,
         musicOn: typeof src.musicOn === "boolean" ? src.musicOn : true,
         history: Array.isArray(src.history) ? src.history : [],
@@ -571,6 +621,7 @@
 
   function saveState() {
     try {
+      if (!state.inviteCode) state.inviteCode = generateInviteCode(state.userEmail);
       const payload = JSON.stringify({
         popCoins: state.popCoins, vaultCoins: state.vaultCoins, energy: state.energy,
         sparks: state.sparks, streakDays: state.streakDays, gamesToday: state.gamesToday,
@@ -578,10 +629,13 @@
         level: state.level, comboMeter: state.comboMeter,
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
         lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
-        userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, pointsLog: state.pointsLog, inbox: state.inbox,
+        userEmail: state.userEmail, inviteCode: state.inviteCode, referCount: state.referCount,
+        referEarned: state.referEarned, redeemedRefCode: state.redeemedRefCode,
+        soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, pointsLog: state.pointsLog, inbox: state.inbox,
       });
       localStorage.setItem(STORAGE_KEY, payload);
       localStorage.setItem(getAccountStorageKey(state.userEmail), payload);
+      registerInviteOwner(state.inviteCode, state.userEmail || "guest");
     } catch { /* ignore */ }
   }
 
@@ -1591,6 +1645,13 @@
   });
 
   $("openReferBtn").addEventListener("click", () => {
+    if (!state.inviteCode) state.inviteCode = generateInviteCode(state.userEmail);
+    const dir = loadRefDirectory();
+    const freshSnap = loadAccountSnapshot(state.userEmail);
+    if (freshSnap) {
+      state.referCount = Math.max(state.referCount || 0, freshSnap.referCount || 0);
+      state.referEarned = Math.max(state.referEarned || 0, freshSnap.referEarned || 0);
+    }
     $("myInviteCode").textContent = state.inviteCode; $("referCount").textContent = state.referCount;
     $("referEarned").textContent = `${state.referEarned} PopCoins`; openModal("referModal");
   });
@@ -1706,6 +1767,13 @@
   $("profileCashoutBtn").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
   $("profileReferRow").addEventListener("click", () => {
     closeModal("profileModal");
+    if (!state.inviteCode) state.inviteCode = generateInviteCode(state.userEmail);
+    const dir = loadRefDirectory();
+    const freshSnap = loadAccountSnapshot(state.userEmail);
+    if (freshSnap) {
+      state.referCount = Math.max(state.referCount || 0, freshSnap.referCount || 0);
+      state.referEarned = Math.max(state.referEarned || 0, freshSnap.referEarned || 0);
+    }
     $("myInviteCode").textContent = state.inviteCode; $("referCount").textContent = state.referCount;
     $("referEarned").textContent = `${state.referEarned} PopCoins`; openModal("referModal");
   });
@@ -1724,14 +1792,24 @@
       renderProfileModal();
     }
   });
-  $("secretCodeBtn").addEventListener("click", () => {
+  $("secretCodeBtn").addEventListener("click", async () => {
     const code = ($("secretCodeInput").value || "").trim().toUpperCase();
     const msg = $("secretCodeMsg");
     if (!code) { msg.textContent = "Enter a secret or promo code first."; return; }
+    if (code === (state.inviteCode || "").toUpperCase()) { msg.textContent = "You cannot redeem your own referral code!"; return; }
     const usedKey = `used_secret_${code}`;
     if (localStorage.getItem(usedKey)) { msg.textContent = "Code already redeemed!"; return; }
     if (code === "POP100" || code === "WELCOME" || code.startsWith("POP-")) {
+      if (code.startsWith("POP-") && state.redeemedRefCode) {
+        msg.textContent = "Referral code already redeemed on this account!";
+        return;
+      }
       localStorage.setItem(usedKey, "1");
+      if (code.startsWith("POP-")) {
+        state.redeemedRefCode = code;
+        creditReferrerByCode(code);
+        await window.PopBackend?.applyReferralCode(code);
+      }
       state.popCoins += 100;
       recordPointsEvent(`Secret Code (${code})`, 100);
       saveState(); renderHomeUI(); renderProfileModal();
@@ -1828,7 +1906,10 @@
     state.sparks = Math.max(state.sparks || 4, acctSnap?.sparks || 4, Number(prof.sparks || 4));
     state.streakDays = Math.max(state.streakDays || 0, acctSnap?.streakDays || 0, Number(prof.streak_days || 0));
     state.level = Math.max(state.level || 1, acctSnap?.level || 1, Number(prof.current_level || 1));
-    state.inviteCode = prof.invite_code || acctSnap?.inviteCode || state.inviteCode;
+    state.inviteCode = prof.invite_code || acctSnap?.inviteCode || generateInviteCode(prof.email);
+    state.referCount = Math.max(state.referCount || 0, acctSnap?.referCount || 0, Number(prof.refer_count || 0));
+    state.referEarned = Math.max(state.referEarned || 0, acctSnap?.referEarned || 0);
+    state.redeemedRefCode = acctSnap?.redeemedRefCode || state.redeemedRefCode || null;
     state.firstCashoutDone = Boolean(prof.first_cashout_done || acctSnap?.firstCashoutDone || state.firstCashoutDone);
     if (Array.isArray(acctSnap?.pointsLog) && acctSnap.pointsLog.length > state.pointsLog.length) {
       state.pointsLog = acctSnap.pointsLog;

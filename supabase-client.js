@@ -101,7 +101,27 @@
       .select("email, popcoins, vault_coins, energy, sparks, streak_days, current_level, invite_code, first_cashout_done")
       .eq("id", user.id)
       .single();
-    return { email: user.email, ...(data || {}) };
+
+    let referCount = 0;
+    try {
+      const { count } = await client
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("referred_by", user.id);
+      referCount = Number(count || 0);
+    } catch { /* ignore */ }
+
+    return { email: user.email, ...(data || {}), refer_count: referCount };
+  }
+
+  async function applyReferralCode(code) {
+    if (!client || !code) return false;
+    try {
+      const { data } = await client.rpc("apply_referral_code", { p_invite_code: code.trim().toUpperCase() });
+      return Boolean(data);
+    } catch {
+      return false;
+    }
   }
 
   async function fetchCashouts() {
@@ -146,6 +166,7 @@
       signInWithGoogle,
       signInWithEmail,
       fetchProfile,
+      applyReferralCode,
       fetchCashouts,
       requestCashout,
       signOut,
