@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=337" />
+  <link rel="stylesheet" href="style.css?v=338" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -718,6 +718,35 @@
     </div>
   </div>
 
+  <!-- 3D Edit Profile Screen (Pencil Icon from User Page) -->
+  <div class="modal-backdrop hidden" id="editProfileModal">
+    <div class="profile-3d-shell">
+      <div class="account-top-bar">
+        <button class="profile-back-btn account-back-btn" data-close="editProfileModal" aria-label="Back">‹</button>
+        <h2 class="account-top-title">Edit Profile</h2>
+      </div>
+      <div class="profile-cards-scroll">
+        <div class="profile-3d-card ep-avatar-card">
+          <img class="ep-avatar-preview" src="assets/icons_clean/profile_avatar_3d.png" alt="Avatar" />
+          <div class="ep-avatar-note">PopCoins 3D Mascot</div>
+        </div>
+
+        <form id="editProfileForm" class="profile-3d-card ep-form-card">
+          <label class="ep-field-lbl" for="editDisplayNameInput">Display Name</label>
+          <input type="text" id="editDisplayNameInput" class="ep-input" maxlength="24" placeholder="Enter your name" required />
+
+          <label class="ep-field-lbl" for="editHandleInput">Username (@handle)</label>
+          <input type="text" id="editHandleInput" class="ep-input" maxlength="20" placeholder="@username" required />
+
+          <label class="ep-field-lbl" for="editBioNoteInput">Player Bio / Tagline</label>
+          <input type="text" id="editBioNoteInput" class="ep-input" maxlength="40" placeholder="Crypto Puzzle Pro" />
+
+          <button type="submit" class="del-cancel-3d-btn ep-save-btn">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Daily Spin Wheel Modal -->
   <div class="modal-backdrop hidden" id="spinModal">
     <div class="modal-card center">
@@ -785,8 +814,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=337"></script>
-  <script src="admob-bridge.js?v=337"></script>
-  <script src="game.js?v=337"></script>
+  <script src="supabase-client.js?v=338"></script>
+  <script src="admob-bridge.js?v=338"></script>
+  <script src="game.js?v=338"></script>
 </body>
 </html>

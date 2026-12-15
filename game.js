@@ -40,6 +40,9 @@
     lastGameplayPerf: 1.0,
     rewardNonce: 0,
     userEmail: null,
+    displayName: "",
+    userHandle: "",
+    bioNote: "",
     inviteCode: "",
     referCount: 0,
     referEarned: 0,
@@ -587,7 +590,7 @@
       gamesToday: 0, dailySpinClaimed: false, mult2xLeft: 0, mult2xGrantedToday: false,
       lastActiveDate: getTodayDateKey(), level: 1, comboMeter: 0,
       weapons: { hammer: 0, bomb: 0, rocket: 0 }, firstCashoutDone: false,
-      userEmail: email || null, inviteCode: generateInviteCode(email),
+      userEmail: email || null, displayName: "", userHandle: "", bioNote: "", inviteCode: generateInviteCode(email),
       referCount: 0, referEarned: 0, redeemedRefCode: null, referrals: [],
       history: [], pointsLog: [],
     });
@@ -613,6 +616,9 @@
         weapons: snap.weapons && typeof snap.weapons === "object" ? snap.weapons : { hammer: 0, bomb: 0, rocket: 0 },
         firstCashoutDone: Boolean(snap.firstCashoutDone),
         userEmail: newEmail || null,
+        displayName: snap.displayName || "",
+        userHandle: snap.userHandle || "",
+        bioNote: snap.bioNote || "",
         inviteCode: snap.inviteCode || generateInviteCode(newEmail),
         referCount: typeof snap.referCount === "number" ? snap.referCount : 0,
         referEarned: typeof snap.referEarned === "number" ? snap.referEarned : 0,
@@ -671,6 +677,9 @@
         lastGameplayPerf: typeof src.lastGameplayPerf === "number" ? src.lastGameplayPerf : 1.0,
         rewardNonce: typeof src.rewardNonce === "number" ? src.rewardNonce : 0,
         userEmail: saved.userEmail || src.userEmail || null,
+        displayName: src.displayName || "",
+        userHandle: src.userHandle || "",
+        bioNote: src.bioNote || "",
         inviteCode: src.inviteCode || generateInviteCode(saved.userEmail || src.userEmail),
         referCount: typeof src.referCount === "number" ? src.referCount : 0,
         referEarned: typeof src.referEarned === "number" ? src.referEarned : 0,
@@ -700,7 +709,8 @@
         level: state.level, comboMeter: state.comboMeter,
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
         lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
-        userEmail: state.userEmail, inviteCode: state.inviteCode, referCount: state.referCount,
+        userEmail: state.userEmail, displayName: state.displayName, userHandle: state.userHandle, bioNote: state.bioNote,
+        inviteCode: state.inviteCode, referCount: state.referCount,
         referEarned: state.referEarned, redeemedRefCode: state.redeemedRefCode, referrals: state.referrals,
         soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, pointsLog: state.pointsLog, inbox: state.inbox,
       });
@@ -954,9 +964,10 @@
     $("authSignedInView").classList.toggle("hidden", !signedIn);
     $("userEmailText").textContent = signedIn ? state.userEmail : "Tap to Sign In with Google / Email";
     $("profilePointsVal").textContent = state.popCoins.toLocaleString();
-    const displayName = localStorage.getItem("popcoins_display_name") || (signedIn ? state.userEmail.split("@")[0] : "PopCoins Player");
+    const displayName = state.displayName || (signedIn ? state.userEmail.split("@")[0] : "PopCoins Player");
+    const cleanHandle = (state.userHandle || displayName).toLowerCase().replace(/[^a-z0-9_]/g, "") || "popcoins";
     $("profileDisplayName").textContent = displayName;
-    $("profileHandle").textContent = `@${displayName.toLowerCase().replace(/[^a-z0-9]/g, "") || "popcoins"}`;
+    $("profileHandle").textContent = `@${cleanHandle}${state.bioNote ? " • " + state.bioNote : ""}`;
     $("profileMusicToggle").classList.toggle("on", Boolean(state.musicOn));
     $("toggleSoundBtn").classList.toggle("on", Boolean(state.soundOn));
   }
@@ -1890,12 +1901,25 @@
     setTimeout(() => ($("copySupportEmailBtn").textContent = "📋 Copy Email"), 1500);
   });
   $("profileEditNameBtn").addEventListener("click", () => {
-    const cur = $("profileDisplayName").textContent;
-    const next = prompt("Enter display name:", cur);
-    if (next && next.trim()) {
-      localStorage.setItem("popcoins_display_name", next.trim().slice(0, 24));
-      renderProfileModal();
-    }
+    const signedIn = Boolean(state.userEmail);
+    const curName = state.displayName || (signedIn ? state.userEmail.split("@")[0] : "PopCoins Player");
+    const curHandle = state.userHandle || curName.toLowerCase().replace(/[^a-z0-9_]/g, "") || "popcoins";
+    $("editDisplayNameInput").value = curName;
+    $("editHandleInput").value = `@${curHandle.replace(/^@/, "")}`;
+    $("editBioNoteInput").value = state.bioNote || "";
+    openModal("editProfileModal");
+  });
+  $("editProfileForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nextName = ($("editDisplayNameInput").value || "").trim().slice(0, 24);
+    const nextHandle = ($("editHandleInput").value || "").trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20);
+    const nextBio = ($("editBioNoteInput").value || "").trim().slice(0, 40);
+    if (nextName) state.displayName = nextName;
+    if (nextHandle) state.userHandle = nextHandle;
+    state.bioNote = nextBio;
+    saveState();
+    renderProfileModal();
+    closeModal("editProfileModal");
   });
   $("secretCodeBtn").addEventListener("click", async () => {
     const code = ($("secretCodeInput").value || "").trim().toUpperCase();
