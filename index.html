@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=360" />
+  <link rel="stylesheet" href="style.css?v=361" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -100,6 +100,10 @@
       <!-- Middle Columns: Left Stack & Right Stack -->
       <section class="mid-columns">
         <div class="left-stack">
+          <button class="sprite-card-btn mult2x-sprite" id="multiplier2xBtn">
+            <img src="assets/icons_clean/available_2x_multiplier.png" alt="2X Multiplier" />
+            <span class="live-pill mult2x-live" id="mult2xProgress">0/5 GAMES</span>
+          </button>
           <button class="sprite-card-btn megapop-sprite" id="megaPopBtn">
             <img src="assets/icons_clean/mega_blast.png" alt="Mega Blast" />
           </button>
@@ -815,6 +819,20 @@
     </div>
   </div>
 
+  <!-- 2X Multiplier Modal -->
+  <div class="modal-backdrop hidden" id="mult2xModal">
+    <div class="modal-card center">
+      <div class="modal-header">
+        <h2>Multiplier Boost ⚡</h2>
+        <button class="close-btn" data-close="mult2xModal">✕</button>
+      </div>
+      <div class="modal-emoji">🔮</div>
+      <p>Play <strong>5 Games</strong> today to unlock <strong>2X PopCoins</strong>, and <strong>10 Games</strong> (or 2+ Day Streak) for <strong>3X Max</strong>!</p>
+      <div class="vault-big-amount"><span id="modalMult2xProgress">0/5</span> Games</div>
+      <button class="btn-gold" id="mult2xPlayBtn">Play Now</button>
+    </div>
+  </div>
+
   <!-- 3D Mega Pop Event Modal -->
   <div class="modal-backdrop hidden" id="megaPopModal">
     <div class="mp-3d-shell">
@@ -877,8 +895,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=360"></script>
-  <script src="admob-bridge.js?v=360"></script>
-  <script src="game.js?v=360"></script>
+  <script src="supabase-client.js?v=361"></script>
+  <script src="admob-bridge.js?v=361"></script>
+  <script src="game.js?v=361"></script>
 </body>
 </html>

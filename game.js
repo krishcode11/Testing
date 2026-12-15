@@ -769,6 +769,14 @@
     $("vaultAmountText").textContent = `${state.vaultCoins} P • ${vDays}d ${vHrs}h`;
     $("dailyBonusProgress").textContent = state.gamesToday >= 3 && !state.dailySpinClaimed ? "SPIN READY!" : `${Math.min(3, state.gamesToday)}/3`;
     $("sparksCount").textContent = state.sparks;
+    if ($("mult2xProgress")) {
+      $("mult2xProgress").textContent = consMult === 3
+        ? "🔥 3X MAX"
+        : consMult === 2
+        ? "🔥 2X ACTIVE"
+        : `${Math.min(5, state.gamesToday)}/5 GAMES`;
+    }
+    $("multiplier2xBtn")?.classList.toggle("active-2x", consMult >= 2);
     $("energyText").textContent = `${state.energy}/${MAX_ENERGY}`;
     if ($("homeMultiplierBadge")) {
       $("homeMultiplierBadge").textContent = `${consMult}X`;
@@ -2184,6 +2192,20 @@
   });
 
   $("openOfferwallBtn").addEventListener("click", () => openModal("offerwallModal"));
+  $("multiplier2xBtn")?.addEventListener("click", () => {
+    const consMult = getConsistentMultiplier();
+    $("modalMult2xProgress").textContent = consMult === 3
+      ? "🔥 3X MAX ACTIVE"
+      : consMult === 2
+      ? "🔥 2X ACTIVE (5/5)"
+      : `${Math.min(5, state.gamesToday)}/5`;
+    openModal("mult2xModal");
+  });
+  $("mult2xPlayBtn")?.addEventListener("click", () => {
+    closeModal("mult2xModal");
+    if (state.energy <= 0) { openModal("offerwallModal"); return; }
+    showPreLevelModal(state.level);
+  });
   $("megaPopBtn").addEventListener("click", () => openModal("megaPopModal"));
   $("megaPopPlayBtn").addEventListener("click", () => {
     closeModal("megaPopModal");
