@@ -9,6 +9,7 @@ alter table public.profiles add column if not exists week_key text;
 alter table public.profiles add column if not exists month_key text;
 alter table public.profiles add column if not exists last_spin_date date;
 alter table public.profiles add column if not exists last_sync_at timestamptz;
+alter table public.profiles add column if not exists device_id text;
 
 -- 2. Track one-time promo/secret code redemptions per user on server
 create table if not exists public.secret_redemptions (
@@ -283,5 +284,43 @@ begin
   delete from public.secret_redemptions where user_id = v_uid;
   delete from public.profiles where id = v_uid;
   delete from auth.users where id = v_uid;
+end;
+$$;
+
+-- 10. 1-Account-Per-Device Cashout Anti-Fraud Check
+create or replace function public.check_device_cashout(p_device_id text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_dev text := trim(coalesce(p_device_id, ''));
+begin
+  if v_uid is null then
+    return jsonb_build_object('allowed', false, 'reason', 'Not authenticated');
+  end if;
+  if length(v_dev) < 8 then
+    return jsonb_build_object('allowed', false, 'reason', 'Invalid device fingerprint');
+  end if;
+
+  if exists (
+    select 1 from public.profiles p
+    where p.device_id = v_dev
+      and p.id <> v_uid
+      and (
+        coalesce(p.first_cashout_done, false) = true
+        or exists (select 1 from public.cashouts c where c.user_id = p.id)
+      )
+  ) then
+    return jsonb_build_object('allowed', false, 'reason', 'Only 1 PopCoins account per device is allowed for Cash Out.');
+  end if;
+
+  update public.profiles
+  set device_id = coalesce(device_id, v_dev)
+  where id = v_uid;
+
+  return jsonb_build_object('allowed', true);
 end;
 $$;

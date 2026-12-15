@@ -148,8 +148,35 @@
     return data || [];
   }
 
+  async function getDeviceFingerprint() {
+    const raw = [
+      navigator.userAgent || "",
+      `${screen.width}x${screen.height}x${screen.colorDepth || 24}`,
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+      navigator.language || "",
+      navigator.hardwareConcurrency || 0,
+      navigator.platform || "",
+    ].join("|");
+    try {
+      if (window.crypto?.subtle) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+      }
+    } catch { /* fallback */ }
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) h = Math.imul(h ^ raw.charCodeAt(i), 16777619);
+    return `dev_${(h >>> 0).toString(16)}`;
+  }
+
   async function requestCashout(network, walletAddress) {
     if (!client) return { demo: true };
+    const deviceId = await getDeviceFingerprint();
+    const { data: devCheck, error: devErr } = await client.rpc("check_device_cashout", {
+      p_device_id: deviceId,
+    });
+    if (!devErr && devCheck && devCheck.allowed === false) {
+      throw new Error(devCheck.reason || "Only 1 account per device is allowed for Cash Out.");
+    }
     const { data, error } = await client.rpc("request_cashout", {
       p_network: network,
       p_wallet_address: walletAddress,
