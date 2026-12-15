@@ -2303,8 +2303,8 @@
     }
     state.userEmail = prof.email;
     if (prof.display_name) state.displayName = prof.display_name;
-    state.popCoins = Math.max(state.popCoins || 0, Number(prof.popcoins || 0));
-    state.vaultCoins = Math.max(state.vaultCoins || 0, Number(prof.vault_coins || 0));
+    if (typeof prof.popcoins === "number") state.popCoins = Number(prof.popcoins);
+    if (typeof prof.vault_coins === "number") state.vaultCoins = Number(prof.vault_coins);
     state.energy = prof.energy ?? state.energy;
     state.sparks = Math.max(state.sparks || 0, Number(prof.sparks || 0));
     state.streakDays = Math.max(state.streakDays || 0, Number(prof.streak_days || 0));
