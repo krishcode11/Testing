@@ -524,32 +524,46 @@
   }
 
   // --- Persistence ---
+  function getAccountStorageKey(email) {
+    return `${STORAGE_KEY}__${(email || "guest").toLowerCase()}`;
+  }
+
+  function loadAccountSnapshot(email) {
+    try {
+      return JSON.parse(localStorage.getItem(getAccountStorageKey(email)) || "null");
+    } catch {
+      return null;
+    }
+  }
+
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const acct = saved.userEmail ? loadAccountSnapshot(saved.userEmail) : null;
+      const src = acct && (acct.popCoins || 0) >= (saved.popCoins || 0) ? acct : saved;
       Object.assign(state, {
-        popCoins: typeof saved.popCoins === "number" ? saved.popCoins : 0,
-        vaultCoins: typeof saved.vaultCoins === "number" ? saved.vaultCoins : 0,
-        energy: typeof saved.energy === "number" ? saved.energy : MAX_ENERGY,
-        sparks: typeof saved.sparks === "number" ? saved.sparks : 4,
-        streakDays: typeof saved.streakDays === "number" ? saved.streakDays : 0,
-        gamesToday: typeof saved.gamesToday === "number" ? saved.gamesToday : 0,
-        dailySpinClaimed: Boolean(saved.dailySpinClaimed),
-        lastActiveDate: saved.lastActiveDate || null,
-        level: typeof saved.level === "number" ? saved.level : 1,
-        comboMeter: typeof saved.comboMeter === "number" ? saved.comboMeter : 0,
-        weapons: saved.weapons && typeof saved.weapons === "object" ? saved.weapons : { hammer: 0, bomb: 0, rocket: 0 },
-        firstCashoutDone: Boolean(saved.firstCashoutDone),
-        tutorialDone: Boolean(saved.tutorialDone),
-        lastAdFullWatched: Boolean(saved.lastAdFullWatched),
-        lastGameplayPerf: typeof saved.lastGameplayPerf === "number" ? saved.lastGameplayPerf : 1.0,
-        rewardNonce: typeof saved.rewardNonce === "number" ? saved.rewardNonce : 0,
-        userEmail: saved.userEmail || null,
-        soundOn: typeof saved.soundOn === "boolean" ? saved.soundOn : true,
-        musicOn: typeof saved.musicOn === "boolean" ? saved.musicOn : true,
-        history: Array.isArray(saved.history) ? saved.history : [],
-        pointsLog: Array.isArray(saved.pointsLog) ? saved.pointsLog : [],
-        inbox: Array.isArray(saved.inbox) && saved.inbox.length ? saved.inbox : state.inbox,
+        popCoins: typeof src.popCoins === "number" ? src.popCoins : 0,
+        vaultCoins: typeof src.vaultCoins === "number" ? src.vaultCoins : 0,
+        energy: typeof src.energy === "number" ? src.energy : MAX_ENERGY,
+        sparks: typeof src.sparks === "number" ? src.sparks : 4,
+        streakDays: typeof src.streakDays === "number" ? src.streakDays : 0,
+        gamesToday: typeof src.gamesToday === "number" ? src.gamesToday : 0,
+        dailySpinClaimed: Boolean(src.dailySpinClaimed),
+        lastActiveDate: src.lastActiveDate || null,
+        level: typeof src.level === "number" ? src.level : 1,
+        comboMeter: typeof src.comboMeter === "number" ? src.comboMeter : 0,
+        weapons: src.weapons && typeof src.weapons === "object" ? src.weapons : { hammer: 0, bomb: 0, rocket: 0 },
+        firstCashoutDone: Boolean(src.firstCashoutDone),
+        tutorialDone: Boolean(src.tutorialDone),
+        lastAdFullWatched: Boolean(src.lastAdFullWatched),
+        lastGameplayPerf: typeof src.lastGameplayPerf === "number" ? src.lastGameplayPerf : 1.0,
+        rewardNonce: typeof src.rewardNonce === "number" ? src.rewardNonce : 0,
+        userEmail: saved.userEmail || src.userEmail || null,
+        soundOn: typeof src.soundOn === "boolean" ? src.soundOn : true,
+        musicOn: typeof src.musicOn === "boolean" ? src.musicOn : true,
+        history: Array.isArray(src.history) ? src.history : [],
+        pointsLog: Array.isArray(src.pointsLog) ? src.pointsLog : [],
+        inbox: Array.isArray(src.inbox) && src.inbox.length ? src.inbox : state.inbox,
       });
       applyDailyResetIfNeeded(state.lastActiveDate);
     } catch { /* ignore */ }
@@ -557,7 +571,7 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      const payload = JSON.stringify({
         popCoins: state.popCoins, vaultCoins: state.vaultCoins, energy: state.energy,
         sparks: state.sparks, streakDays: state.streakDays, gamesToday: state.gamesToday,
         dailySpinClaimed: state.dailySpinClaimed, lastActiveDate: state.lastActiveDate || getTodayDateKey(),
@@ -565,7 +579,9 @@
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
         lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
         userEmail: state.userEmail, soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, pointsLog: state.pointsLog, inbox: state.inbox,
-      }));
+      });
+      localStorage.setItem(STORAGE_KEY, payload);
+      localStorage.setItem(getAccountStorageKey(state.userEmail), payload);
     } catch { /* ignore */ }
   }
 
@@ -1662,9 +1678,18 @@
   });
   $("accDeleteBtn").addEventListener("click", () => $("deleteAccountBtn").click());
   $("accSwitchBtn").addEventListener("click", async () => {
+    saveState(); // Save current account's earned PopCoins before switching!
     await window.PopBackend?.signOut();
     state.userEmail = null;
-    saveState();
+    const guestSnap = loadAccountSnapshot(null);
+    if (guestSnap && typeof guestSnap.popCoins === "number") {
+      state.popCoins = guestSnap.popCoins;
+      state.vaultCoins = guestSnap.vaultCoins || 0;
+      state.level = guestSnap.level || 1;
+      state.pointsLog = Array.isArray(guestSnap.pointsLog) ? guestSnap.pointsLog : [];
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, userEmail: null }));
+    renderHomeUI();
     renderAccountModal();
     renderProfileModal();
     $("accEmailForm").classList.remove("hidden");
@@ -1788,16 +1813,22 @@
   window.PopAds?.initAds();
   window.PopBackend?.fetchProfile().then((prof) => {
     if (!prof) return;
+    const acctSnap = loadAccountSnapshot(prof.email);
     state.userEmail = prof.email;
-    state.popCoins = Number(prof.popcoins || 0);
-    state.vaultCoins = Number(prof.vault_coins || 0);
-    state.energy = prof.energy ?? state.energy;
-    state.sparks = prof.sparks ?? state.sparks;
-    state.streakDays = prof.streak_days ?? state.streakDays;
-    state.level = prof.current_level ?? state.level;
-    state.inviteCode = prof.invite_code || state.inviteCode;
-    state.firstCashoutDone = Boolean(prof.first_cashout_done);
+    state.popCoins = Math.max(state.popCoins || 0, acctSnap?.popCoins || 0, Number(prof.popcoins || 0));
+    state.vaultCoins = Math.max(state.vaultCoins || 0, acctSnap?.vaultCoins || 0, Number(prof.vault_coins || 0));
+    state.energy = prof.energy ?? acctSnap?.energy ?? state.energy;
+    state.sparks = Math.max(state.sparks || 4, acctSnap?.sparks || 4, Number(prof.sparks || 4));
+    state.streakDays = Math.max(state.streakDays || 0, acctSnap?.streakDays || 0, Number(prof.streak_days || 0));
+    state.level = Math.max(state.level || 1, acctSnap?.level || 1, Number(prof.current_level || 1));
+    state.inviteCode = prof.invite_code || acctSnap?.inviteCode || state.inviteCode;
+    state.firstCashoutDone = Boolean(prof.first_cashout_done || acctSnap?.firstCashoutDone || state.firstCashoutDone);
+    if (Array.isArray(acctSnap?.pointsLog) && acctSnap.pointsLog.length > state.pointsLog.length) {
+      state.pointsLog = acctSnap.pointsLog;
+    }
     saveState();
     renderHomeUI();
+    renderAccountModal();
+    renderProfileModal();
   });
 })();
