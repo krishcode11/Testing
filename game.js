@@ -643,30 +643,81 @@
     });
   }
 
+  let liveBtcUsd = 95000;
+  let btcPriceFetched = false;
+  async function refreshLiveBtcPrice() {
+    if (btcPriceFetched) return;
+    btcPriceFetched = true;
+    try {
+      const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd");
+      const json = await res.json();
+      if (json?.bitcoin?.usd > 1000) {
+        liveBtcUsd = Number(json.bitcoin.usd);
+        if (!$("walletModal").classList.contains("hidden")) renderWalletModal();
+      }
+    } catch { /* keep fallback price */ }
+  }
+
+  function convertPopCoins(coins, btcPrice = liveBtcUsd) {
+    const usd = (coins / 1000) * 0.01;
+    const btc = usd / Math.max(1000, btcPrice || 95000);
+    const sats = Math.round(btc * 100000000);
+    return { usd, btc, sats };
+  }
+
+  const NETWORK_INPUT_META = {
+    "USDT-BEP20": { placeholder: "Enter USDT (BEP-20) Address (0x...)", minLen: 10 },
+    "BTC-LN": { placeholder: "Enter Bitcoin Lightning Invoice / Address", minLen: 6 },
+    "FAUCETPAY": { placeholder: "Enter FaucetPay Email or BTC Address", minLen: 5 },
+  };
+
+  function updateNetworkInputUI(net) {
+    const meta = NETWORK_INPUT_META[net] || NETWORK_INPUT_META["USDT-BEP20"];
+    const inp = $("walletAddressInput");
+    if (inp) inp.placeholder = meta.placeholder;
+  }
+
   function renderWalletModal() {
+    refreshLiveBtcPrice();
     const minCoins = state.firstCashoutDone ? 10000 : 5000;
+    const net = $("networkSelect")?.value || "USDT-BEP20";
+    const conv = convertPopCoins(state.popCoins);
     $("walletBalance").textContent = state.popCoins.toLocaleString();
-    $("walletUsd").textContent = `≈ $${((state.popCoins / 1000) * 0.01).toFixed(2)} USDT`;
+    $("walletUsd").textContent = net === "BTC-LN"
+      ? `≈ ${conv.sats.toLocaleString()} sats ($${conv.usd.toFixed(4)} • ${conv.btc.toFixed(8)} BTC)`
+      : net === "FAUCETPAY"
+      ? `≈ ${conv.btc.toFixed(8)} BTC (${conv.sats.toLocaleString()} sats • $${conv.usd.toFixed(4)})`
+      : `≈ $${conv.usd.toFixed(4)} USDT (${conv.sats.toLocaleString()} sats)`;
     $("cashoutMinLabel").textContent = state.firstCashoutDone ? `Min Cashout: 10,000 P ($0.10)` : `First Cashout: 5,000 P ($0.05)`;
     const pct = Math.min(100, Math.round((state.popCoins / minCoins) * 100));
     $("cashoutPct").textContent = pct >= 100 ? "READY" : `${pct}%`;
     $("cashoutBar").style.width = `${pct}%`;
     $("withdrawSubmitBtn").disabled = state.popCoins < minCoins;
+    updateNetworkInputUI(net);
 
     const listEl = $("walletHistoryList");
     if (listEl) {
       listEl.innerHTML = state.history.length
-        ? state.history.slice(0, 5).map((h) => {
-            const net = h.network;
-            const amt = h.popcoins_spent || h.amount || 0;
+        ? state.history.slice(0, 8).map((h) => {
+            const hNet = h.network;
+            const amt = Number(h.popcoins_spent || h.amount || 0);
+            const c = convertPopCoins(amt, h.btc_usd || liveBtcUsd);
+            const valHtml = hNet === "BTC-LN"
+              ? `${c.sats.toLocaleString()} sats`
+              : hNet === "FAUCETPAY"
+              ? `${c.btc.toFixed(8)} BTC`
+              : `$${c.usd.toFixed(4)} USDT`;
+            const timeStr = h.created_at
+              ? new Date(h.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+              : "Just now";
             const status = (h.status || "pending").toUpperCase();
             return `
             <li>
               <div class="rp-left">
-                <span class="net-ico ${net === "USDT-BEP20" ? "usdt" : net === "BTC-LN" ? "btc" : "fp"}">${net === "USDT-BEP20" ? "₮" : net === "BTC-LN" ? "⚡" : "◈"}</span>
-                <div><strong>${net}</strong><br/><small>${h.tx_hash ? h.tx_hash.slice(0, 10) + "..." : "Weekly Batch"}</small></div>
+                <span class="net-ico ${hNet === "USDT-BEP20" ? "usdt" : hNet === "BTC-LN" ? "btc" : "fp"}">${hNet === "USDT-BEP20" ? "₮" : hNet === "BTC-LN" ? "⚡" : "◈"}</span>
+                <div><strong>${hNet}</strong><br/><small>${timeStr}${h.tx_hash ? " • " + h.tx_hash.slice(0, 8) + "..." : ""}</small></div>
               </div>
-              <div class="rp-right"><strong>$${((amt / 1000) * 0.01).toFixed(2)} / ${amt.toLocaleString()} P</strong><br/><small>${status}</small></div>
+              <div class="rp-right"><strong>${valHtml}</strong><br/><small>${amt.toLocaleString()} P • ${status}</small></div>
             </li>`;
           }).join("")
         : `<li class="rp-empty">No cashout requests yet.</li>`;
@@ -1428,6 +1479,8 @@
       document.querySelectorAll("#networkPills .net-pill").forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
       $("networkSelect").value = pill.dataset.net;
+      renderWalletModal();
+      $("walletAddressInput")?.focus();
     });
   });
   $("pasteAddressBtn").addEventListener("click", async () => {
@@ -1539,14 +1592,21 @@
     const minCoins = state.firstCashoutDone ? 10000 : 5000;
     const addr = $("walletAddressInput").value.trim();
     const network = $("networkSelect").value;
+    const minAddrLen = (NETWORK_INPUT_META[network] || NETWORK_INPUT_META["USDT-BEP20"]).minLen;
     if (state.popCoins < minCoins) { $("withdrawMsg").className = "form-msg err"; $("withdrawMsg").textContent = `Minimum ${minCoins.toLocaleString()} PopCoins required.`; return; }
-    if (addr.length < 10) { $("withdrawMsg").className = "form-msg err"; $("withdrawMsg").textContent = "Enter a valid wallet address or Lightning invoice."; return; }
+    if (addr.length < minAddrLen) { $("withdrawMsg").className = "form-msg err"; $("withdrawMsg").textContent = `Enter a valid ${network} address / email.`; return; }
 
     try {
       const res = await window.PopBackend?.requestCashout(network, addr);
       state.popCoins -= minCoins;
       state.firstCashoutDone = true;
-      state.history.unshift({ network, amount: minCoins });
+      state.history.unshift({
+        network,
+        amount: minCoins,
+        btc_usd: liveBtcUsd,
+        status: "pending",
+        created_at: new Date().toISOString(),
+      });
       $("walletAddressInput").value = "";
       saveState();
       renderHomeUI();
