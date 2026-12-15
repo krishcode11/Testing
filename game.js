@@ -1753,6 +1753,11 @@
       saveState();
       renderHomeUI();
       playTone(190, 0.28, "sawtooth", 0.12);
+      window.PopBackend?.syncProgress({
+        scoreDelta: state.score,
+        weekKey: state.weekKey,
+        monthKey: state.monthKey,
+      });
 
       $("resultWinCard").classList.add("hidden");
       $("resultLossCard").classList.remove("hidden");
@@ -2317,9 +2322,13 @@
   renderHomeUI();
   runSplashSequence();
   window.PopAds?.initAds();
-  window.PopBackend?.fetchProfile().then((prof) => {
+  window.PopBackend?.fetchProfile().then(async (prof) => {
     if (!prof) return;
     const acctSnap = loadAccountSnapshot(prof.email);
+    const guestSnap = loadAccountSnapshot(null);
+    const isFreshServer = Number(prof.popcoins || 0) === 0 && Number(prof.current_level || 1) <= 1;
+    const hasGuestProgress = guestSnap && (Number(guestSnap.popCoins || 0) > 0 || Number(guestSnap.level || 1) > 1 || Number(guestSnap.vaultCoins || 0) > 0);
+
     if (acctSnap) {
       switchToAccount(prof.email);
     } else {
@@ -2343,6 +2352,39 @@
     if (Array.isArray(prof.referrals) && prof.referrals.length > state.referrals.length) {
       state.referrals = prof.referrals;
     }
+
+    // Preserve guest earnings on first-time account creation
+    if (!acctSnap && isFreshServer && hasGuestProgress) {
+      const migCoins = Math.min(600, Math.max(0, Number(guestSnap.popCoins || 0)));
+      const migVault = Math.min(150, Math.max(0, Number(guestSnap.vaultCoins || 0)));
+      const migSparks = Math.min(10, Math.max(0, Number(guestSnap.sparks || 0)));
+      const migScore = Math.max(0, Number(guestSnap.weeklyPopScore || 0));
+      const migLevel = Math.max(1, Number(guestSnap.level || 1));
+      state.popCoins += migCoins;
+      state.vaultCoins += migVault;
+      state.sparks += migSparks;
+      state.level = Math.max(state.level, migLevel);
+      state.weeklyPopScore += migScore;
+      state.monthlyPopScore += migScore;
+      if (Array.isArray(guestSnap.pointsLog) && guestSnap.pointsLog.length) {
+        state.pointsLog = guestSnap.pointsLog.slice(0, 50);
+      }
+      localStorage.removeItem(getAccountStorageKey(null));
+      const srv = await window.PopBackend?.syncProgress({
+        popcoinsDelta: migCoins,
+        vaultDelta: migVault,
+        scoreDelta: migScore,
+        sparksDelta: migSparks,
+        level: state.level,
+        weekKey: state.weekKey,
+        monthKey: state.monthKey,
+      });
+      if (srv && typeof srv.popcoins === "number") {
+        state.popCoins = Number(srv.popcoins);
+        state.vaultCoins = Number(srv.vault_coins || 0);
+      }
+    }
+
     saveState();
     renderHomeUI();
     renderAccountModal();
