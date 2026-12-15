@@ -2232,8 +2232,15 @@
   });
   $("sbWeeklyTab").addEventListener("click", () => { sbActiveTab = "weekly"; renderScoreboardModal(); });
   $("sbMonthlyTab").addEventListener("click", () => { sbActiveTab = "monthly"; renderScoreboardModal(); });
-  $("energyPillBtn").addEventListener("click", () => {
+  function updateEnergyModalUI() {
     $("modalEnergyCount").textContent = `${state.energy}/${MAX_ENERGY}`;
+    if ($("energyBarFill")) {
+      const pct = Math.max(0, Math.min(100, Math.round((state.energy / MAX_ENERGY) * 100)));
+      $("energyBarFill").style.width = `${pct}%`;
+    }
+  }
+  $("energyPillBtn").addEventListener("click", () => {
+    updateEnergyModalUI();
     openModal("energyModal");
   });
   $("energyWatchAdBtn").addEventListener("click", () => {
@@ -2241,8 +2248,9 @@
       state.energy = Math.min(MAX_ENERGY, state.energy + 5);
       saveState();
       renderHomeUI();
-      $("modalEnergyCount").textContent = `${state.energy}/${MAX_ENERGY}`;
+      updateEnergyModalUI();
       playWinSound();
+      window.PopBackend?.syncProgress({ energy: state.energy });
     });
   });
   $("openInboxBtn").addEventListener("click", () => { renderInboxModal(); openModal("inboxModal"); });

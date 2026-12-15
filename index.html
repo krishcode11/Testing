@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=365" />
+  <link rel="stylesheet" href="style.css?v=366" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -875,17 +875,22 @@
     </div>
   </div>
 
-  <!-- Daily Energy Modal -->
+  <!-- 3D Daily Energy Modal -->
   <div class="modal-backdrop hidden" id="energyModal">
-    <div class="modal-card center">
-      <div class="modal-header">
-        <h2>Daily Energy ⚡</h2>
-        <button class="close-btn" data-close="energyModal">✕</button>
+    <div class="en-3d-card">
+      <button type="button" class="mult-3d-close" data-close="energyModal" aria-label="Close">✕</button>
+      <div class="en-3d-ribbon">DAILY ENERGY ⚡</div>
+      <div class="en-3d-hero">
+        <img src="assets/icons_clean/powerup.png?v=366" alt="Daily Energy" class="en-3d-icon" />
       </div>
-      <div class="modal-emoji">⚡</div>
-      <p>You get <strong>25/25 Energy</strong> every day. Running low? Watch a short ad for +5 Energy!</p>
-      <div class="vault-big-amount"><span id="modalEnergyCount">25/25</span></div>
-      <button class="btn-gold" id="energyWatchAdBtn">🎬 Watch Ad (+5 Energy)</button>
+      <div class="en-3d-panel">
+        <div class="en-3d-desc">Refills <strong>25/25</strong> every day! Need more? Watch an ad for <strong>+5 Energy</strong>.</div>
+        <div class="mult-3d-status" id="modalEnergyCount">25/25</div>
+        <div class="mult-3d-track">
+          <div class="en-3d-fill" id="energyBarFill"></div>
+        </div>
+      </div>
+      <button type="button" class="mult-3d-play-btn" id="energyWatchAdBtn">🎬 WATCH AD (+5 ENERGY)</button>
     </div>
   </div>
 
@@ -900,8 +905,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=365"></script>
-  <script src="admob-bridge.js?v=365"></script>
-  <script src="game.js?v=365"></script>
+  <script src="supabase-client.js?v=366"></script>
+  <script src="admob-bridge.js?v=366"></script>
+  <script src="game.js?v=366"></script>
 </body>
 </html>

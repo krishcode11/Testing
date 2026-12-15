@@ -1421,7 +1421,6 @@ html, body {
 #referModal,
 #inboxModal,
 #profileModal,
-#energyModal,
 #spinModal {
   padding: 0;
   background: linear-gradient(180deg, #0095f6 0%, #38bdf8 55%, #e0f2fe 100%);
@@ -5103,6 +5102,79 @@ html, body {
 
 .mult-3d-play-btn:active {
   transform: scale(0.95);
+}
+
+/* 3D Daily Energy Modal */
+.en-3d-card {
+  position: relative;
+  width: min(350px, 92vw);
+  padding: 28px 18px 20px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 52%, #0c4a6e 100%);
+  border: 3.5px solid #fbbf24;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.65),
+    inset 0 2px 0 rgba(186, 230, 253, 0.55),
+    0 6px 0 #92400e;
+  text-align: center;
+  color: #ffffff;
+}
+
+.en-3d-ribbon {
+  margin: -46px auto 12px;
+  display: inline-block;
+  padding: 8px 22px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  border: 2.5px solid #fde047;
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: #fde047;
+  text-shadow: 0 2px 0 #0c4a6e, 0 3px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(0, 0, 0, 0.45);
+}
+
+.en-3d-hero {
+  margin: 4px auto 12px;
+}
+
+.en-3d-icon {
+  width: 148px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.55));
+}
+
+.en-3d-panel {
+  background: rgba(12, 74, 110, 0.72);
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.en-3d-desc {
+  font-size: 12px;
+  font-weight: 700;
+  color: #bae6fd;
+  margin-bottom: 6px;
+}
+
+.en-3d-desc strong {
+  color: #fde047;
+}
+
+.en-3d-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #22d3ee 55%, #fde047 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+  transition: width 0.35s ease;
 }
 
 .pv-daily-timer {
