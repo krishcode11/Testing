@@ -121,15 +121,15 @@
     const lvl = Math.max(1, Math.min(1000, levelNum));
     if (lvl === 1) {
       return {
-        level: 1, zone: 1, zoneName: "Sunny Meadow", mode: "stars", targetCount: 1, targetScore: 300, moves: 15,
+        level: 1, zone: 1, zoneName: "Sunny Meadow", mode: "collect", targetCount: 10, targetScore: 300, moves: 15,
         nextReward: 118, shape: 0, vaultCount: 0, iceCount: 0, diamondCount: 0, iceLayer: 1,
         chainCount: 0, clamCount: 0, timerMode: null, timerSec: 0, isSuperReward: false,
-        collectType: 0, desc: "Get 1 star(s)", icon: "⭐",
+        collectType: 0, desc: "Collect 10 Gold coins", icon: "₿",
       };
     }
 
     const rng = seededRand(lvl * 7919);
-    const modes = ["stars", "collect", "vaults", "diamonds", "ice"];
+    const modes = ["collect", "vaults", "diamonds", "ice"];
     let mode;
     if (lvl === 2) mode = "collect";
     else if (lvl === 3) mode = "vaults";
@@ -222,13 +222,11 @@
         desc: `Clear ${iceCount} Ice tile(s)`, icon: "❄️",
       };
     }
-    const stars = zone >= 5 ? 3 : zone >= 3 ? 2 : 1;
+    const fallbackCount = 12 + zone * 2;
     return {
-      level: lvl, zone, zoneName, mode: "stars", targetCount: stars,
-      targetScore: stars === 3 ? Math.round(targetScore * 1.4) : stars === 2 ? Math.round(targetScore * 1.2) : targetScore,
-      moves, nextReward, shape,
-      vaultCount: zone >= 4 ? 2 : 0, iceCount: zone >= 5 ? 3 : 0, diamondCount: 0, collectType: 0, ...extraMeta,
-      desc: isSuperReward ? `SUPER! Get ${stars} star(s)` : `Get ${stars} star(s)`, icon: "⭐",
+      level: lvl, zone, zoneName, mode: "collect", targetCount: fallbackCount, targetScore, moves, nextReward, shape,
+      vaultCount: 0, iceCount: 0, diamondCount: 0, collectType: 0, ...extraMeta,
+      desc: `Collect ${fallbackCount} Gold coins`, icon: "₿",
     };
   }
 
