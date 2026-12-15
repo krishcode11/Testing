@@ -22,6 +22,8 @@
     streakDays: 0,
     gamesToday: 0,
     dailySpinClaimed: false,
+    mult2xLeft: 0,
+    mult2xGrantedToday: false,
     lastActiveDate: null,
     level: 1,
     levelConfig: null,
@@ -522,6 +524,7 @@
     state.energy = MAX_ENERGY;
     state.gamesToday = 0;
     state.dailySpinClaimed = false;
+    state.mult2xGrantedToday = false;
     state.lastActiveDate = today;
   }
 
@@ -603,6 +606,8 @@
         streakDays: typeof src.streakDays === "number" ? src.streakDays : 0,
         gamesToday: typeof src.gamesToday === "number" ? src.gamesToday : 0,
         dailySpinClaimed: Boolean(src.dailySpinClaimed),
+        mult2xLeft: typeof src.mult2xLeft === "number" ? src.mult2xLeft : 0,
+        mult2xGrantedToday: Boolean(src.mult2xGrantedToday),
         lastActiveDate: src.lastActiveDate || null,
         level: typeof src.level === "number" ? src.level : 1,
         comboMeter: typeof src.comboMeter === "number" ? src.comboMeter : 0,
@@ -634,7 +639,8 @@
       const payload = JSON.stringify({
         popCoins: state.popCoins, vaultCoins: state.vaultCoins, energy: state.energy,
         sparks: state.sparks, streakDays: state.streakDays, gamesToday: state.gamesToday,
-        dailySpinClaimed: state.dailySpinClaimed, lastActiveDate: state.lastActiveDate || getTodayDateKey(),
+        dailySpinClaimed: state.dailySpinClaimed, mult2xLeft: state.mult2xLeft, mult2xGrantedToday: state.mult2xGrantedToday,
+        lastActiveDate: state.lastActiveDate || getTodayDateKey(),
         level: state.level, comboMeter: state.comboMeter,
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
         lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
@@ -661,7 +667,9 @@
     $("vaultAmountText").textContent = `${state.vaultCoins} P • 6d 23h`;
     $("dailyBonusProgress").textContent = state.gamesToday >= 3 && !state.dailySpinClaimed ? "SPIN READY!" : `${Math.min(3, state.gamesToday)}/3`;
     $("sparksCount").textContent = state.sparks;
-    $("mult2xProgress").textContent = `${Math.min(5, state.gamesToday)}/5 GAMES`;
+    const has2x = (state.mult2xLeft || 0) > 0;
+    $("mult2xProgress").textContent = has2x ? `🔥 2X (${state.mult2xLeft} LEFT)` : `${Math.min(5, state.gamesToday)}/5 GAMES`;
+    $("multiplier2xBtn").classList.toggle("active-2x", has2x);
     $("energyText").textContent = `${state.energy}/${MAX_ENERGY}`;
     if ($("seg1x")) $("seg1x").textContent = `${mult}X`;
     renderInboxBadge();
@@ -1118,7 +1126,7 @@
 
     finishPop(toPop, fxR, fxC, colorType, spawnSpec, badgeText) {
       const cfg = state.levelConfig;
-      const mult = getSparkMultiplier(state.sparks);
+      const mult = getSparkMultiplier(state.sparks) * ((state.mult2xLeft || 0) > 0 ? 2 : 1);
       const gainedScore = toPop.length * 25 + (toPop.length >= 5 ? toPop.length * 10 : 0);
       const gainedCoins = Math.max(2, Math.round(toPop.length * 1.5 * mult));
       state.score += gainedScore;
@@ -1405,12 +1413,18 @@
       const leftoverBonus = state.moves * 15; // Leftover Moves Fireworks Bonus!
       const timeBonus = cfg.timerMode === "bonus" && state.timeLeft > 0 ? 1.25 : 1;
       const superMult = cfg.isSuperReward ? 1.4 : 1;
-      const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks) * timeBonus * superMult);
+      const mult2x = (state.mult2xLeft || 0) > 0 ? 2 : 1;
+      const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks) * timeBonus * superMult * mult2x);
       const vaultCut = Math.max(5, Math.round(reward * 0.1));
       state.popCoins += reward;
       state.vaultCoins += vaultCut;
       recordPointsEvent(`Level ${cfg.level} Reward`, reward);
       state.gamesToday++;
+      if (state.mult2xLeft > 0) state.mult2xLeft--;
+      if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
+        state.mult2xLeft = 3;
+        state.mult2xGrantedToday = true;
+      }
       state.sparks += 2;
       state.level++; // Advance to NEXT level!
       state.lastGameplayPerf = Math.min(1.35, 1.0 + state.moves * 0.06 + (state.score / Math.max(1, cfg.targetScore)) * 0.15);
@@ -1463,6 +1477,10 @@
         ? Math.min(1, state.score / Math.max(1, cfg.targetScore))
         : Math.min(1, curProg / Math.max(1, cfg.targetCount));
       state.gamesToday++;
+      if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
+        state.mult2xLeft = 3;
+        state.mult2xGrantedToday = true;
+      }
       state.lastGameplayPerf = Math.max(0.75, Math.min(1.15, 0.75 + progressRatio * 0.4));
       state.rewardNonce++;
       saveState();
@@ -1713,7 +1731,9 @@
 
   $("openOfferwallBtn").addEventListener("click", () => openModal("offerwallModal"));
   $("multiplier2xBtn").addEventListener("click", () => {
-    $("modalMult2xProgress").textContent = `${Math.min(5, state.gamesToday)}/5`;
+    $("modalMult2xProgress").textContent = state.mult2xLeft > 0
+      ? `ACTIVE (${state.mult2xLeft} levels left) • 5/5`
+      : `${Math.min(5, state.gamesToday)}/5`;
     openModal("mult2xModal");
   });
   $("mult2xPlayBtn").addEventListener("click", () => {
