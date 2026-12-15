@@ -820,6 +820,7 @@
       localStorage.setItem(STORAGE_KEY, payload);
       localStorage.setItem(getAccountStorageKey(state.userEmail), payload);
       registerInviteOwner(state.inviteCode, state.userEmail || "guest");
+      window.PopAds?.saveCloudData?.(STORAGE_KEY, payload);
     } catch { /* ignore */ }
   }
 
@@ -2771,7 +2772,14 @@
   loadState();
   renderHomeUI();
   runSplashSequence();
-  window.PopAds?.initAds();
+  Promise.resolve(window.PopAds?.initAds()).then(() => {
+    const cgRaw = window.PopAds?.loadCloudData?.(STORAGE_KEY);
+    if (cgRaw && !localStorage.getItem(STORAGE_KEY)) {
+      localStorage.setItem(STORAGE_KEY, cgRaw);
+      loadState();
+      renderHomeUI();
+    }
+  });
   window.PopBackend?.fetchProfile().then(async (prof) => {
     if (!prof) return;
     const acctSnap = loadAccountSnapshot(prof.email);

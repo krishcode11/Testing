@@ -178,8 +178,24 @@
     try { window.CrazyGames?.SDK?.game?.happytime?.(); } catch { /* ignore */ }
   }
 
+  function saveCloudData(key, val) {
+    try {
+      if (isCrazyGames() && window.CrazyGames?.SDK?.data?.setItem) {
+        window.CrazyGames.SDK.data.setItem(key, val);
+      }
+    } catch { /* ignore */ }
+  }
+  function loadCloudData(key) {
+    try {
+      if (isCrazyGames() && window.CrazyGames?.SDK?.data?.getItem) {
+        return window.CrazyGames.SDK.data.getItem(key) || null;
+      }
+    } catch { /* ignore */ }
+    return null;
+  }
+
   if (typeof window !== "undefined") {
-    window.PopAds = { initAds, showBanner, showRewardedAd, showInterstitialAd, vibrate, isCrazyGames, gameplayStart, gameplayStop, happytime, TEST_IDS, lastAdWatchedFull };
+    window.PopAds = { initAds, showBanner, showRewardedAd, showInterstitialAd, vibrate, isCrazyGames, gameplayStart, gameplayStop, happytime, saveCloudData, loadCloudData, TEST_IDS, lastAdWatchedFull };
   } else {
     module.exports = { TEST_IDS };
   }
