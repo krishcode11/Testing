@@ -4002,6 +4002,43 @@ html, body {
   padding: 6px 10px;
 }
 .del-confirm-link:active { color: #dc2626; }
+
+/* ================= 3D PAUSE MODAL ================= */
+.pause-3d-wrap {
+  max-width: 340px !important;
+  gap: 14px !important;
+}
+.pause-3d-shell {
+  position: relative;
+  width: 100%;
+}
+.pause-3d-bg {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.pause-3d-hit {
+  position: absolute;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pause-3d-hit:active {
+  transform: scale(0.93);
+  background: rgba(255, 255, 255, 0.16);
+}
+.pause-3d-hit.off {
+  background: rgba(15, 23, 42, 0.45);
+  box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.85);
+}
+.pause-3d-hit.p-music { top: 34.5%; left: 26%; width: 21%; height: 18.5%; }
+.pause-3d-hit.p-sound { top: 34.5%; left: 53%; width: 21%; height: 18.5%; }
+.pause-3d-hit.p-restart { top: 66.5%; left: 13.5%; width: 20.5%; height: 18%; }
+.pause-3d-hit.p-resume { top: 62.5%; left: 37%; width: 26%; height: 23%; }
+.pause-3d-hit.p-home { top: 66.5%; left: 66%; width: 20.5%; height: 18%; }
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
 }

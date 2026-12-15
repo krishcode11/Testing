@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=328" />
+  <link rel="stylesheet" href="style.css?v=329" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -214,20 +214,16 @@
     </div>
   </div>
 
-  <!-- Pause Modal -->
+  <!-- 3D Pause Modal (pause_wrap.png) -->
   <div class="modal-backdrop hidden" id="pauseModal">
-    <div class="pause-wrap">
-      <div class="game-popup-card">
-        <div class="ribbon-header">PAUSE</div>
-        <div class="pause-toggles-box">
-          <button class="gold-circle-btn" id="pauseMusicBtn" title="Music">🎵</button>
-          <button class="gold-circle-btn" id="pauseSoundBtn" title="Sound">🔊</button>
-        </div>
-        <div class="pause-actions-row">
-          <button class="gold-circle-btn" id="pauseRestartBtn" title="Restart Level">↻</button>
-          <button class="popup-play-circle" id="pauseResumeBtn" title="Resume">▶</button>
-          <button class="gold-circle-btn" id="pauseHomeBtn" title="Home">☰</button>
-        </div>
+    <div class="pause-wrap pause-3d-wrap">
+      <div class="pause-3d-shell">
+        <img class="pause-3d-bg" src="assets/icons_clean/pause_wrap.png" alt="Pause" />
+        <button class="pause-3d-hit p-music" id="pauseMusicBtn" title="Music" aria-label="Toggle Music"></button>
+        <button class="pause-3d-hit p-sound" id="pauseSoundBtn" title="Sound" aria-label="Toggle Sound"></button>
+        <button class="pause-3d-hit p-restart" id="pauseRestartBtn" title="Restart Level" aria-label="Restart Level"></button>
+        <button class="pause-3d-hit p-resume" id="pauseResumeBtn" title="Resume" aria-label="Resume"></button>
+        <button class="pause-3d-hit p-home" id="pauseHomeBtn" title="Home" aria-label="Home"></button>
       </div>
       <div class="banner-ad-slot">Banner Ad Slot (AdMob)</div>
     </div>
@@ -709,8 +705,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=328"></script>
-  <script src="admob-bridge.js?v=328"></script>
-  <script src="game.js?v=328"></script>
+  <script src="supabase-client.js?v=329"></script>
+  <script src="admob-bridge.js?v=329"></script>
+  <script src="game.js?v=329"></script>
 </body>
 </html>
