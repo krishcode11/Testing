@@ -748,8 +748,13 @@
     const signedIn = Boolean(state.userEmail);
     $("authSignedOutView").classList.toggle("hidden", signedIn);
     $("authSignedInView").classList.toggle("hidden", !signedIn);
-    if (signedIn) $("userEmailText").textContent = state.userEmail;
-    $("toggleSoundBtn").textContent = state.soundOn ? "ON" : "OFF";
+    $("userEmailText").textContent = signedIn ? state.userEmail : "Tap to Sign In with Google / Email";
+    $("profilePointsVal").textContent = state.popCoins.toLocaleString();
+    const displayName = localStorage.getItem("popcoins_display_name") || (signedIn ? state.userEmail.split("@")[0] : "PopCoins Player");
+    $("profileDisplayName").textContent = displayName;
+    $("profileHandle").textContent = `@${displayName.toLowerCase().replace(/[^a-z0-9]/g, "") || "popcoins"}`;
+    $("profileMusicToggle").classList.toggle("on", Boolean(state.musicOn));
+    $("toggleSoundBtn").classList.toggle("on", Boolean(state.soundOn));
   }
 
   function renderGameHUD() {
@@ -1577,6 +1582,42 @@
     }
   });
   $("toggleSoundBtn").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); renderProfileModal(); });
+  $("profileMusicToggle").addEventListener("click", () => { state.musicOn = !state.musicOn; saveState(); renderProfileModal(); });
+  $("profileAccountRow").addEventListener("click", () => { $("profileAuthDrawer").classList.toggle("hidden"); });
+  $("profilePointsRow").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
+  $("profileCashoutBtn").addEventListener("click", () => { closeModal("profileModal"); renderWalletModal(); openModal("walletModal"); });
+  $("profileReferRow").addEventListener("click", () => {
+    closeModal("profileModal");
+    $("myInviteCode").textContent = state.inviteCode; $("referCount").textContent = state.referCount;
+    $("referEarned").textContent = `${state.referEarned} PopCoins`; openModal("referModal");
+  });
+  $("profileHelpRow").addEventListener("click", () => { closeModal("profileModal"); openModal("infoModal"); });
+  $("profileTermsRow").addEventListener("click", () => { closeModal("profileModal"); openModal("infoModal"); });
+  $("profileEditNameBtn").addEventListener("click", () => {
+    const cur = $("profileDisplayName").textContent;
+    const next = prompt("Enter display name:", cur);
+    if (next && next.trim()) {
+      localStorage.setItem("popcoins_display_name", next.trim().slice(0, 24));
+      renderProfileModal();
+    }
+  });
+  $("secretCodeBtn").addEventListener("click", () => {
+    const code = ($("secretCodeInput").value || "").trim().toUpperCase();
+    const msg = $("secretCodeMsg");
+    if (!code) { msg.textContent = "Enter a secret or promo code first."; return; }
+    const usedKey = `used_secret_${code}`;
+    if (localStorage.getItem(usedKey)) { msg.textContent = "Code already redeemed!"; return; }
+    if (code === "POP100" || code === "WELCOME" || code.startsWith("POP-")) {
+      localStorage.setItem(usedKey, "1");
+      state.popCoins += 100;
+      saveState(); renderHomeUI(); renderProfileModal();
+      $("secretCodeInput").value = "";
+      msg.textContent = "🎉 +100 PopCoins credited!";
+      playWinSound();
+    } else {
+      msg.textContent = "Invalid or expired secret code.";
+    }
+  });
   $("signOutBtn").addEventListener("click", async () => {
     await window.PopBackend?.signOut();
     state.userEmail = null;

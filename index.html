@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=323" />
+  <link rel="stylesheet" href="style.css?v=324" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -398,30 +398,127 @@
     </div>
   </div>
 
-  <!-- Profile & Auth Modal -->
+  <!-- 3D User / Profile Screen (Matches reference layout) -->
   <div class="modal-backdrop hidden" id="profileModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>Account &amp; Settings ⚙️</h2>
-        <button class="close-btn" data-close="profileModal">✕</button>
+    <div class="profile-3d-shell">
+      <div class="profile-hero-banner">
+        <button class="profile-back-btn" data-close="profileModal" aria-label="Back">‹</button>
       </div>
-      <div id="authSignedOutView">
-        <p>Sign in fast to save your PopCoins &amp; unlock Crypto Cashouts:</p>
-        <button class="btn-google" id="googleSignInBtn">🔵 Continue with Google</button>
-        <form id="emailLoginForm" class="clean-form">
-          <input type="email" id="emailInput" placeholder="Enter your email" required />
-          <input type="text" id="refCodeInput" placeholder="Referral code (optional)" />
-          <button type="submit" class="btn-gold">Continue with Email</button>
-        </form>
+
+      <div class="profile-avatar-wrap">
+        <img class="profile-avatar-img" src="assets/icons_clean/profile_avatar_3d.png" alt="PopCoins Avatar" />
+        <button class="profile-edit-badge" id="profileEditNameBtn" aria-label="Edit Name">✎</button>
       </div>
-      <div id="authSignedInView" class="hidden">
-        <p>Signed in as: <strong id="userEmailText">player@popcoins.app</strong></p>
-        <div class="setting-row">
-          <span>Sound Effects</span>
-          <button class="btn-small" id="toggleSoundBtn">ON</button>
+      <div class="profile-identity">
+        <h2 class="profile-display-name" id="profileDisplayName">PopCoins Player</h2>
+        <div class="profile-handle" id="profileHandle">@popcoins</div>
+      </div>
+
+      <div class="profile-cards-scroll">
+        <!-- Card 1: Audio & Effects -->
+        <div class="profile-3d-card">
+          <div class="p-row">
+            <div class="p-row-left">
+              <span class="p-ico grey">🎵</span>
+              <span class="p-label">Audio</span>
+            </div>
+            <button type="button" class="p-switch on" id="profileMusicToggle" aria-label="Toggle Audio"><span class="p-knob"></span></button>
+          </div>
+          <div class="p-divider"></div>
+          <div class="p-row">
+            <div class="p-row-left">
+              <span class="p-ico grey">🔊</span>
+              <span class="p-label">Effects</span>
+            </div>
+            <button type="button" class="p-switch on" id="toggleSoundBtn" aria-label="Toggle Effects"><span class="p-knob"></span></button>
+          </div>
         </div>
-        <button class="btn-ghost" id="signOutBtn">Sign Out</button>
-        <button class="btn-danger" id="deleteAccountBtn">Delete My Account</button>
+
+        <!-- Card 2: Account, Points, Refer, Secret Code & Cash Out -->
+        <div class="profile-3d-card">
+          <button type="button" class="p-row p-click" id="profileAccountRow">
+            <div class="p-row-left">
+              <span class="p-ico blue">P</span>
+              <div class="p-stack">
+                <span class="p-label">Account</span>
+                <small class="p-sub" id="userEmailText">Tap to Sign In with Google / Email</small>
+              </div>
+            </div>
+            <span class="p-chev">›</span>
+          </button>
+
+          <div id="profileAuthDrawer" class="profile-auth-drawer hidden">
+            <div id="authSignedOutView">
+              <button class="btn-google" id="googleSignInBtn">🔵 Continue with Google</button>
+              <form id="emailLoginForm" class="clean-form">
+                <input type="email" id="emailInput" placeholder="Enter your email" required />
+                <input type="text" id="refCodeInput" placeholder="Referral code (optional)" />
+                <button type="submit" class="btn-gold">Continue with Email</button>
+              </form>
+            </div>
+            <div id="authSignedInView" class="hidden">
+              <button class="btn-ghost" id="signOutBtn">Sign Out</button>
+              <button class="btn-danger" id="deleteAccountBtn">Delete My Account</button>
+            </div>
+          </div>
+
+          <div class="p-divider"></div>
+          <button type="button" class="p-row p-click" id="profilePointsRow">
+            <div class="p-row-left">
+              <span class="p-ico gold">🪙</span>
+              <div class="p-stack">
+                <span class="p-label"><span id="profilePointsVal">0</span> Points</span>
+                <small class="p-sub">View History</small>
+              </div>
+            </div>
+            <span class="p-chev">›</span>
+          </button>
+
+          <div class="p-divider"></div>
+          <button type="button" class="p-row p-click" id="profileReferRow">
+            <div class="p-row-left">
+              <span class="p-ico teal">🎁</span>
+              <span class="p-label">Refer and earn</span>
+            </div>
+            <span class="p-chev">›</span>
+          </button>
+
+          <div class="p-divider"></div>
+          <div class="p-secret-row">
+            <input type="text" id="secretCodeInput" class="p-secret-input" placeholder="Secret Code" />
+            <button type="button" class="p-secret-send" id="secretCodeBtn" aria-label="Redeem Secret Code">➤</button>
+          </div>
+          <p class="p-secret-msg" id="secretCodeMsg"></p>
+
+          <button type="button" class="p-cashout-3d-btn" id="profileCashoutBtn">CASH OUT</button>
+        </div>
+
+        <!-- Card 3: Help, Terms, Version -->
+        <div class="profile-3d-card">
+          <button type="button" class="p-row p-click" id="profileHelpRow">
+            <div class="p-row-left">
+              <span class="p-ico yellow">💬</span>
+              <span class="p-label">Help Center</span>
+            </div>
+            <span class="p-ext">↗</span>
+          </button>
+          <div class="p-divider"></div>
+          <button type="button" class="p-row p-click" id="profileTermsRow">
+            <div class="p-row-left">
+              <span class="p-ico slate">📄</span>
+              <span class="p-label">Terms &amp; Privacy</span>
+            </div>
+            <span class="p-ext">↗</span>
+          </button>
+          <div class="p-divider"></div>
+          <div class="p-row">
+            <div class="p-row-left">
+              <span class="p-ico sky">🎮</span>
+              <span class="p-label">Version: 1.0.0 (PopCoins)</span>
+            </div>
+            <span class="p-ver">v1.0</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -493,8 +590,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=323"></script>
-  <script src="admob-bridge.js?v=323"></script>
-  <script src="game.js?v=323"></script>
+  <script src="supabase-client.js?v=324"></script>
+  <script src="admob-bridge.js?v=324"></script>
+  <script src="game.js?v=324"></script>
 </body>
 </html>
