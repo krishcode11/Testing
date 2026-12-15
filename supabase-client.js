@@ -158,6 +158,20 @@
     return { cashoutId: data };
   }
 
+  async function fetchLeaderboard() {
+    if (!client) return [];
+    try {
+      const { data } = await client
+        .from("profiles")
+        .select("email, popcoins, current_level")
+        .order("popcoins", { ascending: false })
+        .limit(20);
+      return data || [];
+    } catch {
+      return [];
+    }
+  }
+
   async function signOut() {
     if (client) await client.auth.signOut();
   }
@@ -178,6 +192,7 @@
       fetchProfile,
       applyReferralCode,
       fetchCashouts,
+      fetchLeaderboard,
       requestCashout,
       signOut,
       deleteAccount,

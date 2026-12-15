@@ -4259,6 +4259,130 @@ html, body {
 .ep-save-btn {
   margin-top: 12px !important;
 }
+
+/* ================= 3D TEAM SCOREBOARD SCREEN ================= */
+.sb-shell {
+  background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%) !important;
+  color: #ffffff;
+}
+.sb-shell .account-top-title {
+  color: #fde047 !important;
+}
+.sb-banner {
+  margin: 4px 16px 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #4338ca, #7c3aed);
+  border: 2px solid #a78bfa;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+.sb-pool-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fef08a;
+}
+.sb-countdown {
+  margin: 4px 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+}
+.sb-prizes {
+  font-size: 12px;
+  font-weight: 800;
+  color: #e0e7ff;
+}
+.sb-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 10px;
+  flex-shrink: 0;
+}
+.sb-tab {
+  flex: 1;
+  padding: 9px;
+  border-radius: 12px;
+  border: 1.5px solid #475569;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sb-tab.active {
+  border-color: #fde047;
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #92400e;
+}
+.sb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 20px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sb-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.sb-list li.me {
+  background: rgba(14, 165, 233, 0.25);
+  border-color: #38bdf8;
+}
+.sb-list li.top1 { border-color: #fde047; background: rgba(245, 158, 11, 0.2); }
+.sb-list li.top2 { border-color: #cbd5e1; }
+.sb-list li.top3 { border-color: #fb923c; }
+.sb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sb-rank {
+  width: 30px;
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
+  flex-shrink: 0;
+}
+.sb-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-sub {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.sb-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+.sb-score {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fde047;
+}
+.sb-prize-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #34d399;
+}
 .hud-3d-weapon:disabled {
   opacity: 1 !important;
 }

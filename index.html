@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PopCoins - Match & Earn</title>
-  <link rel="stylesheet" href="style.css?v=338" />
+  <link rel="stylesheet" href="style.css?v=339" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -783,9 +783,35 @@
         <button class="close-btn" data-close="megaPopModal">✕</button>
       </div>
       <div class="modal-emoji">👑</div>
-      <p>Every level you clear enters you into the <strong>Weekly Mega Pop Pool</strong> — top players win bonus PopCoins!</p>
-      <div class="vault-big-amount">Pool: 50,000 P</div>
-      <button class="btn-gold" id="megaPopPlayBtn">Enter &amp; Play</button>
+      <p>Weekly Top 3 win Pool Prizes every <strong>Sunday 7:00 PM</strong> (1st: 1,000 P • 2nd: 500 P • 3rd: 250 P), plus Monthly #1 wins <strong>50,000 P</strong>!</p>
+      <div class="vault-big-amount">Monthly #1: 50,000 P</div>
+      <div class="modal-actions">
+        <button class="btn-gold" id="megaPopPlayBtn">Enter &amp; Play</button>
+        <button class="btn-ghost" id="openScoreboardBtn">🏆 Team ScoreBoard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Team ScoreBoard Screen -->
+  <div class="modal-backdrop hidden" id="scoreboardModal">
+    <div class="profile-3d-shell sb-shell">
+      <div class="account-top-bar">
+        <button class="profile-back-btn account-back-btn" data-close="scoreboardModal" aria-label="Back">‹</button>
+        <h2 class="account-top-title">🏆 Team ScoreBoard</h2>
+      </div>
+
+      <div class="sb-banner">
+        <div class="sb-pool-title" id="sbPoolTitle">Weekly Pool • Sunday 7:00 PM</div>
+        <div class="sb-countdown" id="sbCountdown">Next Payout: --d --h --m</div>
+        <div class="sb-prizes" id="sbPrizesLine">🥇 1,000 P • 🥈 500 P • 🥉 250 P</div>
+      </div>
+
+      <div class="sb-tabs">
+        <button type="button" class="sb-tab active" id="sbWeeklyTab">Weekly Top 3</button>
+        <button type="button" class="sb-tab" id="sbMonthlyTab">Monthly 50,000 P</button>
+      </div>
+
+      <ul class="sb-list" id="scoreboardList"></ul>
     </div>
   </div>
 
@@ -814,8 +840,8 @@
     </div>
   </div>
 
-  <script src="supabase-client.js?v=338"></script>
-  <script src="admob-bridge.js?v=338"></script>
-  <script src="game.js?v=338"></script>
+  <script src="supabase-client.js?v=339"></script>
+  <script src="admob-bridge.js?v=339"></script>
+  <script src="game.js?v=339"></script>
 </body>
 </html>

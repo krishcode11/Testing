@@ -43,6 +43,10 @@
     displayName: "",
     userHandle: "",
     bioNote: "",
+    weeklyPopScore: 0,
+    monthlyPopScore: 0,
+    weekKey: "",
+    monthKey: "",
     inviteCode: "",
     referCount: 0,
     referEarned: 0,
@@ -590,7 +594,9 @@
       gamesToday: 0, dailySpinClaimed: false, mult2xLeft: 0, mult2xGrantedToday: false,
       lastActiveDate: getTodayDateKey(), level: 1, comboMeter: 0,
       weapons: { hammer: 0, bomb: 0, rocket: 0 }, firstCashoutDone: false,
-      userEmail: email || null, displayName: "", userHandle: "", bioNote: "", inviteCode: generateInviteCode(email),
+      userEmail: email || null, displayName: "", userHandle: "", bioNote: "",
+      weeklyPopScore: 0, monthlyPopScore: 0, weekKey: getCurrentWeekKey(), monthKey: getCurrentMonthKey(),
+      inviteCode: generateInviteCode(email),
       referCount: 0, referEarned: 0, redeemedRefCode: null, referrals: [],
       history: [], pointsLog: [],
     });
@@ -619,6 +625,10 @@
         displayName: snap.displayName || "",
         userHandle: snap.userHandle || "",
         bioNote: snap.bioNote || "",
+        weeklyPopScore: typeof snap.weeklyPopScore === "number" ? snap.weeklyPopScore : 0,
+        monthlyPopScore: typeof snap.monthlyPopScore === "number" ? snap.monthlyPopScore : 0,
+        weekKey: snap.weekKey || getCurrentWeekKey(),
+        monthKey: snap.monthKey || getCurrentMonthKey(),
         inviteCode: snap.inviteCode || generateInviteCode(newEmail),
         referCount: typeof snap.referCount === "number" ? snap.referCount : 0,
         referEarned: typeof snap.referEarned === "number" ? snap.referEarned : 0,
@@ -680,6 +690,10 @@
         displayName: src.displayName || "",
         userHandle: src.userHandle || "",
         bioNote: src.bioNote || "",
+        weeklyPopScore: typeof src.weeklyPopScore === "number" ? src.weeklyPopScore : 0,
+        monthlyPopScore: typeof src.monthlyPopScore === "number" ? src.monthlyPopScore : 0,
+        weekKey: src.weekKey || getCurrentWeekKey(),
+        monthKey: src.monthKey || getCurrentMonthKey(),
         inviteCode: src.inviteCode || generateInviteCode(saved.userEmail || src.userEmail),
         referCount: typeof src.referCount === "number" ? src.referCount : 0,
         referEarned: typeof src.referEarned === "number" ? src.referEarned : 0,
@@ -710,6 +724,7 @@
         weapons: state.weapons, firstCashoutDone: state.firstCashoutDone, tutorialDone: state.tutorialDone,
         lastAdFullWatched: state.lastAdFullWatched, lastGameplayPerf: state.lastGameplayPerf, rewardNonce: state.rewardNonce,
         userEmail: state.userEmail, displayName: state.displayName, userHandle: state.userHandle, bioNote: state.bioNote,
+        weeklyPopScore: state.weeklyPopScore, monthlyPopScore: state.monthlyPopScore, weekKey: state.weekKey, monthKey: state.monthKey,
         inviteCode: state.inviteCode, referCount: state.referCount,
         referEarned: state.referEarned, redeemedRefCode: state.redeemedRefCode, referrals: state.referrals,
         soundOn: state.soundOn, musicOn: state.musicOn, history: state.history, pointsLog: state.pointsLog, inbox: state.inbox,
@@ -944,6 +959,118 @@
           </li>`;
         }).join("")
       : `<li class="ph-empty">No points activity yet. Play a level or claim a quest!</li>`;
+  }
+
+  function getNextSunday7PM(from = new Date()) {
+    const d = new Date(from);
+    const day = d.getDay(); // 0 = Sun
+    let diffDays = (7 - day) % 7;
+    if (diffDays === 0 && (d.getHours() > 19 || (d.getHours() === 19 && d.getMinutes() > 0))) diffDays = 7;
+    const target = new Date(d);
+    target.setDate(d.getDate() + diffDays);
+    target.setHours(19, 0, 0, 0);
+    return target;
+  }
+
+  function getCurrentWeekKey() {
+    const endSun = getNextSunday7PM();
+    return `${endSun.getFullYear()}-W${endSun.getMonth() + 1}-${endSun.getDate()}`;
+  }
+
+  function getCurrentMonthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function ensureScoreboardPeriod() {
+    const wk = getCurrentWeekKey();
+    const mk = getCurrentMonthKey();
+    if (state.weekKey && state.weekKey !== wk) state.weeklyPopScore = 0;
+    if (state.monthKey && state.monthKey !== mk) state.monthlyPopScore = 0;
+    state.weekKey = wk;
+    state.monthKey = mk;
+  }
+
+  let sbActiveTab = "weekly";
+  async function renderScoreboardModal() {
+    ensureScoreboardPeriod();
+    const isWeekly = sbActiveTab === "weekly";
+    $("sbWeeklyTab").classList.toggle("active", isWeekly);
+    $("sbMonthlyTab").classList.toggle("active", !isWeekly);
+
+    const now = new Date();
+    const targetDate = isWeekly ? getNextSunday7PM(now) : new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0);
+    const msLeft = Math.max(0, targetDate - now);
+    const d = Math.floor(msLeft / 86400000);
+    const h = Math.floor((msLeft % 86400000) / 3600000);
+    const m = Math.floor((msLeft % 3600000) / 60000);
+
+    $("sbPoolTitle").textContent = isWeekly ? "Weekly Pool • Sunday 7:00 PM" : "Monthly Grand Pool • Top #1 Winner";
+    $("sbCountdown").textContent = isWeekly ? `Sunday 7 PM in: ${d}d ${h}h ${m}m` : `Month End in: ${d}d ${h}h ${m}m`;
+    $("sbPrizesLine").textContent = isWeekly ? "🥇 1,000 P • 🥈 500 P • 🥉 250 P" : "👑 1st Place Grand Prize: 50,000 PopCoins";
+
+    const byEmail = new Map();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(`${STORAGE_KEY}__`)) continue;
+      const emailKey = k.slice(`${STORAGE_KEY}__`.length);
+      if (emailKey === "guest") continue;
+      try {
+        const s = JSON.parse(localStorage.getItem(k) || "{}");
+        const score = isWeekly ? (s.weekKey === state.weekKey ? Number(s.weeklyPopScore || 0) : 0) : (s.monthKey === state.monthKey ? Number(s.monthlyPopScore || 0) : 0);
+        byEmail.set(emailKey, {
+          email: s.userEmail || emailKey,
+          name: s.displayName || (s.userEmail || emailKey).split("@")[0],
+          level: s.level || 1,
+          score,
+        });
+      } catch { /* ignore */ }
+    }
+    if (state.userEmail) {
+      byEmail.set(state.userEmail.toLowerCase(), {
+        email: state.userEmail,
+        name: state.displayName || state.userEmail.split("@")[0],
+        level: state.level || 1,
+        score: isWeekly ? (state.weeklyPopScore || 0) : (state.monthlyPopScore || 0),
+      });
+    }
+    const remote = await window.PopBackend?.fetchLeaderboard();
+    if (Array.isArray(remote)) {
+      remote.forEach((r) => {
+        if (!r.email) return;
+        const ek = r.email.toLowerCase();
+        if (!byEmail.has(ek)) {
+          byEmail.set(ek, { email: r.email, name: r.email.split("@")[0], level: r.current_level || 1, score: Number(r.popcoins || 0) });
+        }
+      });
+    }
+
+    const rows = Array.from(byEmail.values()).sort((a, b) => b.score - a.score);
+    const listEl = $("scoreboardList");
+    listEl.innerHTML = rows.length
+      ? rows.map((r, idx) => {
+          const rank = idx + 1;
+          const isMe = state.userEmail && r.email.toLowerCase() === state.userEmail.toLowerCase();
+          const badge = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+          const prize = isWeekly
+            ? (rank === 1 ? "Prize: 1,000 P" : rank === 2 ? "Prize: 500 P" : rank === 3 ? "Prize: 250 P" : "")
+            : (rank === 1 ? "Grand Prize: 50,000 P" : "");
+          return `
+          <li class="${isMe ? "me" : ""} ${rank <= 3 ? "top" + rank : ""}">
+            <div class="sb-left">
+              <span class="sb-rank">${badge}</span>
+              <div>
+                <div class="sb-name">${r.name}${isMe ? " (YOU)" : ""}</div>
+                <div class="sb-sub">${r.email} • Lvl ${r.level}</div>
+              </div>
+            </div>
+            <div class="sb-right">
+              <div class="sb-score">${r.score.toLocaleString()} pts</div>
+              ${prize ? `<div class="sb-prize-tag">${prize}</div>` : ""}
+            </div>
+          </li>`;
+        }).join("")
+      : `<li class="rp-empty">Sign in with Google or Email to join the Team ScoreBoard!</li>`;
   }
 
   function renderAccountModal() {
@@ -1483,9 +1610,15 @@
       const mult2x = (state.mult2xLeft || 0) > 0 ? 2 : 1;
       const reward = Math.round((cfg.nextReward + leftoverBonus) * getSparkMultiplier(state.sparks) * timeBonus * superMult * mult2x);
       const vaultCut = Math.max(5, Math.round(reward * 0.1));
+      ensureScoreboardPeriod();
+      state.weeklyPopScore = (state.weeklyPopScore || 0) + state.score;
+      state.monthlyPopScore = (state.monthlyPopScore || 0) + state.score;
       state.popCoins += reward;
       state.vaultCoins += vaultCut;
       recordPointsEvent(`Level ${cfg.level} Reward`, reward);
+      ensureScoreboardPeriod();
+      state.weeklyPopScore = (state.weeklyPopScore || 0) + state.score;
+      state.monthlyPopScore = (state.monthlyPopScore || 0) + state.score;
       state.gamesToday++;
       if (state.mult2xLeft > 0) state.mult2xLeft--;
       if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
@@ -1543,6 +1676,9 @@
       const progressRatio = cfg.mode === "stars"
         ? Math.min(1, state.score / Math.max(1, cfg.targetScore))
         : Math.min(1, curProg / Math.max(1, cfg.targetCount));
+      ensureScoreboardPeriod();
+      state.weeklyPopScore = (state.weeklyPopScore || 0) + state.score;
+      state.monthlyPopScore = (state.monthlyPopScore || 0) + state.score;
       state.gamesToday++;
       if (state.gamesToday >= 5 && !state.mult2xGrantedToday) {
         state.mult2xLeft = 3;
@@ -1814,6 +1950,14 @@
     if (state.energy <= 0) { openModal("energyModal"); return; }
     showPreLevelModal(state.level);
   });
+  $("openScoreboardBtn").addEventListener("click", () => {
+    closeModal("megaPopModal");
+    sbActiveTab = "weekly";
+    renderScoreboardModal();
+    openModal("scoreboardModal");
+  });
+  $("sbWeeklyTab").addEventListener("click", () => { sbActiveTab = "weekly"; renderScoreboardModal(); });
+  $("sbMonthlyTab").addEventListener("click", () => { sbActiveTab = "monthly"; renderScoreboardModal(); });
   $("energyPillBtn").addEventListener("click", () => {
     $("modalEnergyCount").textContent = `${state.energy}/${MAX_ENERGY}`;
     openModal("energyModal");
