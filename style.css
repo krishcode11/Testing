@@ -3163,7 +3163,7 @@ html, body {
   top: 27.5% !important;
   left: 4.8% !important;
   width: 90.4% !important;
-  height: 27% !important;
+  height: 21% !important;
   background: transparent !important;
   border: none !important;
   border-radius: 999px !important;
@@ -3192,25 +3192,26 @@ html, body {
 }
 .hud-3d-stars .star-mark {
   position: absolute !important;
-  top: 38% !important;
-  width: 12.5% !important;
+  top: 40% !important;
+  width: 11.5% !important;
   height: auto !important;
   transform: translateX(-50%) scale(1);
-  filter: grayscale(0.65) brightness(0.75);
-  transition: transform 0.3s ease, filter 0.3s ease;
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
 }
-.hud-3d-stars #star1 { left: 30.5% !important; }
-.hud-3d-stars #star2 { left: 60.2% !important; }
-.hud-3d-stars #star3 { left: 90.5% !important; }
+.hud-3d-stars #star1 { left: 30.8% !important; }
+.hud-3d-stars #star2 { left: 60.5% !important; }
+.hud-3d-stars #star3 { left: 90.8% !important; }
 .hud-3d-stars .star-mark.lit {
-  filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 14px #f59e0b) brightness(1.12);
-  transform: translateX(-50%) scale(1.14);
+  opacity: 1;
+  filter: drop-shadow(0 0 8px #fde047) drop-shadow(0 0 18px #f59e0b) brightness(1.15);
+  transform: translateX(-50%) scale(1.06);
   animation: starPopGlow 0.55s ease;
 }
 @keyframes starPopGlow {
   0% { transform: translateX(-50%) scale(0.95); }
-  45% { transform: translateX(-50%) scale(1.38); }
-  100% { transform: translateX(-50%) scale(1.14); }
+  45% { transform: translateX(-50%) scale(1.25); }
+  100% { transform: translateX(-50%) scale(1.06); }
 }
 
 .hud-3d-score {
