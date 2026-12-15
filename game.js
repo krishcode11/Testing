@@ -667,7 +667,7 @@
 
   const NETWORK_INPUT_META = {
     "USDT-BEP20": { placeholder: "Enter USDT (BEP-20) Address (0x...)", minLen: 10 },
-    "BTC-LN": { placeholder: "Enter Bitcoin Lightning Invoice / Address", minLen: 6 },
+    "BTC-LN": { placeholder: "Enter Lightning Email / Address (you@walletofsatoshi.com)", minLen: 5 },
     "FAUCETPAY": { placeholder: "Enter FaucetPay Email or BTC Address", minLen: 5 },
   };
 
