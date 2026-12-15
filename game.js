@@ -708,7 +708,9 @@
       $("gameTargetText").textContent = `${Math.min(cfg.targetCount, state.targetProgress)}/${cfg.targetCount}`;
     }
     const starPct = Math.min(100, Math.round((state.score / cfg.targetScore) * 100));
-    $("gameProgressBar").style.width = `${starPct}%`;
+    const barEl = $("gameProgressBar");
+    barEl.style.clipPath = `inset(0 ${100 - starPct}% 0 0)`;
+    barEl.style.webkitClipPath = `inset(0 ${100 - starPct}% 0 0)`;
     const newLit = starPct >= 100 ? 3 : starPct >= 66 ? 2 : starPct >= 33 ? 1 : 0;
     if (newLit > (state.litStarsCount || 0)) {
       playStarSound(newLit);

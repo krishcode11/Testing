@@ -3158,30 +3158,16 @@ html, body {
   height: auto;
   display: block;
 }
-.hud-3d-star-wrap {
-  position: absolute !important;
-  top: 27.5% !important;
-  left: 4.8% !important;
-  width: 90.4% !important;
-  height: 21% !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 999px !important;
-  overflow: hidden !important;
-}
-.hud-3d-bar-fill {
-  height: 100% !important;
-  width: 0%;
-  border-radius: 999px !important;
-  overflow: hidden !important;
-  background: none !important;
-  transition: width 0.25s ease-out;
-}
-.hud-3d-bar-fill img {
+.hud-3d-bar-full-layer {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
   display: block;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.3s ease-out;
+  z-index: 2;
 }
 .hud-3d-stars {
   position: absolute !important;
