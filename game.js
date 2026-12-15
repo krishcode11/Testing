@@ -564,7 +564,8 @@
     map.forEach(({ key, btn, cnt }) => {
       const isUnlocked = unlocked[key];
       const count = state.weapons[key] || 0;
-      $(cnt).textContent = isUnlocked ? count : "🔒";
+      $(cnt).textContent = isUnlocked ? count : "";
+      $(cnt).style.display = isUnlocked ? "flex" : "none";
       $(btn).disabled = !isUnlocked || count <= 0;
       $(btn).classList.toggle("armed", state.armedWeapon === key);
     });

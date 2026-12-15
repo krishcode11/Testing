@@ -3111,8 +3111,12 @@ html, body {
   border: none !important;
   padding: 0 !important;
   margin-top: 6px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 2px !important;
 }
-.hud-3d-progress > img {
+.hud-3d-pill-img {
   width: 100%;
   height: auto;
   display: block;
@@ -3145,24 +3149,62 @@ html, body {
   -webkit-text-stroke: 1px #0c4a6e;
   text-shadow: 0 2px 0 #075985, 0 3px 5px rgba(12, 74, 110, 0.85);
 }
+.hud-3d-bar-shell {
+  position: relative;
+  width: 100%;
+}
+.hud-3d-bar-empty {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 .hud-3d-star-wrap {
   position: absolute !important;
-  top: 67.5% !important;
+  top: 26.5% !important;
   left: 4.5% !important;
   width: 91% !important;
-  height: 14% !important;
+  height: 29% !important;
   background: transparent !important;
   border: none !important;
   border-radius: 999px !important;
   overflow: hidden !important;
 }
-.hud-3d-star-wrap .star-bar-fill {
+.hud-3d-bar-fill {
   height: 100% !important;
+  width: 0%;
   border-radius: 999px !important;
-  background: linear-gradient(90deg, rgba(254, 240, 138, 0.88), rgba(245, 158, 11, 0.85)) !important;
+  overflow: hidden !important;
+  background: none !important;
+  transition: width 0.25s ease-out;
 }
-.hud-3d-star-wrap .star-markers {
-  display: none !important;
+.hud-3d-bar-fill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hud-3d-stars {
+  position: absolute !important;
+  top: 34% !important;
+  left: 26% !important;
+  right: 2% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+.hud-3d-stars .star-mark {
+  font-size: clamp(18px, 5vw, 23px);
+  color: #92400e;
+  opacity: 0.45;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.hud-3d-stars .star-mark.lit {
+  color: #fde047;
+  opacity: 1;
+  transform: scale(1.15);
+  text-shadow: 0 0 8px rgba(253, 224, 71, 0.95), 0 2px 0 #b45309;
 }
 
 .hud-3d-score {
@@ -3266,9 +3308,8 @@ html, body {
   align-items: center !important;
   justify-content: center !important;
 }
-.hud-3d-weapon:disabled .w-count {
-  background: #f59e0b !important;
-  border-color: #fef08a !important;
+.hud-3d-weapon:disabled {
+  opacity: 1 !important;
 }
 .hud-3d-level-title {
   position: absolute !important;
