@@ -86,9 +86,13 @@
     const user = authData?.user;
     if (!user) return null;
 
+    if (window.location.hash && window.location.hash.includes("access_token")) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+
     const pendingRef = localStorage.getItem("pending_ref_code");
     if (pendingRef) {
-      await client.rpc("apply_referral_code", { p_invite_code: pendingRef });
+      try { await client.rpc("apply_referral_code", { p_invite_code: pendingRef }); } catch { /* ignore */ }
       localStorage.removeItem("pending_ref_code");
     }
 
@@ -97,7 +101,7 @@
       .select("email, popcoins, vault_coins, energy, sparks, streak_days, current_level, invite_code, first_cashout_done")
       .eq("id", user.id)
       .single();
-    return data || null;
+    return { email: user.email, ...(data || {}) };
   }
 
   async function fetchCashouts() {
